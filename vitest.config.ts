@@ -5,10 +5,17 @@ export default defineConfig({
   // next/server não tem campo "exports" e o pacote next é CommonJS sem index em
   // ./server, então o resolver ESM do Vitest não acha "next/server" (bare import
   // usado pelo next-auth). Apontamos para o arquivo real só no ambiente de teste.
+  // Mesma solução para next/headers e next/navigation (usados por lib/workspace.ts).
   resolve: {
     alias: {
       "next/server": fileURLToPath(
         new URL("./node_modules/next/server.js", import.meta.url)
+      ),
+      "next/headers": fileURLToPath(
+        new URL("./node_modules/next/headers.js", import.meta.url)
+      ),
+      "next/navigation": fileURLToPath(
+        new URL("./node_modules/next/navigation.js", import.meta.url)
       ),
     },
   },
