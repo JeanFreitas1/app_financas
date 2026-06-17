@@ -59,20 +59,23 @@
 
 - [ ] **Step 1: Gerar o app dentro de um diretório temporário e mover pra raiz**
 
-O diretório já tem arquivos (`docs/`, `.git`, spec). O `create-next-app` exige diretório vazio, então gere num temp e mova:
+O diretório já tem arquivos (`docs/`, `.git`, `.gitignore`, spec). O `create-next-app` exige diretório vazio, então gere num temp e mova — **sem** clobberar nosso `.git`/`.gitignore`:
 
 ```bash
 cd /c/Jean
 npx create-next-app@15 _scaffold_tmp \
   --typescript --tailwind --eslint --app \
-  --no-src-dir --import-alias "@/*" --use-npm
-# move tudo (inclusive ocultos) pra raiz do projeto, sem sobrescrever docs/.git
+  --no-src-dir --import-alias "@/*" --use-npm --yes
+# remove o que NÃO deve sobrescrever o projeto: git do temp, gitignore (mantemos o nosso),
+# e node_modules (reinstalamos com versões pinadas no Step 3)
+rm -rf _scaffold_tmp/.git _scaffold_tmp/.gitignore _scaffold_tmp/node_modules
+# copia o resto (inclusive ocultos) pra raiz
 cp -r _scaffold_tmp/. /c/Jean/app_financas/
 rm -rf _scaffold_tmp
 cd /c/Jean/app_financas
 ```
 
-Se algum arquivo conflitar (ex.: `.gitignore` já existe), mantenha o do projeto e mescle manualmente o conteúdo do gerado (o gerado ignora `/.next`, `/node_modules`, `.env*` — confira que o seu já cobre).
+`--yes` evita que o gerador trave num prompt interativo (Turbopack/React Compiler). Nosso `.gitignore` já cobre `/.next`, `/node_modules`, `.env*`, `next-env.d.ts`.
 
 - [ ] **Step 2: Pinar as versões do Next 15 (evitar drift pra 16)**
 
@@ -105,14 +108,14 @@ Edite `package.json` para fixar exatamente (sem `^`):
 }
 ```
 
-- [ ] **Step 3: Reinstalar e verificar o build de dev**
+- [ ] **Step 3: Reinstalar e verificar que compila (build, não dev — dev não sai)**
 
 ```bash
 npm install
-npm run dev
+npm run build
 ```
 
-Expected: servidor sobe em `http://localhost:3000` sem erro. Abra e veja a home padrão. `Ctrl+C` pra parar.
+Expected: `npm run build` compila sem erro e **sai** (exit 0). Não use `npm run dev` aqui — é um servidor que não retorna e travaria a execução.
 
 - [ ] **Step 4: Confirmar Tailwind v4**
 
@@ -879,10 +882,6 @@ const TENANT_MODELS = new Set<string>([
   "SinkingFund", "CardInvoice", "BudgetOverride",
 ]);
 
-function lowerFirst(s: string): string {
-  return s.charAt(0).toLowerCase() + s.slice(1);
-}
-
 /** Extension reutilizável: injeta workspaceId nos modelos tenant. */
 export function tenantExtension(workspaceId: string) {
   return Prisma.defineExtension({
@@ -905,29 +904,6 @@ export function tenantExtension(workspaceId: string) {
               a.where = { ...(a.where ?? {}), workspaceId };
               return query(a as typeof args);
 
-            case "findUnique":
-            case "findUniqueOrThrow": {
-              const ctx: any = (basePrisma as any)[lowerFirst(model)];
-              a.where = { ...(a.where ?? {}), workspaceId };
-              return ctx[operation === "findUnique" ? "findFirst" : "findFirstOrThrow"](a);
-            }
-
-            case "update": {
-              const ctx: any = (basePrisma as any)[lowerFirst(model)];
-              a.where = { ...(a.where ?? {}), workspaceId };
-              return ctx.updateMany(a);
-            }
-            case "delete": {
-              const ctx: any = (basePrisma as any)[lowerFirst(model)];
-              a.where = { ...(a.where ?? {}), workspaceId };
-              return ctx.deleteMany(a);
-            }
-
-            case "upsert":
-              a.where = { ...(a.where ?? {}), workspaceId };
-              a.create = { ...(a.create ?? {}), workspaceId };
-              return query(a as typeof args);
-
             case "create":
               a.data = { ...(a.data ?? {}), workspaceId };
               return query(a as typeof args);
@@ -941,7 +917,15 @@ export function tenantExtension(workspaceId: string) {
               return query(a as typeof args);
             }
 
+            case "upsert":
+              // where é unique → a RLS garante o tenant; injetamos workspaceId no create.
+              a.create = { ...(a.create ?? {}), workspaceId };
+              return query(a as typeof args);
+
             default:
+              // findUnique/findUniqueOrThrow/update/delete: o where é unique (não comporta
+              // workspaceId composto sem @@unique). Dentro de withWorkspace a RLS escopa por
+              // tenant: cross-tenant vira null (find) ou P2025/0 linhas (update/delete). Pass-through.
               return query(args);
           }
         },
@@ -955,15 +939,18 @@ function makeScopedClient(workspaceId: string) {
   return basePrisma.$extends(tenantExtension(workspaceId));
 }
 
-/** Camada (a) só. NÃO ativa RLS — use dentro de withWorkspace ou em testes. */
+/** Camada (a) só (NÃO ativa GUC/RLS). Contra um DB com RLS e sem GUC, retorna 0 linhas. */
 export function forWorkspace(workspaceId: string): ScopedPrismaClient {
   if (!workspaceId) throw new Error("forWorkspace: workspaceId vazio");
   return makeScopedClient(workspaceId);
 }
 
 /**
- * Padrão recomendado. Abre 1 interactive transaction; 1º statement seta a GUC
- * transaction-local (ativa RLS) na MESMA conexão; aplica o $extends no tx client.
+ * Padrão recomendado. Estende o client base com a tenantExtension e abre a
+ * interactive transaction NO client estendido — assim as operações dentro da
+ * transação carregam a extension (injeção de workspaceId) E rodam na mesma
+ * conexão da GUC. O 1º statement seta a GUC transaction-local (ativa a RLS).
+ * `tx.$executeRaw` não passa pela extension (só ops de modelo passam).
  */
 export async function withWorkspace<T>(
   workspaceId: string,
@@ -971,16 +958,18 @@ export async function withWorkspace<T>(
   opts?: { timeout?: number; maxWait?: number },
 ): Promise<T> {
   if (!workspaceId) throw new Error("withWorkspace: workspaceId vazio");
-  return basePrisma.$transaction(
+  const xprisma = makeScopedClient(workspaceId);
+  return xprisma.$transaction(
     async (tx) => {
       await tx.$executeRaw`SELECT set_config('app.current_workspace_id', ${workspaceId}, true)`;
-      const scoped = tx.$extends(tenantExtension(workspaceId)) as unknown as ScopedPrismaClient;
-      return cb(scoped);
+      return cb(tx as unknown as ScopedPrismaClient);
     },
     { maxWait: opts?.maxWait ?? 5_000, timeout: opts?.timeout ?? 15_000 },
   );
 }
 ```
+
+> **Ponto de spike (validar antes de seguir):** este desenho assume que a query extension se aplica às operações dentro de `xprisma.$transaction(...)`. Os testes do Step 1/6 são exatamente essa validação — em especial "create injeta workspaceId" e o `beforeEach` que cria contas sem passar `workspaceId`. Se a extension **não** se aplicar dentro da transação, esses creates falham (NOT NULL / RLS WITH CHECK). **Fallback** nesse caso: passar `workspaceId` explicitamente nos `data` dos creates dentro de `withWorkspace` (a RLS continua sendo a garantia). Reporte o resultado do spike antes de prosseguir pras tasks seguintes.
 
 - [ ] **Step 4: Rodar e ver passar**
 
@@ -1981,4 +1970,4 @@ git commit -m "docs: README + setup Google OAuth (Fase 0 completa)"
 - **`withWorkspace` é o mecanismo concreto do §5.3**: a GUC NÃO pode ser setada dentro do `$extends` (roda em outra conexão do pool) — por isso a interactive transaction com `set_config` como 1º statement e o `$extends` aplicado no **tx client**.
 - **Role `app_user` não-superuser** é obrigatório: superuser ignora RLS. `FORCE ROW LEVEL SECURITY` faz o dono obedecer às policies.
 - **Raw dentro de `withWorkspace` é seguro** (RLS escopa) — refina o "raw proibido" do spec; raw no `basePrisma` é fail-closed (0 linhas).
-- **`update`/`delete` escopados viram `updateMany`/`deleteMany`** (retornam `{count}`), porque `where` unique não comporta `workspaceId` composto sem `@@unique([id, workspaceId])`. Se alguma action precisar do registro de volta, use `findFirst`+`update` dentro de `withWorkspace`.
+- **`findUnique`/`update`/`delete` por id passam direto** (where unique não comporta `workspaceId` composto sem `@@unique([id, workspaceId])`): a **RLS** é quem escopa — cross-tenant vira `null` (find) ou `P2025`/0 linhas (update/delete). A extension foca em injetar `workspaceId` nos `where` arbitrários (reads/Many) e no `data` dos creates. Se a extension não se aplicar dentro da transação (spike), o fallback é passar `workspaceId` explícito nos creates.
