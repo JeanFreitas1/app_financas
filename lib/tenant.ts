@@ -64,7 +64,13 @@ function makeScopedClient(workspaceId: string) {
   return basePrisma.$extends(tenantExtension(workspaceId));
 }
 
-/** Camada (a) só (NÃO ativa GUC/RLS). Contra um DB com RLS e sem GUC, retorna 0 linhas. */
+/**
+ * Camada (a) só (NÃO ativa GUC/RLS). Contra um DB com RLS e sem GUC, retorna 0 linhas.
+ *
+ * @caveat By-id ops (findUnique/update/delete) são escopadas apenas pela RLS ativa na conexão
+ * (GUC `app.current_workspace_id`). Use `forWorkspace` somente dentro de uma conexão com RLS
+ * ativa — prefira `withWorkspace`, que garante o GUC transaction-local.
+ */
 export function forWorkspace(workspaceId: string): ScopedPrismaClient {
   if (!workspaceId) throw new Error("forWorkspace: workspaceId vazio");
   return makeScopedClient(workspaceId);

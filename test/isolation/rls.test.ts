@@ -5,8 +5,8 @@ import { seedTwoWorkspaces, WS_A, WS_B } from "../helpers/seed";
 
 beforeEach(async () => {
   await seedTwoWorkspaces();
-  await withWorkspace(WS_A, (db) => db.account.create({ data: { id: "acc_a", name: "A", type: "CHECKING" } }));
-  await withWorkspace(WS_B, (db) => db.account.create({ data: { id: "acc_b", name: "B", type: "CHECKING" } }));
+  await withWorkspace(WS_A, (db) => db.account.create({ data: { id: "acc_a", name: "A", type: "CHECKING" } as any }));
+  await withWorkspace(WS_B, (db) => db.account.create({ data: { id: "acc_b", name: "B", type: "CHECKING" } as any }));
 });
 
 describe("camada (b): RLS / fail-closed", () => {
