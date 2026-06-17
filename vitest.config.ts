@@ -1,10 +1,26 @@
 import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  // next/server não tem campo "exports" e o pacote next é CommonJS sem index em
+  // ./server, então o resolver ESM do Vitest não acha "next/server" (bare import
+  // usado pelo next-auth). Apontamos para o arquivo real só no ambiente de teste.
+  resolve: {
+    alias: {
+      "next/server": fileURLToPath(
+        new URL("./node_modules/next/server.js", import.meta.url)
+      ),
+    },
+  },
   test: {
     globalSetup: ["./test/global-setup.ts"],
     setupFiles: ["./test/setup.ts"],
     hookTimeout: 120_000,   // startup do container no Windows
     fileParallelism: false, // 1 DB compartilhado -> sem corrida de TRUNCATE
+    server: {
+      // Força o Vite a transformar o next-auth (em vez de externalizar p/ Node),
+      // para que o alias next/server -> next/server.js seja aplicado.
+      deps: { inline: [/next-auth/, /@auth\//] },
+    },
   },
 });

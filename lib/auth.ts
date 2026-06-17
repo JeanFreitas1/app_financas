@@ -1,0 +1,56 @@
+// lib/auth.ts
+import NextAuth from "next-auth";
+import type { Adapter } from "next-auth/adapters";
+import Google from "next-auth/providers/google";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import { basePrisma } from "./prisma";
+
+/** Cria o espaço "Pessoal" + Membership OWNER. Idempotente por user. */
+export async function bootstrapPersonalWorkspace(userId: string): Promise<void> {
+  const existing = await basePrisma.membership.count({ where: { userId } });
+  if (existing > 0) return;
+  try {
+    await basePrisma.$transaction(async (tx) => {
+      const ws = await tx.workspace.create({ data: { name: "Pessoal", kind: "PERSONAL" } });
+      await tx.membership.create({ data: { workspaceId: ws.id, userId, role: "OWNER" } });
+    });
+  } catch (e) {
+    // cinto-e-suspensórios contra corrida no 1º login: se outra request já criou, ok.
+    const after = await basePrisma.membership.count({ where: { userId } });
+    if (after === 0) throw e;
+  }
+}
+
+// Adapter customizado: o @auth/prisma-adapter fala com prisma.account; nosso
+// modelo OAuth chama OAuthAccount. Sobrescrevemos TODOS os métodos de conta.
+// Na versão 2.11.2 do adapter, os métodos que tocam `account` são:
+// getUserByAccount, linkAccount, unlinkAccount e getAccount.
+const base = PrismaAdapter(basePrisma);
+const adapter: Adapter = {
+  ...base,
+  getUserByAccount: async (idp) => {
+    const acc = await basePrisma.oAuthAccount.findUnique({
+      where: { provider_providerAccountId: idp },
+      select: { user: true },
+    });
+    return (acc?.user as any) ?? null;
+  },
+  linkAccount: ((data: any) => basePrisma.oAuthAccount.create({ data })) as any,
+  unlinkAccount: ((idp: any) =>
+    basePrisma.oAuthAccount.delete({ where: { provider_providerAccountId: idp } })) as any,
+  getAccount: (async (providerAccountId: any, provider: any) =>
+    basePrisma.oAuthAccount.findFirst({
+      where: { providerAccountId, provider },
+    })) as any,
+};
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter,
+  session: { strategy: "database" },
+  providers: [Google],
+  events: {
+    createUser: async ({ user }) => {
+      if (user.id) await bootstrapPersonalWorkspace(user.id);
+    },
+  },
+});
