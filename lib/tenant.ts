@@ -1,0 +1,94 @@
+// lib/tenant.ts
+import { Prisma } from "@prisma/client";
+import { basePrisma } from "./prisma";
+
+const TENANT_MODELS = new Set<string>([
+  "Account", "Category", "Transaction", "RecurringRule",
+  "SinkingFund", "CardInvoice", "BudgetOverride",
+]);
+
+/** Extension reutilizável: injeta workspaceId nos modelos tenant. */
+export function tenantExtension(workspaceId: string) {
+  return Prisma.defineExtension({
+    name: "tenant-scope",
+    query: {
+      $allModels: {
+        async $allOperations({ model, operation, args, query }) {
+          if (!model || !TENANT_MODELS.has(model)) return query(args);
+          const a = (args ?? {}) as Record<string, any>;
+
+          switch (operation) {
+            case "findMany":
+            case "findFirst":
+            case "findFirstOrThrow":
+            case "count":
+            case "aggregate":
+            case "groupBy":
+            case "updateMany":
+            case "deleteMany":
+              a.where = { ...(a.where ?? {}), workspaceId };
+              return query(a as typeof args);
+
+            case "create":
+              a.data = { ...(a.data ?? {}), workspaceId };
+              return query(a as typeof args);
+
+            case "createMany":
+            case "createManyAndReturn": {
+              const data = a.data;
+              a.data = Array.isArray(data)
+                ? data.map((d: Record<string, any>) => ({ ...d, workspaceId }))
+                : { ...(data ?? {}), workspaceId };
+              return query(a as typeof args);
+            }
+
+            case "upsert":
+              // where é unique → a RLS garante o tenant; injetamos workspaceId no create.
+              a.create = { ...(a.create ?? {}), workspaceId };
+              return query(a as typeof args);
+
+            default:
+              // findUnique/findUniqueOrThrow/update/delete: o where é unique (não comporta
+              // workspaceId composto sem @@unique). Dentro de withWorkspace a RLS escopa por
+              // tenant: cross-tenant vira null (find) ou P2025/0 linhas (update/delete). Pass-through.
+              return query(args);
+          }
+        },
+      },
+    },
+  });
+}
+
+export type ScopedPrismaClient = ReturnType<typeof makeScopedClient>;
+function makeScopedClient(workspaceId: string) {
+  return basePrisma.$extends(tenantExtension(workspaceId));
+}
+
+/** Camada (a) só (NÃO ativa GUC/RLS). Contra um DB com RLS e sem GUC, retorna 0 linhas. */
+export function forWorkspace(workspaceId: string): ScopedPrismaClient {
+  if (!workspaceId) throw new Error("forWorkspace: workspaceId vazio");
+  return makeScopedClient(workspaceId);
+}
+
+/**
+ * Padrão recomendado. Estende o client base com a tenantExtension e abre a
+ * interactive transaction NO client estendido — assim as operações dentro da
+ * transação carregam a extension (injeção de workspaceId) E rodam na mesma
+ * conexão da GUC. O 1º statement seta a GUC transaction-local (ativa a RLS).
+ * `tx.$executeRaw` não passa pela extension (só ops de modelo passam).
+ */
+export async function withWorkspace<T>(
+  workspaceId: string,
+  cb: (db: ScopedPrismaClient) => Promise<T>,
+  opts?: { timeout?: number; maxWait?: number },
+): Promise<T> {
+  if (!workspaceId) throw new Error("withWorkspace: workspaceId vazio");
+  const xprisma = makeScopedClient(workspaceId);
+  return xprisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.current_workspace_id', ${workspaceId}, true)`;
+      return cb(tx as unknown as ScopedPrismaClient);
+    },
+    { maxWait: opts?.maxWait ?? 5_000, timeout: opts?.timeout ?? 15_000 },
+  );
+}
