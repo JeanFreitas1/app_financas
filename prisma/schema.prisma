@@ -1,14 +1,283 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ===== AUTH =====
+model User {
+  id              String         @id @default(cuid())
+  name            String?
+  email           String         @unique
+  image           String?
+  emailVerified   DateTime?
+  oauthAccounts   OAuthAccount[]
+  sessions        Session[]
+  memberships     Membership[]
+  createdTx       Transaction[]  @relation("CreatedBy")
+  acceptedInvites Invite[]       @relation("AcceptedBy")
+  createdAt       DateTime       @default(now())
+}
+
+model OAuthAccount {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ===== WORKSPACE =====
+model Workspace {
+  id             String          @id @default(cuid())
+  name           String
+  kind           WorkspaceKind   @default(PERSONAL)
+  memberships    Membership[]
+  accounts       Account[]
+  categories     Category[]
+  transactions   Transaction[]
+  recurringRules RecurringRule[]
+  sinkingFunds   SinkingFund[]
+  invites        Invite[]
+  budgetOverrides BudgetOverride[]
+  cardInvoices   CardInvoice[]
+  createdAt      DateTime        @default(now())
+}
+
+enum WorkspaceKind {
+  PERSONAL
+  BUSINESS
+  OTHER
+}
+
+model Membership {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        Role      @default(MEMBER)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+enum Role {
+  OWNER
+  MEMBER
+}
+
+model Invite {
+  id               String       @id @default(cuid())
+  workspaceId      String
+  email            String
+  token            String       @unique
+  status           InviteStatus @default(PENDING)
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  acceptedByUserId String?
+  workspace        Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  acceptedBy       User?        @relation("AcceptedBy", fields: [acceptedByUserId], references: [id])
+  createdAt        DateTime     @default(now())
+
+  @@index([workspaceId])
+  @@index([email])
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
+// ===== CONTAS =====
+model Account {
+  id                  String        @id @default(cuid())
+  workspaceId         String
+  name                String
+  type                AccountType
+  openingBalanceCents Int           @default(0)
+  archived            Boolean       @default(false)
+  creditLimitCents    Int?
+  closingDay          Int?
+  dueDay              Int?
+  workspace           Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions        Transaction[]
+  invoices            CardInvoice[]
+
+  @@index([workspaceId])
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CASH
+  CREDIT_CARD
+}
+
+// ===== CATEGORIAS =====
+model Category {
+  id                 String           @id @default(cuid())
+  workspaceId        String
+  name               String
+  type               TxType
+  parentId           String?
+  parent             Category?        @relation("Sub", fields: [parentId], references: [id])
+  children           Category[]       @relation("Sub")
+  icon               String?
+  color              String?
+  monthlyBudgetCents Int?
+  archived           Boolean          @default(false)
+  workspace          Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions       Transaction[]
+  budgetOverrides    BudgetOverride[]
+
+  @@index([workspaceId])
+}
+
+model BudgetOverride {
+  id          String    @id @default(cuid())
+  workspaceId String
+  categoryId  String
+  month       String
+  amountCents Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, month])
+  @@index([workspaceId])
+}
+
+// ===== TRANSAÇÕES =====
+model Transaction {
+  id                 String         @id @default(cuid())
+  workspaceId        String
+  accountId          String
+  categoryId         String?
+  type               TxType
+  amountCents        Int
+  date               DateTime
+  description        String?
+  status             TxStatus       @default(CLEARED)
+  recurringRuleId    String?
+  installmentGroupId String?
+  installmentSeq     Int?
+  installmentTotal   Int?
+  cardInvoiceId      String?
+  transferGroupId    String?
+  createdByUserId    String?
+  createdBy          User?          @relation("CreatedBy", fields: [createdByUserId], references: [id])
+  account            Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category           Category?      @relation(fields: [categoryId], references: [id])
+  cardInvoice        CardInvoice?   @relation(fields: [cardInvoiceId], references: [id])
+  recurringRule      RecurringRule? @relation(fields: [recurringRuleId], references: [id])
+  workspace          Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt          DateTime       @default(now())
+
+  @@index([workspaceId, date])
+  @@index([accountId, status])
+}
+
+enum TxType {
+  EXPENSE
+  INCOME
+  TRANSFER
+}
+
+enum TxStatus {
+  PENDING
+  CLEARED
+}
+
+// ===== FATURA =====
+model CardInvoice {
+  id           String        @id @default(cuid())
+  workspaceId  String
+  accountId    String
+  month        String
+  closingDate  DateTime
+  dueDate      DateTime
+  status       InvoiceStatus @default(OPEN)
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([accountId, month])
+  @@index([workspaceId])
+}
+
+enum InvoiceStatus {
+  OPEN
+  CLOSED
+  PAID
+}
+
+// ===== RECORRÊNCIA =====
+model RecurringRule {
+  id           String        @id @default(cuid())
+  workspaceId  String
+  accountId    String
+  categoryId   String?
+  type         TxType
+  name         String
+  amountCents  Int
+  isEstimate   Boolean       @default(false)
+  frequency    Frequency
+  dayOfMonth   Int?
+  startDate    DateTime
+  endDate      DateTime?
+  autoPost     Boolean       @default(true)
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([workspaceId])
+}
+
+enum Frequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+// ===== CAIXINHAS =====
+model SinkingFund {
+  id                       String    @id @default(cuid())
+  workspaceId              String
+  name                     String
+  targetCents              Int
+  currentCents             Int       @default(0)
+  monthlyContributionCents Int
+  dueDate                  DateTime?
+  workspace                Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
 }
