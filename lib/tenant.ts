@@ -15,6 +15,7 @@ export function tenantExtension(workspaceId: string) {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
           if (!model || !TENANT_MODELS.has(model)) return query(args);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const a = (args ?? {}) as Record<string, any>;
 
           switch (operation) {
@@ -37,6 +38,7 @@ export function tenantExtension(workspaceId: string) {
             case "createManyAndReturn": {
               const data = a.data;
               a.data = Array.isArray(data)
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 ? data.map((d: Record<string, any>) => ({ ...d, workspaceId }))
                 : { ...(data ?? {}), workspaceId };
               return query(a as typeof args);

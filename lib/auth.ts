@@ -33,14 +33,20 @@ const adapter: Adapter = {
       where: { provider_providerAccountId: idp },
       select: { user: true },
     });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (acc?.user as any) ?? null;
   },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   linkAccount: ((data: any) => basePrisma.oAuthAccount.create({ data })) as any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   unlinkAccount: ((idp: any) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     basePrisma.oAuthAccount.delete({ where: { provider_providerAccountId: idp } })) as any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   getAccount: (async (providerAccountId: any, provider: any) =>
     basePrisma.oAuthAccount.findFirst({
       where: { providerAccountId, provider },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     })) as any,
 };
 
