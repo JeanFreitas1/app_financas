@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
-import { resolveActiveWorkspace } from "@/lib/workspace";
-import { ACTIVE_WS_COOKIE } from "@/lib/workspace";
+import { resolveActiveWorkspace, ACTIVE_WS_COOKIE } from "@/lib/workspace";
 
 export async function GET(req: Request) {
   const session = await auth();
