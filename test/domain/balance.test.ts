@@ -14,4 +14,7 @@ describe("accountBalance", () => {
   it("ignora PENDING", () => {
     expect(accountBalance(1000, [tx({ type: "INCOME", amountCents: 9999, status: "PENDING" })])).toBe(1000);
   });
+  it("TRANSFER com transferDirection null é ignorado (nunca subtrai)", () => {
+    expect(accountBalance(1000, [tx({ type: "TRANSFER", transferDirection: null, amountCents: 9999 })])).toBe(1000);
+  });
 });
