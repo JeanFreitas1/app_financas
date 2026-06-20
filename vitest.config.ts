@@ -6,8 +6,13 @@ export default defineConfig({
   // ./server, então o resolver ESM do Vitest não acha "next/server" (bare import
   // usado pelo next-auth). Apontamos para o arquivo real só no ambiente de teste.
   // Mesma solução para next/headers e next/navigation (usados por lib/workspace.ts).
+  esbuild: {
+    // Use React 19 automatic JSX transform so TSX files work without @vitejs/plugin-react
+    jsx: "automatic",
+  },
   resolve: {
     alias: {
+      "@": fileURLToPath(new URL(".", import.meta.url)),
       "next/server": fileURLToPath(
         new URL("./node_modules/next/server.js", import.meta.url)
       ),
