@@ -1,28 +1,28 @@
 import { requireWorkspace } from "@/lib/workspace";
 import { listWorkspaces, switchWorkspace } from "@/lib/actions/workspaces";
 import { Providers } from "@/components/Providers";
+import { QuickAddProvider } from "@/components/QuickAddContext";
+import { BottomNav } from "@/components/BottomNav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireWorkspace(); // gate; redireciona se inválido
   const spaces = await listWorkspaces();
   return (
     <Providers>
-    <div className="min-h-dvh flex flex-col">
-      <header className="flex items-center gap-2 border-b p-3">
-        <form action={async (fd: FormData) => { "use server"; await switchWorkspace(String(fd.get("ws"))); }}>
-          <select name="ws" defaultValue={ctx.workspaceId} className="rounded border px-2 py-1 text-sm">
-            {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-          <button className="ml-2 text-sm underline">trocar</button>
-        </form>
-      </header>
-      <main className="flex-1 p-4">{children}</main>
-      <nav className="grid grid-cols-5 border-t text-center text-xs">
-        {["Início", "Lançamentos", "+", "Contas", "Mais"].map((t) => (
-          <span key={t} className="py-2 text-gray-400">{t === "Mais" ? <a href="/mais/espacos" className="text-black">Mais</a> : t}</span>
-        ))}
-      </nav>
-    </div>
+      <QuickAddProvider>
+        <div className="min-h-dvh flex flex-col">
+          <header className="flex items-center gap-2 border-b p-3">
+            <form action={async (fd: FormData) => { "use server"; await switchWorkspace(String(fd.get("ws"))); }}>
+              <select name="ws" defaultValue={ctx.workspaceId} className="rounded border px-2 py-1 text-sm">
+                {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <button className="ml-2 text-sm underline">trocar</button>
+            </form>
+          </header>
+          <main className="flex-1 p-4 pb-20">{children}</main>
+          <BottomNav />
+        </div>
+      </QuickAddProvider>
     </Providers>
   );
 }

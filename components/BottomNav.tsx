@@ -1,0 +1,122 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useQuickAdd } from "@/components/QuickAddContext";
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { label: "Início", href: "/dashboard" },
+  { label: "Lançamentos", href: "/lancamentos" },
+];
+
+const NAV_ITEMS_RIGHT: NavItem[] = [
+  { label: "Contas", href: "/contas" },
+  { label: "Mais", href: "/mais/espacos" },
+];
+
+function HomeIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" />
+      <polyline points="9 21 9 12 15 12 15 21" />
+    </svg>
+  );
+}
+
+function LancamentosIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+      <line x1="9" y1="7" x2="15" y2="7" />
+      <line x1="9" y1="11" x2="15" y2="11" />
+      <line x1="9" y1="15" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+function ContasIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <line x1="2" y1="10" x2="22" y2="10" />
+    </svg>
+  );
+}
+
+function MaisIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <circle cx="12" cy="5" r="1" fill="currentColor" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+      <circle cx="12" cy="19" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+const ICON_MAP: Record<string, () => React.ReactElement> = {
+  "/dashboard": HomeIcon,
+  "/lancamentos": LancamentosIcon,
+  "/contas": ContasIcon,
+  "/mais/espacos": MaisIcon,
+};
+
+export function BottomNav() {
+  const pathname = usePathname();
+  const { openQuickAdd } = useQuickAdd();
+
+  const isActive = (href: string) => pathname.startsWith(href);
+
+  const renderNavItem = (item: NavItem) => {
+    const active = isActive(item.href);
+    const Icon = ICON_MAP[item.href];
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={`flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition-colors ${
+          active ? "text-blue-600" : "text-gray-500 hover:text-gray-700"
+        }`}
+      >
+        {Icon && <Icon />}
+        <span>{item.label}</span>
+      </Link>
+    );
+  };
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch border-t border-gray-200 bg-white shadow-sm">
+      {/* Início */}
+      {renderNavItem(NAV_ITEMS[0])}
+
+      {/* Lançamentos */}
+      {renderNavItem(NAV_ITEMS[1])}
+
+      {/* FAB — quick-add central */}
+      <div className="flex flex-1 items-center justify-center">
+        <button
+          type="button"
+          onClick={openQuickAdd}
+          aria-label="Adicionar lançamento"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-transform hover:bg-blue-700 active:scale-95"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Contas */}
+      {renderNavItem(NAV_ITEMS_RIGHT[0])}
+
+      {/* Mais */}
+      {renderNavItem(NAV_ITEMS_RIGHT[1])}
+    </nav>
+  );
+}
