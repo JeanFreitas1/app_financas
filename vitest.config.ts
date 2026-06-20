@@ -17,6 +17,9 @@ export default defineConfig({
       "next/navigation": fileURLToPath(
         new URL("./node_modules/next/navigation.js", import.meta.url)
       ),
+      "server-only": fileURLToPath(
+        new URL("./test/stubs/server-only.ts", import.meta.url)
+      ),
     },
   },
   test: {
