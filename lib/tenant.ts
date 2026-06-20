@@ -9,6 +9,10 @@ export const TENANT_MODEL_NAMES = [
 ] as const;
 export const TENANT_MODELS = new Set<string>(TENANT_MODEL_NAMES);
 
+// Models that carry workspaceId but are intentionally NOT tenant-RLS-isolated (cross-workspace).
+export const NON_TENANT_MODEL_NAMES = ["Membership", "Invite"] as const;
+export const NON_TENANT_MODELS = new Set<string>(NON_TENANT_MODEL_NAMES);
+
 /** Extension reutilizável: injeta workspaceId nos modelos tenant. */
 export function tenantExtension(workspaceId: string) {
   return Prisma.defineExtension({

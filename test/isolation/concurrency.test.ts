@@ -31,5 +31,9 @@ describe("GUC não vaza entre transações intercaladas", () => {
     // WS_B só vê suas próprias contas.
     expect(b.every((x: any) => x.workspaceId === WS_B)).toBe(true);
     expect(b.length).toBeGreaterThan(0);
+
+    // Cross-exclusion explícita: nenhum resultado vaza entre workspaces.
+    expect(a.some((x: any) => x.workspaceId === WS_B)).toBe(false);
+    expect(b.some((x: any) => x.workspaceId === WS_A)).toBe(false);
   });
 });

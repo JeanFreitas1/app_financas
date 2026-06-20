@@ -1,10 +1,6 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
-import { TENANT_MODELS } from "../../lib/tenant";
-
-// Modelos que possuem workspaceId no schema por design mas NÃO são tenant-isolated
-// via RLS (leitura cross-workspace é intencional).
-const NON_TENANT_WITH_WS = new Set(["Membership", "Invite"]);
+import { TENANT_MODELS, NON_TENANT_MODELS } from "../../lib/tenant";
 
 describe("anti-drift das listas de tenant", () => {
   it("schema: todo model em TENANT_MODELS declara workspaceId (e vice-versa, exceto modelos cross-workspace)", () => {
@@ -21,12 +17,12 @@ describe("anti-drift das listas de tenant", () => {
     }
 
     // 2) Cada model com workspaceId no schema deve estar em TENANT_MODELS
-    //    ou na lista de modelos cross-workspace permitidos (NON_TENANT_WITH_WS).
+    //    ou na lista de modelos cross-workspace permitidos (NON_TENANT_MODELS).
     for (const m of withWs) {
-      const allowed = TENANT_MODELS.has(m) || NON_TENANT_WITH_WS.has(m);
+      const allowed = TENANT_MODELS.has(m) || NON_TENANT_MODELS.has(m);
       expect(
         allowed,
-        `${m} tem workspaceId no schema mas não está em TENANT_MODELS nem em NON_TENANT_WITH_WS — adicione à lista correta`,
+        `${m} tem workspaceId no schema mas não está em TENANT_MODELS nem em NON_TENANT_MODELS — adicione à lista correta`,
       ).toBe(true);
     }
   });

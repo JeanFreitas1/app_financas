@@ -85,7 +85,7 @@ describe("isolamento por model (RLS + extension)", () => {
       expect(n).toBe(0);
     });
 
-    it(`${model}: withWorkspace(WS_A) não vê linhas de WS_B`, async () => {
+    it(`${model}: withWorkspace(WS_B) não vê linhas criadas em WS_A`, async () => {
       // Cria linha em WS_A.
       await withWorkspace(WS_A, (db) => MINIMAL[model](db));
 
