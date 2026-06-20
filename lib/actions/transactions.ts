@@ -1,12 +1,13 @@
 "use server";
 import { defineAction } from "./defineAction";
+import type { ScopedPrismaClient } from "../tenant";
 import {
   createTransactionSchema,
   updateTransactionSchema,
   deleteTransactionSchema,
 } from "../validation/transactions";
 
-async function assertOwned(db: any, accountId: string, categoryId?: string | null) {
+async function assertOwned(db: ScopedPrismaClient, accountId: string, categoryId?: string | null) {
   if (!(await db.account.findUnique({ where: { id: accountId } })))
     throw new Error("Conta não pertence ao espaço");
   if (categoryId && !(await db.category.findUnique({ where: { id: categoryId } })))

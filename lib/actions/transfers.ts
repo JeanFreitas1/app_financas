@@ -1,13 +1,14 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { defineAction } from "./defineAction";
+import type { ScopedPrismaClient } from "../tenant";
 import {
   createTransferSchema,
   updateTransferSchema,
   deleteTransferSchema,
 } from "../validation/transactions";
 
-async function activeAccount(db: any, id: string) {
+async function activeAccount(db: ScopedPrismaClient, id: string) {
   const a = await db.account.findUnique({ where: { id } });
   if (!a) throw new Error("Conta não pertence ao espaço");
   if (a.archived) throw new Error("Conta arquivada");

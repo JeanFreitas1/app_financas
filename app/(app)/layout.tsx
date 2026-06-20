@@ -1,10 +1,12 @@
 import { requireWorkspace } from "@/lib/workspace";
 import { listWorkspaces, switchWorkspace } from "@/lib/actions/workspaces";
+import { Providers } from "@/components/Providers";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireWorkspace(); // gate; redireciona se inválido
   const spaces = await listWorkspaces();
   return (
+    <Providers>
     <div className="min-h-dvh flex flex-col">
       <header className="flex items-center gap-2 border-b p-3">
         <form action={async (fd: FormData) => { "use server"; await switchWorkspace(String(fd.get("ws"))); }}>
@@ -21,5 +23,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         ))}
       </nav>
     </div>
+    </Providers>
   );
 }
