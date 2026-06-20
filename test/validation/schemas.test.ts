@@ -1,0 +1,18 @@
+import { describe, it, expect } from "vitest";
+import { createTransactionSchema } from "../../lib/validation/transactions";
+import { createAccountSchema } from "../../lib/validation/accounts";
+
+describe("validação", () => {
+  it("rejeita amountCents <= 0", () => {
+    expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 0, date: "2026-06-19" }).success).toBe(false);
+  });
+  it("rejeita data futura", () => {
+    expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2999-01-01" }).success).toBe(false);
+  });
+  it("aceita conta CHECKING válida", () => {
+    expect(createAccountSchema.safeParse({ name: "Nubank", type: "CHECKING", openingBalanceCents: 0 }).success).toBe(true);
+  });
+  it("rejeita tipo CREDIT_CARD (Fase 3)", () => {
+    expect(createAccountSchema.safeParse({ name: "C", type: "CREDIT_CARD" }).success).toBe(false);
+  });
+});
