@@ -194,6 +194,7 @@ model Transaction {
   installmentTotal   Int?
   cardInvoiceId      String?
   transferGroupId    String?
+  transferDirection  TransferDirection?
   createdByUserId    String?
   createdBy          User?          @relation("CreatedBy", fields: [createdByUserId], references: [id])
   account            Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -216,6 +217,11 @@ enum TxType {
 enum TxStatus {
   PENDING
   CLEARED
+}
+
+enum TransferDirection {
+  OUT
+  IN
 }
 
 // ===== FATURA =====
