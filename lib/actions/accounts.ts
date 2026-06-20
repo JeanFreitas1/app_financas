@@ -4,7 +4,7 @@ import { createAccountSchema, updateAccountSchema, archiveAccountSchema } from "
 import { accountsWithBalance } from "../data/accounts";
 import { z } from "zod";
 
-export const createAccount = defineAction(createAccountSchema, (db, _ctx, input) =>
+export const createAccount = defineAction(createAccountSchema, async (db, _ctx, input) =>
   db.account.create({ data: { name: input.name, type: input.type, openingBalanceCents: input.openingBalanceCents } }));
 
 export const updateAccount = defineAction(updateAccountSchema, async (db, _ctx, input) => {
