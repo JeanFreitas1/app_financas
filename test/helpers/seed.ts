@@ -6,7 +6,12 @@ export const USER_A = "useraaaaaaaaaaaaaaaaaaaaaa";
 export const USER_B = "userbbbbbbbbbbbbbbbbbbbbbb";
 
 /** Cria 2 espaços com 1 OWNER cada (cross-workspace, via base client). */
-export async function seedTwoWorkspaces() {
+export async function seedTwoWorkspaces(): Promise<{
+  WS_A: string;
+  WS_B: string;
+  USER_A: string;
+  USER_B: string;
+}> {
   await basePrisma.user.createMany({
     data: [
       { id: USER_A, email: "a@example.com" },
@@ -25,4 +30,5 @@ export async function seedTwoWorkspaces() {
       { workspaceId: WS_B, userId: USER_B, role: "OWNER" },
     ],
   });
+  return { WS_A, WS_B, USER_A, USER_B };
 }
