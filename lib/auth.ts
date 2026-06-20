@@ -4,21 +4,27 @@ import type { Adapter } from "next-auth/adapters";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { basePrisma } from "./prisma";
+import { withWorkspace } from "./tenant";
+import { seedDefaultCategories } from "./seed/defaultCategories";
 
 /** Cria o espaço "Pessoal" + Membership OWNER. Idempotente por user. */
 export async function bootstrapPersonalWorkspace(userId: string): Promise<void> {
   const existing = await basePrisma.membership.count({ where: { userId } });
   if (existing > 0) return;
+  let ws;
   try {
-    await basePrisma.$transaction(async (tx) => {
-      const ws = await tx.workspace.create({ data: { name: "Pessoal", kind: "PERSONAL" } });
-      await tx.membership.create({ data: { workspaceId: ws.id, userId, role: "OWNER" } });
+    ws = await basePrisma.$transaction(async (tx) => {
+      const created = await tx.workspace.create({ data: { name: "Pessoal", kind: "PERSONAL" } });
+      await tx.membership.create({ data: { workspaceId: created.id, userId, role: "OWNER" } });
+      return created;
     });
   } catch (e) {
     // cinto-e-suspensórios contra corrida no 1º login: se outra request já criou, ok.
     const after = await basePrisma.membership.count({ where: { userId } });
     if (after === 0) throw e;
+    return; // outra request já criou (e semeará) — não semear aqui
   }
+  await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
 }
 
 // Adapter customizado: o @auth/prisma-adapter fala com prisma.account; nosso

@@ -1,13 +1,17 @@
 // lib/actions/workspaces.core.ts  — SEM "use server"; nunca exposto como action
 import { basePrisma } from "../prisma";
+import { withWorkspace } from "../tenant";
+import { seedDefaultCategories } from "../seed/defaultCategories";
 import type { WorkspaceCtx } from "../workspace";
 
 export async function createWorkspaceCore(userId: string, name: string, kind: "PERSONAL" | "BUSINESS" | "OTHER") {
-  return basePrisma.$transaction(async (tx) => {
-    const ws = await tx.workspace.create({ data: { name, kind } });
-    await tx.membership.create({ data: { workspaceId: ws.id, userId, role: "OWNER" } });
-    return ws;
+  const ws = await basePrisma.$transaction(async (tx) => {
+    const created = await tx.workspace.create({ data: { name, kind } });
+    await tx.membership.create({ data: { workspaceId: created.id, userId, role: "OWNER" } });
+    return created;
   });
+  await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
+  return ws;
 }
 
 export async function renameWorkspaceCore(ctx: WorkspaceCtx, name: string) {
