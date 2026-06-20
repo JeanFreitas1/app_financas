@@ -2,10 +2,12 @@
 import { Prisma } from "@prisma/client";
 import { basePrisma } from "./prisma";
 
-const TENANT_MODELS = new Set<string>([
+// fonte única (PascalCase). A API existente (Set TENANT_MODELS) é derivada daqui.
+export const TENANT_MODEL_NAMES = [
   "Account", "Category", "Transaction", "RecurringRule",
   "SinkingFund", "CardInvoice", "BudgetOverride",
-]);
+] as const;
+export const TENANT_MODELS = new Set<string>(TENANT_MODEL_NAMES);
 
 /** Extension reutilizável: injeta workspaceId nos modelos tenant. */
 export function tenantExtension(workspaceId: string) {
@@ -61,7 +63,21 @@ export function tenantExtension(workspaceId: string) {
   });
 }
 
-export type ScopedPrismaClient = ReturnType<typeof makeScopedClient>;
+type TenantModelKey = Uncapitalize<(typeof TENANT_MODEL_NAMES)[number]>; // "account" | "category" | ...
+type BaseScoped = ReturnType<typeof makeScopedClient>;
+
+// Relaxa o `data` de create/createMany dos models tenant — workspaceId é injetado
+// em runtime pela extension, então não deve ser exigido estaticamente.
+type RelaxCreate<TDelegate extends { create: (...args: never[]) => unknown; createMany: (...args: never[]) => unknown }> =
+  Omit<TDelegate, "create" | "createMany"> & {
+    create<A extends { data: unknown }>(args: A): ReturnType<TDelegate["create"]>;
+    createMany(args: { data: unknown }): ReturnType<TDelegate["createMany"]>;
+  };
+
+export type ScopedPrismaClient = Omit<BaseScoped, TenantModelKey> & {
+  [K in TenantModelKey]: BaseScoped[K] extends { create: unknown } ? RelaxCreate<BaseScoped[K]> : BaseScoped[K];
+};
+
 function makeScopedClient(workspaceId: string) {
   return basePrisma.$extends(tenantExtension(workspaceId));
 }
@@ -75,7 +91,7 @@ function makeScopedClient(workspaceId: string) {
  */
 export function forWorkspace(workspaceId: string): ScopedPrismaClient {
   if (!workspaceId) throw new Error("forWorkspace: workspaceId vazio");
-  return makeScopedClient(workspaceId);
+  return makeScopedClient(workspaceId) as unknown as ScopedPrismaClient;
 }
 
 /**

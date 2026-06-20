@@ -6,8 +6,8 @@ import { seedTwoWorkspaces, WS_A, WS_B } from "../helpers/seed";
 beforeEach(async () => {
   await seedTwoWorkspaces();
   // 1 conta em cada espaço (criadas com RLS+escopo ativos)
-  await withWorkspace(WS_A, (db) => db.account.create({ data: { id: "acc_a", name: "A", type: "CHECKING" } as any }));
-  await withWorkspace(WS_B, (db) => db.account.create({ data: { id: "acc_b", name: "B", type: "CHECKING" } as any }));
+  await withWorkspace(WS_A, (db) => db.account.create({ data: { id: "acc_a", name: "A", type: "CHECKING" } }));
+  await withWorkspace(WS_B, (db) => db.account.create({ data: { id: "acc_b", name: "B", type: "CHECKING" } }));
 });
 
 describe("camada (a): escopo de aplicação", () => {
@@ -28,14 +28,14 @@ describe("camada (a): escopo de aplicação", () => {
 
   it("create injeta workspaceId mesmo se forjado", async () => {
     const created = await withWorkspace(WS_A, (db) =>
-      db.account.create({ data: { id: "acc_forge", name: "x", type: "CASH", workspaceId: WS_B } as any }),
+      db.account.create({ data: { id: "acc_forge", name: "x", type: "CASH", workspaceId: WS_B } }),
     );
     expect(created.workspaceId).toBe(WS_A);
   });
 
   it("createMany injeta workspaceId em cada item", async () => {
     await withWorkspace(WS_A, (db) =>
-      db.account.createMany({ data: [{ name: "c1", type: "CASH" }, { name: "c2", type: "SAVINGS" }] as any }),
+      db.account.createMany({ data: [{ name: "c1", type: "CASH" }, { name: "c2", type: "SAVINGS" }] }),
     );
     const all = await withWorkspace(WS_A, (db) => db.account.findMany());
     expect(all.every((a) => a.workspaceId === WS_A)).toBe(true);
