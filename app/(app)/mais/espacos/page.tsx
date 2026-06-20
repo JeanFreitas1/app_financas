@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { listWorkspaces, createWorkspace } from "@/lib/actions/workspaces";
 import { listMembers, inviteToWorkspace, listInvites } from "@/lib/actions/members";
 
@@ -23,6 +24,13 @@ export default async function Espacos() {
           <button className="rounded border px-3 text-sm">convidar</button>
         </form>
       </section>
+      <section>
+        <h2 className="font-semibold mb-2">Configurações</h2>
+        <Link href="/mais/categorias" className="text-sm text-blue-600 underline">
+          Gerenciar categorias
+        </Link>
+      </section>
+
       <section>
         <h2 className="font-semibold mb-2">Convites pendentes</h2>
         <ul className="text-sm space-y-1">
