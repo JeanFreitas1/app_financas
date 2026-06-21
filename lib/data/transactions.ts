@@ -1,7 +1,8 @@
 import "server-only";
+import type { TxStatus } from "@prisma/client";
 import { withWorkspace } from "../tenant";
 
-export type TxFilters = { accountId?: string; categoryId?: string; from?: string; to?: string };
+export type TxFilters = { accountId?: string; categoryId?: string; from?: string; to?: string; status?: TxStatus };
 
 export function listTransactions(workspaceId: string, f: TxFilters = {}) {
   return withWorkspace(workspaceId, (db) =>
@@ -9,6 +10,7 @@ export function listTransactions(workspaceId: string, f: TxFilters = {}) {
       where: {
         accountId: f.accountId,
         categoryId: f.categoryId,
+        status: f.status,
         date:
           f.from || f.to
             ? {
