@@ -44,3 +44,91 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
    - JavaScript origins: `http://localhost:3000`
    - Redirect URI: `http://localhost:3000/api/auth/callback/google`
 4. Copiar Client ID/Secret → `.env`.
+
+## Smoke test (Fase 1 — UI)
+
+> Validação manual no browser dos fluxos da Fase 1. Pré-requisito: app rodando (`npm run dev`) com Docker/Postgres no ar e login Google configurado.
+
+**Setup**
+- Suba o app com `npm run dev` (Docker/Postgres no ar).
+- Abra `/login` sem session cookie: confirme página mínima, fundo cinza escuro e botão "Entrar com Google".
+- Clique "Entrar com Google", complete o OAuth e confirme que cai no `/dashboard` autenticado.
+- No 1º login, confirme que o espaço "Pessoal" foi criado automaticamente com ~10 categorias pt-BR (Alimentação, Transporte, Moradia, Contas, Saúde, Lazer, Compras, Educação, Salário, Outras receitas).
+- Faça logout/login novamente e confirme que NÃO há categorias duplicadas (seed idempotente).
+
+### Entrada & navegação
+- [ ] Acesse qualquer rota `/(app)/*` sem session cookie e confirme redirecionamento para `/login`.
+- [ ] No dashboard, confirme o BottomNav fixo na base com 5 abas: Início | Lançamentos | FAB + | Contas | Mais (ícone + label, fundo branco).
+- [ ] Toque "Início" → vai para `/dashboard`, aba fica azul, demais cinzas.
+- [ ] Toque "Lançamentos" → vai para `/lancamentos`, aba fica azul.
+- [ ] Toque "Contas" → vai para `/contas`, aba fica azul.
+- [ ] Toque "Mais" → vai para `/mais/espacos`, aba fica azul.
+- [ ] No header, confirme o seletor "Espaços" com o espaço atual e opção de trocar.
+- [ ] Com 2+ espaços, troque o espaço no header e confirme que a página recarrega e que contas/categorias/transações/saldo refletem apenas o espaço ativo (sem mistura de dados).
+
+### Quick-add (fluxo principal, alvo <5s)
+- [ ] Toque o FAB + central e confirme que o QuickAddSheet abre (backdrop preto 40%, sheet branco arredondado no topo com handle visual).
+- [ ] Digite no Numpad (ex.: `5` `0` `0`) e confirme o display "R$ 5,00"; toque ⌫ e confirme que volta para "R$ 0,50".
+- [ ] Deixe o tipo em "Despesa" (vermelho), toque "Receita" (verde) e confirme que os chips de categoria trocam para o tipo escolhido e a seleção de categoria é zerada.
+- [ ] Toque um chip de categoria e confirme seleção destacada (fundo escuro, texto branco).
+- [ ] Toque um chip de conta e confirme seleção destacada.
+- [ ] Use o input de data e confirme que o padrão é hoje (fuso America/Sao_Paulo, formato YYYY-MM-DD).
+- [ ] Tente "Salvar" com valor 0 → confirme erro "Informe um valor maior que zero." (sheet permanece aberto).
+- [ ] Tente "Salvar" sem conta selecionada → confirme erro "Selecione uma conta." (sheet permanece aberto).
+- [ ] Tente "Salvar" com data no futuro → confirme que o lançamento NÃO é criado e que aparece um erro de validação de data (regra: data ≤ hoje, fuso America/Sao_Paulo).
+- [ ] Preencha um caminho feliz completo (ex.: R$ 15,00, Despesa, Alimentação, conta, hoje) e toque "Salvar": confirme botão "Salvando…", sheet fecha, transação aparece em `/lancamentos` agrupada no dia de hoje e o saldo atualiza.
+- [ ] Reabra o quick-add e confirme que categoria e conta do lançamento anterior vêm pré-selecionadas (defaults por espaço em localStorage).
+- [ ] Toque "+ nova" nos chips de categoria, informe um nome no `prompt()` e confirme que a categoria é criada inline e fica auto-selecionada.
+- [ ] Force um erro de servidor no submit e confirme mensagem em vermelho inline com o sheet ainda aberto.
+- [ ] Feche o sheet pelo backdrop ou pelo ✕ e confirme que ele desaparece.
+
+### Contas
+- [ ] Abra `/contas`: confirme h1 "Contas", botão "+ Nova conta" e lista de contas ativas em cards (nome, tipo, saldo). Se vazio, confirme "Nenhuma conta ainda. Crie a primeira!".
+- [ ] Confirme o saldo formatado em BRL (`formatCents`), com cor vermelha (`text-red-600`) quando negativo.
+- [ ] Toque "+ Nova conta": confirme o sheet "Nova conta" com Nome, Tipo (apenas CHECKING/SAVINGS/CASH — sem CREDIT_CARD) e Saldo inicial.
+- [ ] No campo Saldo inicial, digite `1500,00` e confirme o preview formatado "1.500,00" abaixo do input.
+- [ ] Tente criar conta com nome vazio e confirme erro (faixa vermelha no topo ou erro no campo "name"), botão desabilitado durante o salvamento.
+- [ ] Crie a conta (ex.: nome, CHECKING, R$ 1.000): confirme que o sheet fecha, a conta entra na lista e o saldo consolidado aumenta em R$ 1.000.
+- [ ] Toque "Editar" em uma conta: confirme sheet "Editar conta" só com o Nome preenchido (sem Tipo/Saldo), botão "Salvar alterações"; salve e confirme o novo nome na lista.
+- [ ] Toque "Arquivar" em uma conta: confirme o `confirm()` "Arquivar esta conta? Ela ficará oculta da lista principal."; ao confirmar, a conta sai da lista principal.
+- [ ] Expanda o `<details>` "Arquivadas (N)" e confirme a conta arquivada com badge cinza "Arquivada" (sem botões Editar/Arquivar).
+- [ ] Confirme que o saldo consolidado MANTÉM as contas arquivadas (o valor total não cai ao arquivar).
+
+### Categorias (em Mais)
+- [ ] Abra `/mais/categorias`: confirme h1 "Categorias" e duas seções, "DESPESAS" e "RECEITAS", cada uma com a árvore de categorias.
+- [ ] Confirme que cada linha mostra ícone (emoji, padrão 📁), bolinha de cor, nome e 3 ações (editar/arquivar/excluir); filhos aparecem indentados.
+- [ ] Toque "+ Nova categoria": confirme o form inline com Tipo (EXPENSE/INCOME), Nome, Categoria Pai, Ícone (emoji) e Cor (color picker).
+- [ ] Mude o "Tipo" entre EXPENSE e INCOME e confirme que o select "Categoria Pai" recarrega só com categorias do tipo escolhido e a seleção de pai é resetada.
+- [ ] Crie uma filha (ex.: "Supermercado" com pai "Alimentação", ícone 🛒, cor): confirme que aparece indentada sob o pai com ícone/cor corretos.
+- [ ] Tente criar categoria sem nome e confirme erro em vermelho (faixa) no topo do form.
+- [ ] Toque "editar" em uma categoria: confirme o EditSheet com Nome e Categoria Pai (a própria categoria é excluída da lista de pais); altere o nome e confirme atualização na árvore.
+- [ ] Toque "arquivar": confirme o `confirm()` "Arquivar esta categoria? Ela ficará oculta da lista."; ao confirmar, ela some da árvore e dos seletores do quick-add/filtros (transações existentes mantêm a categoria).
+- [ ] Toque "excluir": confirme o `confirm()` com o nome avisando que é PERMANENTE e que transações perdem o vínculo (histórico mantido); ao confirmar, a categoria é removida.
+
+### Lançamentos
+- [ ] Abra `/lancamentos`: confirme h1 "Lançamentos", os filtros (Conta, Categoria, De, Até) e a lista sem limite de 10.
+- [ ] Confirme que os lançamentos vêm agrupados por dia (mais recentes primeiro), com header do dia (ex.: "20 jun seg").
+- [ ] Em cada linha, confirme ícone/cor da categoria, descrição (ou nome da categoria), conta + quem lançou (nome/email) e valor à direita com sinal/cor: verde "+" para receita/transferência IN, vermelho "−" para despesa/transferência OUT.
+- [ ] Confirme um lançamento sem categoria exibindo "Sem descrição" com bolinha cinza.
+- [ ] Com workspace sem lançamentos, confirme o card "Nenhum lançamento encontrado.".
+- [ ] No filtro "Conta", selecione uma conta e confirme `?accountId=...` na URL e lista refiltrada.
+- [ ] No filtro "Categoria" (árvore indentada Despesas+Receitas), selecione uma e confirme `?categoryId=...` na URL e lista refiltrada.
+- [ ] Preencha "De" e/ou "Até" e confirme `?from=YYYY-MM-DD&to=YYYY-MM-DD` na URL e lista no intervalo.
+- [ ] Aplique conta + categoria + período juntos e confirme que a URL combina todos os params e a lista reflete a interseção.
+- [ ] Com filtros ativos, confirme que o botão "Limpar" aparece; toque nele e confirme que a URL volta sem params e a lista mostra tudo novamente.
+
+### Dashboard
+- [ ] Abra `/dashboard`: confirme h1 "Painel", o BalanceCard (gradiente azul) com "Saldo consolidado" e "Disponível", e a seção "Últimos lançamentos" (até 10, agrupados por dia).
+- [ ] Em espaço vazio, confirme R$ 0,00 em ambos os campos e a mensagem "Nenhum lançamento ainda." no card cinza.
+- [ ] Crie uma despesa de R$ 100 (Alimentação, conta, hoje) e confirme que o saldo consolidado vai a −R$ 100 e a transação aparece em "Últimos lançamentos" no dia de hoje.
+- [ ] Crie uma receita de R$ 500 (Salário, mesma conta, hoje) e confirme o saldo consolidado em R$ 400, com ambos os lançamentos listados hoje.
+- [ ] Com 2 contas (ex.: R$ 500 e R$ 200 iniciais), confirme o saldo consolidado em R$ 700 (soma de todas as contas).
+
+**Fora do escopo da UI da Fase 1**
+- NÃO há fluxo de transferência na interface: o QuickAddSheet só oferece Despesa/Receita. Transferências existem apenas via ação/teste (`createTransfer`), nunca pelo quick-add ou por formulário na UI. Editar/excluir uma transação de transferência pela tela de Lançamentos é bloqueado com erro estruturado ("Use a edição/exclusão de transferência").
+
+**Comportamentos conhecidos (não são bugs)**
+- Agrupamento por dia usa data UTC (`toISOString().slice(0,10)`): lançamentos perto da meia-noite BRT podem cair no dia seguinte na exibição.
+- `updateCategory` não promove uma filha para raiz: enviar `parentId` vazio mantém o pai antigo (sem campo dedicado para "tornar raiz"); também não valida ciclos nem tipo do pai.
+- "+ nova" categoria no quick-add usa `prompt()` nativo (sem form/validação rica); cancelar ou nome em branco não cria nada, erro aparece via `alert()`.
+- Sem service worker e sem cache: o app não funciona offline na Fase 1 (offline é Fase 6).
