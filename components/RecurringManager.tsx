@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRecurringRule, deleteRecurringRule } from "@/lib/actions/recurring";
-import { formatCents } from "@/lib/money";
+import { formatCents, reaisToCents } from "@/lib/money";
 
 type Kind = "AUTOMATICA" | "FIXA_CONFIRMO" | "ESTIMATIVA";
 type Freq = "WEEKLY" | "MONTHLY" | "YEARLY";
@@ -58,7 +58,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
   async function submit() {
     setError(null);
     setBusy(true);
-    const amountCents = parseInt(amount.replace(/\D/g, ""), 10) || 0;
+    const amountCents = reaisToCents(amount);
     const res = await createRecurringRule({
       name: name.trim(),
       accountId,
@@ -126,7 +126,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
           </fieldset>
 
           <input className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" placeholder="Nome (ex: Aluguel)" value={name} onChange={(e) => setName(e.target.value)} />
-          <input className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" inputMode="numeric" placeholder="Valor (centavos)" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <input className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" inputMode="decimal" placeholder="Valor (R$) ex: 1234,56" value={amount} onChange={(e) => setAmount(e.target.value)} />
 
           <select className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -169,7 +169,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
                 </div>
               </div>
               <div className="shrink-0 text-sm font-semibold tabular-nums">{formatCents(r.amountCents)}</div>
-              <button type="button" onClick={() => remove(r.id)} className="shrink-0 text-xs text-red-600">excluir</button>
+              <button type="button" onClick={() => remove(r.id)} aria-label={`Excluir ${r.name}`} className="shrink-0 text-xs text-red-600">excluir</button>
             </li>
           ))}
         </ul>
