@@ -26,9 +26,14 @@ export default async function Espacos() {
       </section>
       <section>
         <h2 className="font-semibold mb-2">Configurações</h2>
-        <Link href="/mais/categorias" className="text-sm text-blue-600 underline">
-          Gerenciar categorias
-        </Link>
+        <div className="flex flex-col gap-1">
+          <Link href="/mais/categorias" className="text-sm text-blue-600 underline">
+            Gerenciar categorias
+          </Link>
+          <Link href="/mais/recorrencias" className="text-sm text-blue-600 underline">
+            Recorrências
+          </Link>
+        </div>
       </section>
 
       <section>

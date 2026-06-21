@@ -132,3 +132,30 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 - `updateCategory` não promove uma filha para raiz: enviar `parentId` vazio mantém o pai antigo (sem campo dedicado para "tornar raiz"); também não valida ciclos nem tipo do pai.
 - "+ nova" categoria no quick-add usa `prompt()` nativo (sem form/validação rica); cancelar ou nome em branco não cria nada, erro aparece via `alert()`.
 - Sem service worker e sem cache: o app não funciona offline na Fase 1 (offline é Fase 6).
+
+## Smoke test (Fase 2 — Projeção)
+
+> App rodando com Docker/Postgres no ar e login feito.
+
+### Recorrências
+- [ ] Em Mais → Recorrências, crie "Aluguel" (Despesa, Fixa-confirmo, Mensal, dia 10): aparece na lista com badge "Fixa, confirmo".
+- [ ] Crie "Salário" (Receita, Automática, Mensal, dia 5).
+- [ ] Crie "Luz" (Despesa, Estimativa, Mensal, dia 15).
+
+### Projeção & dashboard
+- [ ] No Dashboard, o card de saldo mostra "Previsto fim do mês".
+- [ ] O gráfico "Projeção (12 meses)" desenha a área mês a mês.
+- [ ] "Próximas contas (30 dias)" lista as ocorrências futuras de aluguel/salário/luz a vencer.
+
+### Confirmação
+- [ ] Quando uma estimativa (Luz) vence, o banner "A confirmar (N)" aparece no Dashboard e em Lançamentos.
+- [ ] Confirmar a Luz ajustando o valor real (ex: R$ 215) move-a para CLEARED e atualiza o saldo.
+- [ ] Uma recorrência "Automática" (Salário) vencida entra como CLEARED sozinha (sem aparecer em "A confirmar").
+
+### Futuro avulso
+- [ ] No quick-add, escolha uma data futura: aparece a dica "Agendado — entra como pendente".
+- [ ] O lançamento futuro entra como PENDENTE (visível no filtro "Pendentes" de Lançamentos) e some em "Próximas contas".
+
+### Lançamentos
+- [ ] O filtro de status (Todos / Pendentes / Confirmados) refiltra a lista; default = Confirmados.
+- [ ] Lançamentos PENDENTES exibem o badge "Pendente".
