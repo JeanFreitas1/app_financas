@@ -13,7 +13,15 @@ describe("validação", () => {
   it("aceita conta CHECKING válida", () => {
     expect(createAccountSchema.safeParse({ name: "Nubank", type: "CHECKING", openingBalanceCents: 0 }).success).toBe(true);
   });
-  it("rejeita tipo CREDIT_CARD (Fase 3)", () => {
+  it("aceita CREDIT_CARD com closingDay e dueDay válidos", () => {
+    expect(
+      createAccountSchema.safeParse({ name: "Nubank", type: "CREDIT_CARD", creditLimitCents: 500000, closingDay: 20, dueDay: 5 }).success,
+    ).toBe(true);
+  });
+  it("rejeita CREDIT_CARD sem closingDay/dueDay", () => {
     expect(createAccountSchema.safeParse({ name: "C", type: "CREDIT_CARD" }).success).toBe(false);
+  });
+  it("rejeita closingDay fora de 1-31", () => {
+    expect(createAccountSchema.safeParse({ name: "C", type: "CREDIT_CARD", closingDay: 40, dueDay: 5 }).success).toBe(false);
   });
 });
