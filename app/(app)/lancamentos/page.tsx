@@ -41,7 +41,7 @@ export default async function LancamentosPage({ searchParams }: Props) {
     <div className="flex flex-col gap-4 px-4 py-4">
       <h1 className="text-xl font-semibold text-gray-900">Lançamentos</h1>
 
-      <ConfirmBanner items={pending} workspaceId={ctx.workspaceId} />
+      <ConfirmBanner items={pending} />
 
       <Suspense fallback={null}>
         <TxFilters

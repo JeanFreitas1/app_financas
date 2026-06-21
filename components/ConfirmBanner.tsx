@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { confirmPending } from "@/lib/actions/recurring";
-import { formatCents } from "@/lib/money";
+import { formatCents, centsToReais, reaisToCents } from "@/lib/money";
 
 interface Item {
   id: string;
@@ -18,7 +18,6 @@ interface Item {
 
 interface Props {
   items: Item[];
-  workspaceId: string;
 }
 
 export function ConfirmBanner({ items }: Props) {
@@ -34,7 +33,7 @@ export function ConfirmBanner({ items }: Props) {
     setError(null);
     setBusyId(item.id);
     const raw = edits[item.id];
-    const finalAmountCents = item.isEstimate && raw ? parseInt(raw.replace(/\D/g, ""), 10) : undefined;
+    const finalAmountCents = item.isEstimate && raw ? reaisToCents(raw) : undefined;
     const res = await confirmPending({ id: item.id, finalAmountCents });
     setBusyId(null);
     if (!res.ok) { setError(res.error.message); return; }
@@ -62,7 +61,7 @@ export function ConfirmBanner({ items }: Props) {
                 <input
                   className="w-24 rounded border border-gray-300 px-2 py-1 text-sm"
                   inputMode="numeric"
-                  defaultValue={String(it.amountCents)}
+                  defaultValue={centsToReais(it.amountCents)}
                   onChange={(e) => setEdits((m) => ({ ...m, [it.id]: e.target.value }))}
                   aria-label={`Valor de ${it.description ?? "lançamento"}`}
                 />

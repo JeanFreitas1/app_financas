@@ -28,7 +28,7 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-4 px-4 py-4">
       <h1 className="text-xl font-semibold text-gray-900">Painel</h1>
 
-      <ConfirmBanner items={pending} workspaceId={ctx.workspaceId} />
+      <ConfirmBanner items={pending} />
 
       <BalanceCard consolidado={balance.consolidado} disponivel={balance.disponivel} previstoFimMes={balance.previstoFimMes} />
       <ProjectionChart points={projection} />

@@ -13,12 +13,12 @@ const base = { id: "t1", date: new Date(), description: "Luz", accountName: "Con
 
 describe("ConfirmBanner", () => {
   it("não renderiza nada quando não há itens", () => {
-    const { container } = render(<ConfirmBanner items={[]} workspaceId="ws" />);
+    const { container } = render(<ConfirmBanner items={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
 
   it("mostra a contagem de itens a confirmar", () => {
-    render(<ConfirmBanner items={[base]} workspaceId="ws" />);
+    render(<ConfirmBanner items={[base]} />);
     expect(screen.getByText(/A confirmar/)).toBeInTheDocument();
     expect(screen.getByText(/Luz/)).toBeInTheDocument();
   });
