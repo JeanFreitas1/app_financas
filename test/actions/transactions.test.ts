@@ -41,6 +41,7 @@ describe("createTransaction", () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("Expected ok");
+    if ("count" in result.data) throw new Error("Expected full transaction, got count");
 
     const tx = result.data;
     expect(tx.status).toBe("CLEARED");
@@ -181,10 +182,12 @@ describe("createTransaction — data futura vira PENDING", () => {
     const fut = await createTransaction({ accountId: account.id, type: "EXPENSE", amountCents: 1000, date: future });
     expect(fut.ok).toBe(true);
     if (!fut.ok) throw new Error("ok");
+    if ("count" in fut.data) throw new Error("Expected full transaction, got count");
     expect(fut.data.status).toBe("PENDING");
 
     const now = await createTransaction({ accountId: account.id, type: "EXPENSE", amountCents: 1000, date: todayInSP() });
-    expect(now.ok && now.data.status).toBe("CLEARED");
+    if (!now.ok || "count" in now.data) throw new Error("Expected full transaction");
+    expect(now.data.status).toBe("CLEARED");
   });
 });
 
