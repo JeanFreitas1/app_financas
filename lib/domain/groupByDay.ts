@@ -1,3 +1,14 @@
+const SP_DAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function spDayKey(d: Date): string {
+  return SP_DAY.format(d); // "YYYY-MM-DD"
+}
+
 export function groupByDay<T extends { date: Date }>(
   items: T[]
 ): Array<{ day: string; items: T[] }> {
@@ -5,7 +16,7 @@ export function groupByDay<T extends { date: Date }>(
   for (const it of [...items].sort(
     (a, b) => b.date.getTime() - a.date.getTime()
   )) {
-    const day = it.date.toISOString().slice(0, 10);
+    const day = spDayKey(it.date);
     let arr = map.get(day);
     if (!arr) map.set(day, (arr = []));
     arr.push(it);
