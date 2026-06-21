@@ -25,7 +25,13 @@ export default async function LancamentosPage({ searchParams }: Props) {
   const from = typeof sp.from === "string" ? sp.from : undefined;
   const to = typeof sp.to === "string" ? sp.to : undefined;
   const statusParam = typeof sp.status === "string" ? sp.status : "CLEARED";
-  const status: TxStatus | undefined = statusParam === "ALL" ? undefined : (statusParam as TxStatus);
+  const VALID_STATUS = new Set<TxStatus>(["PENDING", "CLEARED"]);
+  const status: TxStatus | undefined =
+    statusParam === "ALL"
+      ? undefined
+      : VALID_STATUS.has(statusParam as TxStatus)
+        ? (statusParam as TxStatus)
+        : "CLEARED";
 
   const [transactions, accounts, expenseCategories, incomeCategories, pending] = await Promise.all([
     listTransactions(ctx.workspaceId, { accountId, categoryId, from, to, status }),
