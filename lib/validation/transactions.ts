@@ -8,6 +8,7 @@ export const createTransactionSchema = z.object({
   amountCents: cents,
   date: futureOkDate,
   description: z.string().nullish(),
+  installments: z.number().int().min(1).max(36).optional(),
 });
 
 export const updateTransactionSchema = createTransactionSchema.partial().extend({ id: z.string().min(1) });

@@ -24,4 +24,9 @@ describe("validação", () => {
   it("rejeita closingDay fora de 1-31", () => {
     expect(createAccountSchema.safeParse({ name: "C", type: "CREDIT_CARD", closingDay: 40, dueDay: 5 }).success).toBe(false);
   });
+  it("aceita installments 1-36 e rejeita fora", () => {
+    expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2026-06-19", installments: 12 }).success).toBe(true);
+    expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2026-06-19", installments: 0 }).success).toBe(false);
+    expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2026-06-19", installments: 37 }).success).toBe(false);
+  });
 });
