@@ -19,3 +19,33 @@ describe("actions de contas", () => {
     if (c.ok) { const a = await archiveAccount({ id: c.data.id }); expect(a.ok && a.data.archived).toBe(true); }
   });
 });
+
+describe("createAccount — cartão", () => {
+  it("grava closingDay/dueDay/creditLimit e força openingBalance 0", async () => {
+    const res = await createAccount({
+      name: "Nubank",
+      type: "CREDIT_CARD",
+      openingBalanceCents: 99999, // deve ser ignorado/forçado a 0
+      creditLimitCents: 500000,
+      closingDay: 20,
+      dueDay: 5,
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) throw new Error("ok");
+    expect(res.data.type).toBe("CREDIT_CARD");
+    expect(res.data.openingBalanceCents).toBe(0);
+    expect(res.data.creditLimitCents).toBe(500000);
+    expect(res.data.closingDay).toBe(20);
+    expect(res.data.dueDay).toBe(5);
+  });
+
+  it("conta de ativo não grava campos de cartão", async () => {
+    const res = await createAccount({ name: "Corrente", type: "CHECKING", openingBalanceCents: 1000 });
+    expect(res.ok).toBe(true);
+    if (!res.ok) throw new Error("ok");
+    expect(res.data.openingBalanceCents).toBe(1000);
+    expect(res.data.closingDay).toBeNull();
+    expect(res.data.dueDay).toBeNull();
+    expect(res.data.creditLimitCents).toBeNull();
+  });
+});

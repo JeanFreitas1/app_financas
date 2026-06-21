@@ -4,13 +4,32 @@ import { createAccountSchema, updateAccountSchema, archiveAccountSchema } from "
 import { accountsWithBalance } from "../data/accounts";
 import { z } from "zod";
 
-export const createAccount = defineAction(createAccountSchema, async (db, _ctx, input) =>
-  db.account.create({ data: { name: input.name, type: input.type, openingBalanceCents: input.openingBalanceCents } }));
+export const createAccount = defineAction(createAccountSchema, async (db, _ctx, input) => {
+  const isCard = input.type === "CREDIT_CARD";
+  return db.account.create({
+    data: {
+      name: input.name,
+      type: input.type,
+      openingBalanceCents: isCard ? 0 : input.openingBalanceCents,
+      creditLimitCents: isCard ? input.creditLimitCents ?? null : null,
+      closingDay: isCard ? input.closingDay ?? null : null,
+      dueDay: isCard ? input.dueDay ?? null : null,
+    },
+  });
+});
 
 export const updateAccount = defineAction(updateAccountSchema, async (db, _ctx, input) => {
   const acc = await db.account.findUnique({ where: { id: input.id } }); // RLS escopa
   if (!acc) throw new Error("Conta não encontrada");
-  return db.account.update({ where: { id: input.id }, data: { name: input.name ?? acc.name } });
+  return db.account.update({
+    where: { id: input.id },
+    data: {
+      name: input.name ?? acc.name,
+      creditLimitCents: input.creditLimitCents ?? acc.creditLimitCents,
+      closingDay: input.closingDay ?? acc.closingDay,
+      dueDay: input.dueDay ?? acc.dueDay,
+    },
+  });
 });
 
 export const archiveAccount = defineAction(archiveAccountSchema, async (db, _ctx, input) => {
