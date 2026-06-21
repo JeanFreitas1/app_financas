@@ -66,7 +66,14 @@ function TxRow({ tx }: { tx: TxRow }) {
 
       {/* Main info */}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium text-gray-900">{label}</div>
+        <div className="flex items-center gap-1.5">
+          <span className="truncate text-sm font-medium text-gray-900">{label}</span>
+          {tx.status === "PENDING" && (
+            <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">
+              Pendente
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-1.5 text-xs text-gray-500">
           <span className="truncate">{tx.account.name}</span>
           <span className="shrink-0">·</span>

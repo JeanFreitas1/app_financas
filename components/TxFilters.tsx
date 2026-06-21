@@ -13,6 +13,7 @@ interface TxFiltersProps {
     categoryId?: string;
     from?: string;
     to?: string;
+    status?: string;
   };
 }
 
@@ -49,10 +50,22 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
     ...flattenCategories(incomeCategories),
   ];
 
-  const hasFilters = !!(current.accountId || current.categoryId || current.from || current.to);
+  const hasFilters = !!(current.accountId || current.categoryId || current.from || current.to || (current.status && current.status !== "CLEARED"));
 
   return (
     <div className="flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      {/* Status filter */}
+      <select
+        className="flex-1 min-w-[130px] rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        value={current.status ?? "CLEARED"}
+        onChange={(e) => update("status", e.target.value)}
+        aria-label="Status"
+      >
+        <option value="ALL">Todos</option>
+        <option value="PENDING">Pendentes</option>
+        <option value="CLEARED">Confirmados</option>
+      </select>
+
       {/* Account filter */}
       <select
         className="flex-1 min-w-[140px] rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
