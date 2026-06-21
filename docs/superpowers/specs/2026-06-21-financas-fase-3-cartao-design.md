@@ -98,9 +98,8 @@ Comprei R$100 no cartão (junho): cashflow/donut de junho +100; consolidado inal
 
 `lib/cardInvoice/generate.ts` (espelha `lib/recurrence/generate.ts`):
 
-- **Núcleo** `ensureInvoiceForPurchaseWith(db, ws, accountId, purchaseDate): Promise<string>` (id da fatura).
-  Lê a Account (`closingDay`/`dueDay`), calcula `month`/`closingDate`/`dueDate` via domínio puro, faz
-  `db.cardInvoice.upsert({ where: { accountId_month: { accountId, month } }, create: { ...status: 'OPEN' }, update: {} })` (no-op no update = idempotente via `@@unique([accountId, month])`). NÃO abre transação.
+- **Núcleo** `ensureInvoiceForPurchaseWith(db, ws, account, purchaseDate): Promise<string>` (id da fatura).
+  Calcula `month`/`closingDate`/`dueDate` via domínio puro, faz `createMany({ data:[...], skipDuplicates:true })` + `findUnique({ where: { accountId_month } })` (idempotente via `@@unique([accountId, month])`). **Não usa `upsert`** — o `RelaxCreate` em `lib/tenant.ts` só relaxa `create`/`createMany`, então o `create` do upsert exigiria `workspaceId` estático e quebraria o `tsc`. NÃO abre transação.
 - **Núcleo** `matureInvoicesWith(db, ws): Promise<void>` → `db.cardInvoice.updateMany({ where: { status: 'OPEN', closingDate: { lte: todaySPNoon() } }, data: { status: 'CLOSED' } })`. **Nunca** toca `PAID`.
 - **Wrapper** `matureCardInvoices(ws): Promise<void>` = `withWorkspace(ws, db => matureInvoicesWith(db, ws))` (exceção de write fora de defineAction, precedente: `generateDueOccurrences`/seed).
 - **Disparo RSC:** `await matureCardInvoices(ctx.workspaceId)` no topo de `dashboard/page.tsx`, `lancamentos/page.tsx` e `contas/page.tsx` (e na nova `/contas/[id]`), ao lado de `generateDueOccurrences`, **antes** dos reads.
