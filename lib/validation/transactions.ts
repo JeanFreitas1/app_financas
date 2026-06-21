@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { cents, pastOrToday } from "./_shared";
+import { cents, pastOrToday, futureOkDate } from "./_shared";
 
 export const createTransactionSchema = z.object({
   accountId: z.string().min(1),
   categoryId: z.string().nullish(),
   type: z.enum(["EXPENSE", "INCOME"]), // TRANSFER vai por createTransfer
   amountCents: cents,
-  date: pastOrToday,
+  date: futureOkDate,
   description: z.string().nullish(),
 });
 

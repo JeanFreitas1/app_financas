@@ -6,7 +6,8 @@ describe("validação", () => {
   it("rejeita amountCents <= 0", () => {
     expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 0, date: "2026-06-19" }).success).toBe(false);
   });
-  it("rejeita data futura", () => {
+  it("rejeita data muito distante (> hoje + 5 anos)", () => {
+    // futureOkDate aceita futuro próximo (vira PENDING); só barra typo distante
     expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2999-01-01" }).success).toBe(false);
   });
   it("aceita conta CHECKING válida", () => {

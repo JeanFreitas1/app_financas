@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { seedTwoWorkspaces } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
+import { todayInSP } from "../../lib/validation/_shared";
 
 let WS_A = "";
 let WS_B = "";
@@ -165,5 +166,60 @@ describe("listTransactions — filtros", () => {
     expect(byDate).toHaveLength(2);
     const dateAmounts = byDate.map((t) => t.amountCents).sort();
     expect(dateAmounts).toEqual([100, 300]);
+  });
+});
+
+describe("createTransaction — data futura vira PENDING", () => {
+  it("data > hoje (SP) → status PENDING; hoje → CLEARED", async () => {
+    const account = await withWorkspace(WS_A, (db) =>
+      db.account.create({ data: { name: "Conta Fut", type: "CHECKING" } }));
+
+    // data futura SEGURA: hoje + ~400 dias (sempre válida, e < hoje+5 anos) — evita 29/02 inexistente
+    const future = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" })
+      .format(new Date(Date.now() + 400 * 86_400_000));
+
+    const fut = await createTransaction({ accountId: account.id, type: "EXPENSE", amountCents: 1000, date: future });
+    expect(fut.ok).toBe(true);
+    if (!fut.ok) throw new Error("ok");
+    expect(fut.data.status).toBe("PENDING");
+
+    const now = await createTransaction({ accountId: account.id, type: "EXPENSE", amountCents: 1000, date: todayInSP() });
+    expect(now.ok && now.data.status).toBe("CLEARED");
+  });
+});
+
+describe("deleteTransaction — guarda de ocorrência de recorrência (spec §5.4)", () => {
+  it("recusa apagar PENDING vinda de regra (ressuscitaria na geração); permite avulso", async () => {
+    const account = await withWorkspace(WS_A, (db) =>
+      db.account.create({ data: { name: "Conta", type: "CHECKING" } }));
+
+    const occ = await withWorkspace(WS_A, async (db) => {
+      const rule = await db.recurringRule.create({
+        data: { accountId: account.id, type: "EXPENSE", name: "R", amountCents: 100, frequency: "MONTHLY", dayOfMonth: 10, startDate: new Date() },
+      });
+      return db.transaction.create({
+        data: { accountId: account.id, type: "EXPENSE", amountCents: 100, date: new Date(), status: "PENDING", recurringRuleId: rule.id },
+      });
+    });
+    const blocked = await deleteTransaction({ id: occ.id });
+    expect(blocked.ok).toBe(false);
+
+    const avulso = await withWorkspace(WS_A, (db) =>
+      db.transaction.create({ data: { accountId: account.id, type: "EXPENSE", amountCents: 100, date: new Date(), status: "PENDING" } }));
+    const ok = await deleteTransaction({ id: avulso.id });
+    expect(ok.ok).toBe(true);
+  });
+});
+
+describe("updateTransaction — description=null zera a descrição (dívida Fase 1)", () => {
+  it("enviar description: null limpa o campo (não mantém o valor antigo)", async () => {
+    const account = await withWorkspace(WS_A, (db) =>
+      db.account.create({ data: { name: "Conta", type: "CHECKING" } }));
+    const tx = await withWorkspace(WS_A, (db) =>
+      db.transaction.create({ data: { accountId: account.id, type: "EXPENSE", amountCents: 100, date: new Date(), description: "antigo", status: "CLEARED" } }));
+    const res = await updateTransaction({ id: tx.id, description: null });
+    expect(res.ok).toBe(true);
+    if (!res.ok) throw new Error("ok");
+    expect(res.data.description).toBeNull();
   });
 });

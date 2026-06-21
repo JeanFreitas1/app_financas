@@ -1,6 +1,7 @@
 "use server";
 import { defineAction } from "./defineAction";
 import type { ScopedPrismaClient } from "../tenant";
+import { todayInSP } from "../validation/_shared";
 import {
   createTransactionSchema,
   updateTransactionSchema,
@@ -24,7 +25,7 @@ export const createTransaction = defineAction(createTransactionSchema, async (db
       amountCents: input.amountCents,
       date: new Date(input.date + "T12:00:00-03:00"),
       description: input.description ?? null,
-      status: "CLEARED",
+      status: input.date > todayInSP() ? "PENDING" : "CLEARED",
       createdByUserId: ctx.userId,
     },
   });
@@ -44,7 +45,7 @@ export const updateTransaction = defineAction(updateTransactionSchema, async (db
       type: input.type ?? t.type,
       amountCents: input.amountCents ?? t.amountCents,
       date: input.date ? new Date(input.date + "T12:00:00-03:00") : t.date,
-      description: input.description ?? t.description,
+      description: input.description === undefined ? t.description : input.description,
     },
   });
 });
@@ -53,6 +54,8 @@ export const deleteTransaction = defineAction(deleteTransactionSchema, async (db
   const t = await db.transaction.findUnique({ where: { id: input.id } });
   if (!t) throw new Error("Lançamento não encontrado");
   if (t.transferGroupId) throw new Error("Use a exclusão de transferência");
+  if (t.recurringRuleId && t.status === "PENDING")
+    throw new Error("Ocorrência de recorrência — pare ou edite pela recorrência");
   await db.transaction.delete({ where: { id: input.id } });
   return { id: input.id };
 });
