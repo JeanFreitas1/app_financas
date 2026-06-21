@@ -75,7 +75,7 @@ type BaseScoped = ReturnType<typeof makeScopedClient>;
 type RelaxCreate<TDelegate extends { create: (...args: never[]) => unknown; createMany: (...args: never[]) => unknown }> =
   Omit<TDelegate, "create" | "createMany"> & {
     create<A extends { data: unknown }>(args: A): ReturnType<TDelegate["create"]>;
-    createMany(args: { data: unknown }): ReturnType<TDelegate["createMany"]>;
+    createMany(args: { data: unknown; skipDuplicates?: boolean }): ReturnType<TDelegate["createMany"]>;
   };
 
 export type ScopedPrismaClient = Omit<BaseScoped, TenantModelKey> & {
