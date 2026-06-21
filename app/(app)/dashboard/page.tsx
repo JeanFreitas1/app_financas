@@ -1,42 +1,43 @@
 import { requireWorkspace } from "@/lib/workspace";
-import { getConsolidatedBalance } from "@/lib/data/accounts";
-import { listTransactions } from "@/lib/data/transactions";
-import { groupByDay } from "@/lib/domain/groupByDay";
+import { generateDueOccurrences } from "@/lib/recurrence/generate";
+import {
+  getBalanceWithForecast, getProjection, getCashflow, getCategorySpend, getUpcoming, getPendingToConfirm,
+} from "@/lib/data/projection";
 import { BalanceCard } from "@/components/BalanceCard";
-import { TxList } from "@/components/TxList";
+import { ProjectionChart } from "@/components/ProjectionChart";
+import { CashflowCard } from "@/components/CashflowCard";
+import { CategoryDonut } from "@/components/CategoryDonut";
+import { UpcomingCard } from "@/components/UpcomingCard";
+import { PlaceholderCard } from "@/components/PlaceholderCard";
+import { ConfirmBanner } from "@/components/ConfirmBanner";
 
 export default async function DashboardPage() {
   const ctx = await requireWorkspace();
+  await generateDueOccurrences(ctx.workspaceId);
 
-  const [balance, allTransactions] = await Promise.all([
-    getConsolidatedBalance(ctx.workspaceId),
-    listTransactions(ctx.workspaceId, {}),
+  const [balance, projection, cashflow, spend, upcoming, pending] = await Promise.all([
+    getBalanceWithForecast(ctx.workspaceId),
+    getProjection(ctx.workspaceId),
+    getCashflow(ctx.workspaceId),
+    getCategorySpend(ctx.workspaceId),
+    getUpcoming(ctx.workspaceId),
+    getPendingToConfirm(ctx.workspaceId),
   ]);
 
-  const recent = allTransactions.slice(0, 10);
-  const groups = groupByDay(recent);
-
   return (
-    <div className="flex flex-col gap-6 px-4 py-4">
+    <div className="flex flex-col gap-4 px-4 py-4">
       <h1 className="text-xl font-semibold text-gray-900">Painel</h1>
 
-      <BalanceCard
-        consolidado={balance.consolidado}
-        disponivel={balance.disponivel}
-      />
+      <ConfirmBanner items={pending} workspaceId={ctx.workspaceId} />
 
-      <section>
-        <h2 className="mb-3 text-base font-semibold text-gray-800">
-          Últimos lançamentos
-        </h2>
-        {recent.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 bg-white px-4 py-10 text-center text-sm text-gray-500 shadow-sm">
-            Nenhum lançamento ainda.
-          </div>
-        ) : (
-          <TxList groups={groups} />
-        )}
-      </section>
+      <BalanceCard consolidado={balance.consolidado} disponivel={balance.disponivel} previstoFimMes={balance.previstoFimMes} />
+      <ProjectionChart points={projection} />
+      <CashflowCard receita={cashflow.receita} despesa={cashflow.despesa} />
+      <CategoryDonut rows={spend} />
+      <UpcomingCard items={upcoming} />
+
+      <PlaceholderCard title="Orçado vs realizado" phase="Fase 4" />
+      <PlaceholderCard title="Categoria no tempo" phase="Fase 4" />
     </div>
   );
 }
