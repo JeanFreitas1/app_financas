@@ -133,6 +133,7 @@ model Account {
   workspace           Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   transactions        Transaction[]
   invoices            CardInvoice[]
+  recurringRules      RecurringRule[]
 
   @@index([workspaceId])
 }
@@ -160,6 +161,7 @@ model Category {
   workspace          Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   transactions       Transaction[]
   budgetOverrides    BudgetOverride[]
+  recurringRules     RecurringRule[]
 
   @@index([workspaceId])
 }
@@ -204,8 +206,10 @@ model Transaction {
   workspace          Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdAt          DateTime       @default(now())
 
+  @@unique([recurringRuleId, date])
   @@index([workspaceId, date])
   @@index([accountId, status])
+  @@index([workspaceId, status, date])
 }
 
 enum TxType {
@@ -263,6 +267,8 @@ model RecurringRule {
   endDate      DateTime?
   autoPost     Boolean       @default(true)
   workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category     Category?     @relation(fields: [categoryId], references: [id])
   transactions Transaction[]
 
   @@index([workspaceId])
