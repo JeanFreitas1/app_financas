@@ -1,14 +1,25 @@
 import { requireWorkspace } from "@/lib/workspace";
-import { getAccountsWithBalance } from "@/lib/data/accounts";
+import { getAccountsWithBalance, type AccountWithBalance } from "@/lib/data/accounts";
+import { getCardDerived } from "@/lib/data/cardInvoices";
+import { matureCardInvoices } from "@/lib/cardInvoice/generate";
 import { AccountCard } from "@/components/AccountCard";
 import { NovaContaButton } from "@/components/NovaContaButton";
 
 export default async function ContasPage() {
   const ctx = await requireWorkspace();
-  const accounts = await getAccountsWithBalance(ctx.workspaceId);
+  await matureCardInvoices(ctx.workspaceId);
 
-  const active = accounts.filter((a) => !a.archived);
-  const archived = accounts.filter((a) => a.archived);
+  const [accounts, cardDerived] = await Promise.all([
+    getAccountsWithBalance(ctx.workspaceId),
+    getCardDerived(ctx.workspaceId),
+  ]);
+
+  const enriched: AccountWithBalance[] = accounts.map((a) => ({ ...a, ...(cardDerived.get(a.id) ?? {}) }));
+
+  const active = enriched.filter((a) => !a.archived);
+  const archived = enriched.filter((a) => a.archived);
+  const assets = active.filter((a) => a.type !== "CREDIT_CARD");
+  const cards = active.filter((a) => a.type === "CREDIT_CARD");
 
   return (
     <div>
@@ -20,13 +31,28 @@ export default async function ContasPage() {
       {active.length === 0 ? (
         <p className="text-sm text-gray-500">Nenhuma conta ainda. Crie a primeira!</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {active.map((account) => (
-            <li key={account.id}>
-              <AccountCard account={account} />
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-6">
+          {assets.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-medium text-gray-500">Ativos</h2>
+              <ul className="flex flex-col gap-3">
+                {assets.map((account) => (
+                  <li key={account.id}><AccountCard account={account} /></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {cards.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-medium text-gray-500">Cartões</h2>
+              <ul className="flex flex-col gap-3">
+                {cards.map((account) => (
+                  <li key={account.id}><AccountCard account={account} /></li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
 
       {archived.length > 0 && (
@@ -36,9 +62,7 @@ export default async function ContasPage() {
           </summary>
           <ul className="mt-3 flex flex-col gap-3">
             {archived.map((account) => (
-              <li key={account.id}>
-                <AccountCard account={account} />
-              </li>
+              <li key={account.id}><AccountCard account={account} /></li>
             ))}
           </ul>
         </details>
