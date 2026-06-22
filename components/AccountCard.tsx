@@ -83,7 +83,16 @@ export function AccountCard({ account }: AccountCardProps) {
         )}
       </div>
 
-      <AccountFormSheet editId={account.id} editName={account.name} open={editOpen} onClose={() => setEditOpen(false)} />
+      <AccountFormSheet
+        editId={account.id}
+        editName={account.name}
+        editType={account.type}
+        editCreditLimit={account.creditLimitCents ?? undefined}
+        editClosingDay={account.closingDay ?? undefined}
+        editDueDay={account.dueDay ?? undefined}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+      />
     </>
   );
 }

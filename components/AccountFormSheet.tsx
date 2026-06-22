@@ -15,7 +15,7 @@ type CreatePayload = {
   closingDay?: number;
   dueDay?: number;
 };
-type UpdatePayload = { id: string; name?: string };
+type UpdatePayload = { id: string; name?: string; creditLimitCents?: number; closingDay?: number; dueDay?: number };
 type ArchivePayload = { id: string };
 
 const TYPE_LABELS: Record<AccountType, string> = {
@@ -31,11 +31,15 @@ interface AccountFormSheetProps {
   /** undefined → create mode; an id string → edit mode */
   editId?: string;
   editName?: string;
+  editType?: AccountType;
+  editCreditLimit?: number;
+  editClosingDay?: number;
+  editDueDay?: number;
   open: boolean;
   onClose: () => void;
 }
 
-export function AccountFormSheet({ editId, editName, open, onClose }: AccountFormSheetProps) {
+export function AccountFormSheet({ editId, editName, editType, editCreditLimit, editClosingDay, editDueDay, open, onClose }: AccountFormSheetProps) {
   const router = useRouter();
   const isEdit = Boolean(editId);
 
@@ -54,15 +58,15 @@ export function AccountFormSheet({ editId, editName, open, onClose }: AccountFor
   useEffect(() => {
     if (open) {
       setName(editName ?? "");
-      setType("CHECKING");
+      setType(editType ?? "CHECKING");
       setOpeningBalance("");
-      setCreditLimit("");
-      setClosingDay("");
-      setDueDay("");
+      setCreditLimit(editCreditLimit != null ? String(editCreditLimit) : "");
+      setClosingDay(editClosingDay != null ? String(editClosingDay) : "");
+      setDueDay(editDueDay != null ? String(editDueDay) : "");
       setErrorMsg(null);
       setFieldErrors({});
     }
-  }, [open, editId, editName]);
+  }, [open, editId, editName, editType, editCreditLimit, editClosingDay, editDueDay]);
 
   const nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -88,7 +92,15 @@ export function AccountFormSheet({ editId, editName, open, onClose }: AccountFor
     setFieldErrors({});
     try {
       if (isEdit && editId) {
-        const payload: UpdatePayload = { id: editId, name };
+        const payload: UpdatePayload = isCard
+          ? {
+              id: editId,
+              name,
+              creditLimitCents: creditLimit ? parseBRLToCents(creditLimit) : undefined,
+              closingDay: closingDay ? Number(closingDay) : undefined,
+              dueDay: dueDay ? Number(dueDay) : undefined,
+            }
+          : { id: editId, name };
         const res = await updateAccount(payload);
         handleResult(res);
       } else {
@@ -185,7 +197,7 @@ export function AccountFormSheet({ editId, editName, open, onClose }: AccountFor
             </div>
           )}
 
-          {!isEdit && isCard && (
+          {isCard && (
             <>
               <div>
                 <label htmlFor="account-credit-limit" className="mb-1 block text-sm font-medium text-gray-700">Limite do cartão</label>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { TxStatus } from "@prisma/client";
 import { requireWorkspace } from "@/lib/workspace";
 import { generateDueOccurrences } from "@/lib/recurrence/generate";
+import { matureCardInvoices } from "@/lib/cardInvoice/generate";
 import { listTransactions } from "@/lib/data/transactions";
 import { groupByDay } from "@/lib/domain/groupByDay";
 import { getAccountsWithBalance } from "@/lib/data/accounts";
@@ -18,6 +19,7 @@ interface Props {
 export default async function LancamentosPage({ searchParams }: Props) {
   const ctx = await requireWorkspace();
   await generateDueOccurrences(ctx.workspaceId);
+  await matureCardInvoices(ctx.workspaceId);
   const sp = await searchParams;
 
   const accountId = typeof sp.accountId === "string" ? sp.accountId : undefined;
