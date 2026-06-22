@@ -8,18 +8,20 @@ import { ProjectionChart } from "@/components/ProjectionChart";
 import { CashflowCard } from "@/components/CashflowCard";
 import { CategoryDonut } from "@/components/CategoryDonut";
 import { UpcomingCard } from "@/components/UpcomingCard";
-import { PlaceholderCard } from "@/components/PlaceholderCard";
 import { ConfirmBanner } from "@/components/ConfirmBanner";
 import { getUpcomingInvoices } from "@/lib/data/cardInvoices";
 import { matureCardInvoices } from "@/lib/cardInvoice/generate";
 import { UpcomingInvoicesCard } from "@/components/UpcomingInvoicesCard";
+import { getBudgetOverview, getCategoryMonthlySpend } from "@/lib/data/budgets";
+import { BudgetVsActualCard } from "@/components/BudgetVsActualCard";
+import { CategoryOverTimeCard } from "@/components/CategoryOverTimeCard";
 
 export default async function DashboardPage() {
   const ctx = await requireWorkspace();
   await generateDueOccurrences(ctx.workspaceId);
   await matureCardInvoices(ctx.workspaceId);
 
-  const [balance, projection, cashflow, spend, upcoming, pending, upcomingInvoices] = await Promise.all([
+  const [balance, projection, cashflow, spend, upcoming, pending, upcomingInvoices, budgetRows, categoryMonthly] = await Promise.all([
     getBalanceWithForecast(ctx.workspaceId),
     getProjection(ctx.workspaceId),
     getCashflow(ctx.workspaceId),
@@ -27,6 +29,8 @@ export default async function DashboardPage() {
     getUpcoming(ctx.workspaceId),
     getPendingToConfirm(ctx.workspaceId),
     getUpcomingInvoices(ctx.workspaceId),
+    getBudgetOverview(ctx.workspaceId),
+    getCategoryMonthlySpend(ctx.workspaceId),
   ]);
 
   return (
@@ -42,8 +46,8 @@ export default async function DashboardPage() {
       <UpcomingCard items={upcoming} />
       <UpcomingInvoicesCard items={upcomingInvoices} />
 
-      <PlaceholderCard title="Orçado vs realizado" phase="Fase 4" />
-      <PlaceholderCard title="Categoria no tempo" phase="Fase 4" />
+      <BudgetVsActualCard rows={budgetRows} />
+      <CategoryOverTimeCard points={categoryMonthly} />
     </div>
   );
 }
