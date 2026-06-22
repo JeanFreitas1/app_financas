@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     listCategoryTree(ctx.workspaceId, "INCOME"),
   ]);
 
-  const accounts = rawAccounts.map((a) => ({ id: a.id, name: a.name }));
+  const accounts = rawAccounts.map((a) => ({ id: a.id, name: a.name, type: a.type }));
   const expenseCategories = flattenTree(expenseTree);
   const incomeCategories = flattenTree(incomeTree);
 

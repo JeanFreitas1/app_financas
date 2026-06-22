@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { QuickAddProvider } from "@/components/QuickAddContext";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
@@ -20,7 +20,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 // ---- helpers ----
-const ACCOUNTS = [{ id: "acc_1", name: "Conta Teste" }];
+const ACCOUNTS = [
+  { id: "acc_1", name: "Conta Teste", type: "CHECKING" as const },
+  { id: "card_1", name: "Nubank", type: "CREDIT_CARD" as const },
+];
 const EXPENSE_CATS = [{ id: "cat_1", name: "Alimentação", icon: null, color: null }];
 const INCOME_CATS = [{ id: "cat_2", name: "Salário", icon: null, color: null }];
 const WS = "ws_test";
@@ -65,6 +68,10 @@ describe("QuickAddSheet", () => {
     localStorage.clear();
   });
 
+  // RTL não auto-limpa o DOM aqui (vitest sem globals + setup.ts não registra
+  // cleanup); como há 2 testes que montam o sheet, desmonta entre eles.
+  afterEach(() => cleanup());
+
   it("submete com amountCents correto após digitar 1,5,0,0 no numpad", async () => {
     const { createTransaction } = await import("@/lib/actions/transactions");
 
@@ -103,6 +110,33 @@ describe("QuickAddSheet", () => {
           type: "EXPENSE",
           accountId: "acc_1",
         }),
+      );
+    });
+  });
+
+  it("mostra parcelas só p/ cartão+despesa e envia installments", async () => {
+    const { createTransaction } = await import("@/lib/actions/transactions");
+
+    render(<SheetWrapper />);
+    await waitFor(() => expect(screen.getByText("Salvar")).toBeInTheDocument());
+
+    // valor 100,00
+    fireEvent.click(screen.getByRole("button", { name: "1" }));
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getAllByRole("button", { name: "0" })[0]);
+
+    // sem cartão selecionado, não há seletor de parcelas
+    expect(screen.queryByLabelText("Parcelas")).not.toBeInTheDocument();
+
+    // seleciona o cartão → aparece o seletor de parcelas
+    fireEvent.click(screen.getByRole("button", { name: "Nubank" }));
+    fireEvent.click(screen.getByRole("button", { name: "Alimentação" }));
+    const parc = await screen.findByLabelText("Parcelas");
+    fireEvent.change(parc, { target: { value: "3" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => {
+      expect(createTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: "card_1", type: "EXPENSE", installments: 3 }),
       );
     });
   });

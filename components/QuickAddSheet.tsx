@@ -10,12 +10,14 @@ import { createCategory } from "@/lib/actions/categories";
 import { loadDefaults, saveDefaults } from "@/lib/quickadd-defaults";
 import { qk } from "@/lib/queryKeys";
 import type { ActionResult } from "@/lib/actions/defineAction";
+import type { AccountType } from "@prisma/client";
 
 type TxType = "EXPENSE" | "INCOME";
 
 interface AccountOption {
   id: string;
   name: string;
+  type: AccountType;
 }
 
 interface CategoryOption {
@@ -52,8 +54,11 @@ export function QuickAddSheet({
   const [accountId, setAccountId] = useState<string>("");
   const [date, setDate] = useState(todaySP());
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [installments, setInstallments] = useState(1);
 
   const categories = type === "EXPENSE" ? expenseCategories : incomeCategories;
+  const selectedAccount = accounts.find((a) => a.id === accountId);
+  const isCard = selectedAccount?.type === "CREDIT_CARD" && type === "EXPENSE";
 
   // Prefill defaults on open
   useEffect(() => {
@@ -62,6 +67,7 @@ export function QuickAddSheet({
     setType("EXPENSE");
     setDate(todaySP());
     setErrorMsg(null);
+    setInstallments(1);
 
     const defaults = loadDefaults(workspaceId, localStorage);
     if (defaults.accountId && accounts.some((a) => a.id === defaults.accountId)) {
@@ -77,11 +83,11 @@ export function QuickAddSheet({
   }, [open, workspaceId, accounts]);
 
   const mutation = useMutation<
-    ActionResult<{ id: string }>,
+    ActionResult<{ id: string } | { count: number }>,
     Error,
-    { accountId: string; categoryId: string; type: TxType; amountCents: number; date: string }
+    { accountId: string; categoryId: string; type: TxType; amountCents: number; date: string; installments?: number }
   >({
-    mutationFn: (vars) => createTransaction(vars) as Promise<ActionResult<{ id: string }>>,
+    mutationFn: (vars) => createTransaction(vars) as Promise<ActionResult<{ id: string } | { count: number }>>,
     onSuccess: (result, vars) => {
       if (!result.ok) {
         setErrorMsg(result.error.message);
@@ -129,7 +135,7 @@ export function QuickAddSheet({
       return;
     }
     setErrorMsg(null);
-    mutation.mutate({ accountId, categoryId, type, amountCents, date });
+    mutation.mutate({ accountId, categoryId, type, amountCents, date, installments: isCard ? installments : undefined });
   }
 
   if (!open) return null;
@@ -177,7 +183,7 @@ export function QuickAddSheet({
             </button>
             <button
               type="button"
-              onClick={() => { setType("INCOME"); setCategoryId(""); }}
+              onClick={() => { setType("INCOME"); setCategoryId(""); setInstallments(1); }}
               className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
                 type === "INCOME"
                   ? "bg-emerald-500 text-white"
@@ -224,7 +230,7 @@ export function QuickAddSheet({
                 <button
                   key={acc.id}
                   type="button"
-                  onClick={() => setAccountId(acc.id)}
+                  onClick={() => { setAccountId(acc.id); setInstallments(1); }}
                   className={`rounded-full px-3 py-1 text-sm transition-colors ${
                     accountId === acc.id
                       ? "bg-zinc-800 text-white"
@@ -236,6 +242,24 @@ export function QuickAddSheet({
               ))}
             </div>
           </div>
+
+          {/* Installments (cartão + despesa) */}
+          {isCard && (
+            <div className="mt-4">
+              <label htmlFor="qa-installments" className="mb-1 block text-xs font-medium text-zinc-500">Parcelas</label>
+              <select
+                id="qa-installments"
+                aria-label="Parcelas"
+                value={installments}
+                onChange={(e) => setInstallments(Number(e.target.value))}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm"
+              >
+                {Array.from({ length: 36 }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>{n === 1 ? "À vista" : `${n}×`}</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Date */}
           <div className="mt-4">
