@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createTransactionSchema } from "../../lib/validation/transactions";
 import { createAccountSchema } from "../../lib/validation/accounts";
+import { setCategoryBudgetSchema } from "../../lib/validation/budgets";
 
 describe("validação", () => {
   it("rejeita amountCents <= 0", () => {
@@ -28,5 +29,14 @@ describe("validação", () => {
     expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2026-06-19", installments: 12 }).success).toBe(true);
     expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2026-06-19", installments: 0 }).success).toBe(false);
     expect(createTransactionSchema.safeParse({ accountId: "a", type: "EXPENSE", amountCents: 100, date: "2026-06-19", installments: 37 }).success).toBe(false);
+  });
+});
+
+describe("setCategoryBudgetSchema", () => {
+  it("aceita 0 e positivo, rejeita negativo e não-inteiro", () => {
+    expect(setCategoryBudgetSchema.safeParse({ categoryId: "c", monthlyBudgetCents: 0 }).success).toBe(true);
+    expect(setCategoryBudgetSchema.safeParse({ categoryId: "c", monthlyBudgetCents: 50000 }).success).toBe(true);
+    expect(setCategoryBudgetSchema.safeParse({ categoryId: "c", monthlyBudgetCents: -1 }).success).toBe(false);
+    expect(setCategoryBudgetSchema.safeParse({ categoryId: "c", monthlyBudgetCents: 1.5 }).success).toBe(false);
   });
 });
