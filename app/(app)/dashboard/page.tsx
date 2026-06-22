@@ -10,18 +10,23 @@ import { CategoryDonut } from "@/components/CategoryDonut";
 import { UpcomingCard } from "@/components/UpcomingCard";
 import { PlaceholderCard } from "@/components/PlaceholderCard";
 import { ConfirmBanner } from "@/components/ConfirmBanner";
+import { getUpcomingInvoices } from "@/lib/data/cardInvoices";
+import { matureCardInvoices } from "@/lib/cardInvoice/generate";
+import { UpcomingInvoicesCard } from "@/components/UpcomingInvoicesCard";
 
 export default async function DashboardPage() {
   const ctx = await requireWorkspace();
   await generateDueOccurrences(ctx.workspaceId);
+  await matureCardInvoices(ctx.workspaceId);
 
-  const [balance, projection, cashflow, spend, upcoming, pending] = await Promise.all([
+  const [balance, projection, cashflow, spend, upcoming, pending, upcomingInvoices] = await Promise.all([
     getBalanceWithForecast(ctx.workspaceId),
     getProjection(ctx.workspaceId),
     getCashflow(ctx.workspaceId),
     getCategorySpend(ctx.workspaceId),
     getUpcoming(ctx.workspaceId),
     getPendingToConfirm(ctx.workspaceId),
+    getUpcomingInvoices(ctx.workspaceId),
   ]);
 
   return (
@@ -35,6 +40,7 @@ export default async function DashboardPage() {
       <CashflowCard receita={cashflow.receita} despesa={cashflow.despesa} />
       <CategoryDonut rows={spend} />
       <UpcomingCard items={upcoming} />
+      <UpcomingInvoicesCard items={upcomingInvoices} />
 
       <PlaceholderCard title="Orçado vs realizado" phase="Fase 4" />
       <PlaceholderCard title="Categoria no tempo" phase="Fase 4" />
