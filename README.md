@@ -171,3 +171,14 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 - [ ] `/contas/[id]`: faturas listadas (Aberta/Fechada/Paga); "Pagar fatura" baixa o devido e marca Paga.
 - [ ] Dashboard: "Próximas faturas" lista as faturas a vencer; "Disponível" desconta o devido do cartão (parcelas futuras NÃO descontam).
 - [ ] Polish: ConfirmBanner e Recorrências aceitam valor em reais; `?status=BOGUS` em Lançamentos não quebra (cai em Confirmados).
+
+## Smoke test (Fase 4 — Orçamento)
+
+> App rodando com Docker/Postgres no ar e login feito.
+
+- [ ] Em Mais → Orçamento, definir um orçamento (ex: R$ 800) numa categoria de despesa; a barra aparece.
+- [ ] Lançar uma despesa nessa categoria → "realizado" e a barra sobem (no Orçamento e no dashboard "Orçado vs realizado").
+- [ ] Gastar acima do orçado → barra vermelha + "Estourou o orçamento".
+- [ ] Uma despesa PENDING futura no mês na categoria empurra o "projetado" (alerta "Projeção ultrapassa o orçamento") sem mudar o realizado.
+- [ ] Dashboard → "Categoria no tempo": trocar a categoria no seletor mostra o gasto mês a mês.
+- [ ] Categoria de receita NÃO aparece na tela Orçamento.
