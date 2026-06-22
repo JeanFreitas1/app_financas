@@ -2,6 +2,7 @@ import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
 import { todayInSP } from "../validation/_shared";
+import { noonSP, addMonths } from "../domain/recurrence";
 
 export type BudgetRow = {
   categoryId: string;
@@ -44,4 +45,28 @@ export async function budgetOverviewWith(db: ScopedPrismaClient, workspaceId: st
 /** WRAPPER RSC: visão de orçamento do mês (default = mês corrente). */
 export async function getBudgetOverview(workspaceId: string, month: string = todayInSP().slice(0, 7)): Promise<BudgetRow[]> {
   return withWorkspace(workspaceId, (db) => budgetOverviewWith(db, workspaceId, month));
+}
+
+export type CategoryMonthPoint = { categoryId: string; name: string; month: string; totalCents: number };
+
+/** WRAPPER RSC: realizado (EXPENSE/CLEARED) por (categoria, mês) nos últimos `months` meses (inclui o atual). */
+export async function getCategoryMonthlySpend(workspaceId: string, months = 6): Promise<CategoryMonthPoint[]> {
+  return withWorkspace(workspaceId, async (db) => {
+    const [y, m] = todayInSP().slice(0, 7).split("-").map(Number);
+    const start = addMonths(noonSP(y, m, 1), -(months - 1));
+    const startMonth = `${start.getUTCFullYear()}-${String(start.getUTCMonth() + 1).padStart(2, "0")}`;
+    const rows = (await (db as unknown as PrismaClient).$queryRaw`
+      SELECT t."categoryId" AS "categoryId", c.name AS "name",
+             to_char(t.date, 'YYYY-MM') AS "month",
+             COALESCE(SUM(t."amountCents"), 0)::int AS "totalCents"
+      FROM "Transaction" t
+      JOIN "Category" c ON c.id = t."categoryId" AND c."workspaceId" = t."workspaceId"
+      WHERE t."workspaceId" = ${workspaceId}
+        AND t.type = 'EXPENSE' AND t.status = 'CLEARED' AND c.type = 'EXPENSE'
+        AND to_char(t.date, 'YYYY-MM') >= ${startMonth}
+      GROUP BY t."categoryId", c.name, to_char(t.date, 'YYYY-MM')
+      ORDER BY "month" ASC
+    `) as CategoryMonthPoint[];
+    return rows.map((r) => ({ ...r, totalCents: Number(r.totalCents) }));
+  });
 }
