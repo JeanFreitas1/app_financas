@@ -61,7 +61,10 @@ describe("getCategoryMonthlySpend", () => {
     const months = points.map((p) => p.month);
     expect(months).toContain(month);
     expect(points.find((p) => p.month === month)!.totalCents).toBe(1000);
-    expect(points.some((p) => p.totalCents === 9999)).toBe(false); // 7 meses atrás fora da janela
+    const lastMonthStr = `${lastMonth.getUTCFullYear()}-${String(lastMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+    expect(points.find((p) => p.month === lastMonthStr)!.totalCents).toBe(2000);
+    const oldMonthStr = `${old.getUTCFullYear()}-${String(old.getUTCMonth() + 1).padStart(2, "0")}`;
+    expect(points.some((p) => p.month === oldMonthStr)).toBe(false); // 7 meses atrás fora da janela
 
     // isolamento: gasto em WS_B não aparece p/ WS_A
     await withWorkspace(WS_B, async (db) => {
