@@ -2,6 +2,7 @@ import "server-only";
 import type { PrismaClient, TxType, TransferDirection } from "@prisma/client";
 import { withWorkspace } from "../tenant";
 import { accountsWithBalance } from "./accounts";
+import { cardDerivedWith } from "./cardInvoices";
 import { signedAmountCents } from "../domain/balance";
 import { monthlyProjection, nextMonthKeys, monthKeyOf, type MonthlyPoint } from "../domain/projection";
 import { todayInSP } from "../validation/_shared";
@@ -17,15 +18,11 @@ export type UpcomingItem = {
 };
 export type PendingItem = UpcomingItem & { isEstimate: boolean };
 
-function consolidadoFrom(accounts: { balanceCents: number }[]): number {
-  return accounts.reduce((s, a) => s + a.balanceCents, 0);
-}
-
 export async function getProjection(workspaceId: string, months = 12): Promise<MonthlyPoint[]> {
   return withWorkspace(workspaceId, async (db) => {
     const accounts = await accountsWithBalance(db, workspaceId);
-    const consolidado = consolidadoFrom(accounts);
-    const pending = await db.transaction.findMany({ where: { status: "PENDING" } });
+    const consolidado = accounts.filter((a) => a.type !== "CREDIT_CARD").reduce((s, a) => s + a.balanceCents, 0);
+    const pending = await db.transaction.findMany({ where: { status: "PENDING", account: { type: { not: "CREDIT_CARD" } } } });
     const deltas = pending.map((t) => ({ date: t.date, deltaCents: signedAmountCents(t) }));
     return monthlyProjection(consolidado, deltas, nextMonthKeys(todayInSP(), months));
   });
@@ -36,14 +33,21 @@ export async function getBalanceWithForecast(
 ): Promise<{ consolidado: number; disponivel: number; previstoFimMes: number }> {
   return withWorkspace(workspaceId, async (db) => {
     const accounts = await accountsWithBalance(db, workspaceId);
-    const consolidado = consolidadoFrom(accounts);
+    const consolidado = accounts.filter((a) => a.type !== "CREDIT_CARD").reduce((s, a) => s + a.balanceCents, 0);
+    const cards = accounts.flatMap((a) =>
+      a.type === "CREDIT_CARD" && a.closingDay != null && a.dueDay != null
+        ? [{ id: a.id, closingDay: a.closingDay, dueDay: a.dueDay }]
+        : [],
+    );
+    const derived = await cardDerivedWith(db, workspaceId, cards);
+    const devido = [...derived.values()].reduce((s, d) => s + d.invoiceDueCents, 0);
     const thisMonth = todayInSP().slice(0, 7);
-    const pending = await db.transaction.findMany({ where: { status: "PENDING" } });
+    const pending = await db.transaction.findMany({ where: { status: "PENDING", account: { type: { not: "CREDIT_CARD" } } } });
     const upToMonthEnd = pending.reduce(
       (s, t) => (monthKeyOf(t.date) <= thisMonth ? s + signedAmountCents(t) : s),
       0,
     );
-    return { consolidado, disponivel: consolidado, previstoFimMes: consolidado + upToMonthEnd };
+    return { consolidado, disponivel: consolidado - devido, previstoFimMes: consolidado + upToMonthEnd };
   });
 }
 

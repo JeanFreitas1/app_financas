@@ -1,8 +1,17 @@
 import "server-only";
 import type { Account, PrismaClient } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
+import { cardDerivedWith } from "./cardInvoices";
 
-export type AccountWithBalance = Account & { balanceCents: number };
+export type AccountWithBalance = Account & {
+  balanceCents: number;
+  // derivados de cartão (preenchidos só p/ CREDIT_CARD, via merge na tela Contas)
+  currentInvoiceCents?: number;
+  invoiceDueCents?: number;
+  creditUsedCents?: number;
+  daysToClosing?: number | null;
+  daysToDue?: number | null;
+};
 
 // NÚCLEO: recebe o `db` JÁ escopado (tx de withWorkspace OU o db de uma action).
 // NÃO abre withWorkspace — evita transação aninhada quando chamado de dentro de uma action.
@@ -31,7 +40,16 @@ export async function getAccountsWithBalance(workspaceId: string): Promise<Accou
 }
 
 export async function getConsolidatedBalance(workspaceId: string): Promise<{ consolidado: number; disponivel: number }> {
-  const accounts = await getAccountsWithBalance(workspaceId);
-  const consolidado = accounts.reduce((s, a) => s + a.balanceCents, 0);
-  return { consolidado, disponivel: consolidado }; // cartões(F3)/caixinhas(F5) = 0
+  return withWorkspace(workspaceId, async (db) => {
+    const accounts = await accountsWithBalance(db, workspaceId);
+    const consolidado = accounts.filter((a) => a.type !== "CREDIT_CARD").reduce((s, a) => s + a.balanceCents, 0);
+    const cards = accounts.flatMap((a) =>
+      a.type === "CREDIT_CARD" && a.closingDay != null && a.dueDay != null
+        ? [{ id: a.id, closingDay: a.closingDay, dueDay: a.dueDay }]
+        : [],
+    );
+    const derived = await cardDerivedWith(db, workspaceId, cards);
+    const devido = [...derived.values()].reduce((s, d) => s + d.invoiceDueCents, 0);
+    return { consolidado, disponivel: consolidado - devido };
+  });
 }
