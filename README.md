@@ -7,9 +7,9 @@ App de finanças pessoais multi-tenant — "espaços" financeiros **isolados** (
 | Fase | Escopo | Status |
 |------|--------|--------|
 | **0** | Base + Espaços: auth Google, workspaces (criar/alternar/convite), isolamento por espaço (2 camadas: extension + RLS), schema | ✅ Completa (mergeada) |
-| **1** | Núcleo: contas de ativo, categorias, lançamento manual, transferência, extrato, saldo consolidado | 🚧 Spec escrita |
-| **2** | Projeção: recorrência, estimativa/confirmação, transações futuras/`PENDING`, saldo previsto | ⏳ Planejada |
-| **3** | Cartão: fatura (fechamento/vencimento), parcelamento, pagar fatura | ⏳ Planejada |
+| **1** | Núcleo: contas de ativo, categorias, lançamento manual, transferência, extrato, saldo consolidado | ✅ Completa (mergeada) |
+| **2** | Projeção: recorrência, estimativa/confirmação, transações futuras/`PENDING`, saldo previsto | ✅ Completa (mergeada) |
+| **3** | Cartão: fatura (fechamento/vencimento), parcelamento, pagar fatura | ✅ Completa (mergeada) |
 | **4** | Orçamento por categoria (orçado vs realizado + projeção temporal) | ⏳ Planejada |
 | **5** | Caixinhas (sinking funds: reserva virtual, contribuir/resgatar, disponível ajustado) | ⏳ Planejada |
 | **6** | Dashboard completo (7 widgets) + PWA (manifest/service worker/offline) + polish mobile | ⏳ Planejada |
