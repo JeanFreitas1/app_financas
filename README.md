@@ -159,3 +159,15 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 ### Lançamentos
 - [ ] O filtro de status (Todos / Pendentes / Confirmados) refiltra a lista; default = Confirmados.
 - [ ] Lançamentos PENDENTES exibem o badge "Pendente".
+
+## Smoke test (Fase 3 — Cartão)
+
+> App rodando com Docker/Postgres no ar e login feito.
+
+- [ ] Criar conta tipo "Cartão de crédito" com limite, dia de fechamento e vencimento.
+- [ ] Lançar despesa no cartão pelo quick-add → conferir que cai na fatura do mês certo (data × fechamento).
+- [ ] Comprar parcelado (ex: 3×) → 3 parcelas em faturas de meses consecutivos; soma = total.
+- [ ] Tela Contas: cartão mostra "Fatura atual", "Limite usado" e dias pro fechamento/vencimento.
+- [ ] `/contas/[id]`: faturas listadas (Aberta/Fechada/Paga); "Pagar fatura" baixa o devido e marca Paga.
+- [ ] Dashboard: "Próximas faturas" lista as faturas a vencer; "Disponível" desconta o devido do cartão (parcelas futuras NÃO descontam).
+- [ ] Polish: ConfirmBanner e Recorrências aceitam valor em reais; `?status=BOGUS` em Lançamentos não quebra (cai em Confirmados).
