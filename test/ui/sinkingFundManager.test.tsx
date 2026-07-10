@@ -70,7 +70,8 @@ describe("SinkingFundManager", () => {
     expect(screen.getByText("jul/2026")).toBeInTheDocument(); // monthKey, não createdAt
     expect(screen.getByText("Aporte")).toBeInTheDocument();
     expect(screen.getByText("Resgate")).toBeInTheDocument();
-    expect(screen.getByText(`+${formatCents(10000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`−${formatCents(3000)}`)).toBeInTheDocument();
+    const nbsp = (s: string) => s.replace(/ /g, " ");
+    expect(screen.getByText(nbsp(`+${formatCents(10000)}`))).toBeInTheDocument();
+    expect(screen.getByText(nbsp(`−${formatCents(3000)}`))).toBeInTheDocument();
   });
 });
