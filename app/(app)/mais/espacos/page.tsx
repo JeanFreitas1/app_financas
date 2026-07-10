@@ -36,6 +36,9 @@ export default async function Espacos() {
           <Link href="/mais/orcamento" className="text-sm text-blue-600 underline">
             Orçamento
           </Link>
+          <Link href="/mais/caixinhas" className="text-sm text-blue-600 underline">
+            Caixinhas
+          </Link>
         </div>
       </section>
 
