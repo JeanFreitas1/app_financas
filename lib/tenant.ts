@@ -5,7 +5,7 @@ import { basePrisma } from "./prisma";
 // fonte única (PascalCase). A API existente (Set TENANT_MODELS) é derivada daqui.
 export const TENANT_MODEL_NAMES = [
   "Account", "Category", "Transaction", "RecurringRule",
-  "SinkingFund", "CardInvoice", "BudgetOverride",
+  "SinkingFund", "CardInvoice", "BudgetOverride", "SinkingFundEntry",
 ] as const;
 export const TENANT_MODELS = new Set<string>(TENANT_MODEL_NAMES);
 

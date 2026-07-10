@@ -66,6 +66,7 @@ model Workspace {
   transactions   Transaction[]
   recurringRules RecurringRule[]
   sinkingFunds   SinkingFund[]
+  sinkingFundEntries SinkingFundEntry[]
   invites        Invite[]
   budgetOverrides BudgetOverride[]
   cardInvoices   CardInvoice[]
@@ -282,14 +283,36 @@ enum Frequency {
 
 // ===== CAIXINHAS =====
 model SinkingFund {
-  id                       String    @id @default(cuid())
+  id                       String             @id @default(cuid())
   workspaceId              String
   name                     String
   targetCents              Int
-  currentCents             Int       @default(0)
   monthlyContributionCents Int
   dueDate                  DateTime?
-  workspace                Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt                DateTime           @default(now())
+  workspace                Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  entries                  SinkingFundEntry[]
 
+  @@index([workspaceId])
+}
+
+enum SinkingFundEntryKind {
+  AUTO         // contribuição mensal automática (motor)
+  CONTRIBUTION // aporte manual (inclui o depósito inicial do create)
+  WITHDRAWAL   // resgate manual
+}
+
+model SinkingFundEntry {
+  id          String               @id @default(cuid())
+  workspaceId String
+  fundId      String
+  kind        SinkingFundEntryKind
+  amountCents Int                  // sempre positivo; sinal vem do kind
+  monthKey    String?              // "YYYY-MM" só p/ AUTO; NULL nas manuais (NULLs não colidem no unique)
+  createdAt   DateTime             @default(now())
+  fund        SinkingFund          @relation(fields: [fundId], references: [id], onDelete: Cascade)
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([fundId, monthKey])
   @@index([workspaceId])
 }

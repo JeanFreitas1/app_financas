@@ -27,12 +27,15 @@ describe("anti-drift das listas de tenant", () => {
     }
   });
 
-  it("migração RLS cobre exatamente TENANT_MODELS", () => {
-    const sql = fs.readFileSync(
+  it("migrações RLS cobrem exatamente TENANT_MODELS", () => {
+    // Migration aplicada nunca é editada (checksum) — tabelas novas trazem RLS em migration própria.
+    const sql = [
       "prisma/migrations/20260617233251_enable_rls/migration.sql",
-      "utf8",
-    );
-    // A migração usa ARRAY['Account','Category',...] com aspas simples.
+      "prisma/migrations/20260710120000_fase5_caixinhas_ledger/migration.sql",
+    ]
+      .map((p) => fs.readFileSync(p, "utf8"))
+      .join("\n");
+    // As migrations usam ARRAY['Account','Category',...] com aspas simples.
     for (const m of TENANT_MODELS) {
       expect(sql).toContain(`'${m}'`);
     }

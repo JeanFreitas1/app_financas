@@ -66,6 +66,15 @@ const MINIMAL: Record<string, (db: any) => Promise<unknown>> = {
       },
     });
   },
+
+  SinkingFundEntry: async (db) => {
+    const fund = await db.sinkingFund.create({
+      data: { name: "S-E", targetCents: 1000, monthlyContributionCents: 100 },
+    });
+    return db.sinkingFundEntry.create({
+      data: { fundId: fund.id, kind: "CONTRIBUTION", amountCents: 100 },
+    });
+  },
 };
 
 beforeEach(async () => {
