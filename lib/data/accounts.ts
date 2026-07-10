@@ -1,7 +1,8 @@
 import "server-only";
 import type { Account, PrismaClient } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
-import { cardDerivedWith } from "./cardInvoices";
+import { invoiceDueCentsWith } from "./cardInvoices";
+import { reservedCentsWith } from "./sinkingFunds";
 
 export type AccountWithBalance = Account & {
   balanceCents: number;
@@ -43,13 +44,9 @@ export async function getConsolidatedBalance(workspaceId: string): Promise<{ con
   return withWorkspace(workspaceId, async (db) => {
     const accounts = await accountsWithBalance(db, workspaceId);
     const consolidado = accounts.filter((a) => a.type !== "CREDIT_CARD").reduce((s, a) => s + a.balanceCents, 0);
-    const cards = accounts.flatMap((a) =>
-      a.type === "CREDIT_CARD" && a.closingDay != null && a.dueDay != null
-        ? [{ id: a.id, closingDay: a.closingDay, dueDay: a.dueDay }]
-        : [],
-    );
-    const derived = await cardDerivedWith(db, workspaceId, cards);
-    const devido = [...derived.values()].reduce((s, d) => s + d.invoiceDueCents, 0);
-    return { consolidado, disponivel: consolidado - devido };
+    const devido = await invoiceDueCentsWith(db, workspaceId, accounts);
+    const reservado = await reservedCentsWith(db, workspaceId);
+    // disponivel = consolidado − faturasDevidas − reservadoEmCaixinhas (caixinha é virtual)
+    return { consolidado, disponivel: consolidado - devido - reservado };
   });
 }

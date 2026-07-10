@@ -1,5 +1,5 @@
 import "server-only";
-import type { PrismaClient, InvoiceStatus } from "@prisma/client";
+import type { PrismaClient, InvoiceStatus, AccountType } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
 import { todayInSP } from "../validation/_shared";
 import { invoiceMonthForPurchase, summarizeCard } from "../domain/cardInvoice";
@@ -68,6 +68,21 @@ export async function cardDerivedWith(
     });
   }
   return map;
+}
+
+/** NÚCLEO: total devido de faturas do espaço (cartões com closing/due configurados). */
+export async function invoiceDueCentsWith(
+  db: ScopedPrismaClient,
+  workspaceId: string,
+  accounts: Array<{ id: string; type: AccountType; closingDay: number | null; dueDay: number | null }>,
+): Promise<number> {
+  const cards = accounts.flatMap((a) =>
+    a.type === "CREDIT_CARD" && a.closingDay != null && a.dueDay != null
+      ? [{ id: a.id, closingDay: a.closingDay, dueDay: a.dueDay }]
+      : [],
+  );
+  const derived = await cardDerivedWith(db, workspaceId, cards);
+  return [...derived.values()].reduce((s, d) => s + d.invoiceDueCents, 0);
 }
 
 /** WRAPPER RSC: derivados de todos os cartões do espaço. */

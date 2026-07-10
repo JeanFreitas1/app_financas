@@ -26,9 +26,15 @@ describe("getBalanceWithForecast", () => {
     // PENDING ancorada no dia 1 do mês atual (SP) → garantidamente dentro do mês corrente
     await withWorkspace(WS_A, (db) =>
       db.transaction.create({ data: { accountId: acc.id, type: "EXPENSE", amountCents: 30000, date: firstOfThisMonthSP(), status: "PENDING" } }));
+    // caixinha com 10000 reservados -> disponível desconta; previsto/consolidado não mudam
+    const fund = await withWorkspace(WS_A, (db) =>
+      db.sinkingFund.create({ data: { name: "IPVA", targetCents: 100000, monthlyContributionCents: 0 } }));
+    await withWorkspace(WS_A, (db) =>
+      db.sinkingFundEntry.create({ data: { fundId: fund.id, kind: "CONTRIBUTION", amountCents: 10000 } }));
     const r = await getBalanceWithForecast(WS_A);
     expect(r.consolidado).toBe(100000);   // só CLEARED
     expect(r.previstoFimMes).toBe(70000); // 100000 − 30000 (PENDING do mês)
+    expect(r.disponivel).toBe(90000); // 100000 − 0 faturas − 10000 reservado
   });
 });
 

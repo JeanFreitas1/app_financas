@@ -2,7 +2,8 @@ import "server-only";
 import type { PrismaClient, TxType, TransferDirection } from "@prisma/client";
 import { withWorkspace } from "../tenant";
 import { accountsWithBalance } from "./accounts";
-import { cardDerivedWith } from "./cardInvoices";
+import { invoiceDueCentsWith } from "./cardInvoices";
+import { reservedCentsWith } from "./sinkingFunds";
 import { signedAmountCents } from "../domain/balance";
 import { monthlyProjection, nextMonthKeys, monthKeyOf, type MonthlyPoint } from "../domain/projection";
 import { todayInSP } from "../validation/_shared";
@@ -34,20 +35,15 @@ export async function getBalanceWithForecast(
   return withWorkspace(workspaceId, async (db) => {
     const accounts = await accountsWithBalance(db, workspaceId);
     const consolidado = accounts.filter((a) => a.type !== "CREDIT_CARD").reduce((s, a) => s + a.balanceCents, 0);
-    const cards = accounts.flatMap((a) =>
-      a.type === "CREDIT_CARD" && a.closingDay != null && a.dueDay != null
-        ? [{ id: a.id, closingDay: a.closingDay, dueDay: a.dueDay }]
-        : [],
-    );
-    const derived = await cardDerivedWith(db, workspaceId, cards);
-    const devido = [...derived.values()].reduce((s, d) => s + d.invoiceDueCents, 0);
+    const devido = await invoiceDueCentsWith(db, workspaceId, accounts);
+    const reservado = await reservedCentsWith(db, workspaceId);
     const thisMonth = todayInSP().slice(0, 7);
     const pending = await db.transaction.findMany({ where: { status: "PENDING", account: { type: { not: "CREDIT_CARD" } } } });
     const upToMonthEnd = pending.reduce(
       (s, t) => (monthKeyOf(t.date) <= thisMonth ? s + signedAmountCents(t) : s),
       0,
     );
-    return { consolidado, disponivel: consolidado - devido, previstoFimMes: consolidado + upToMonthEnd };
+    return { consolidado, disponivel: consolidado - devido - reservado, previstoFimMes: consolidado + upToMonthEnd };
   });
 }
 

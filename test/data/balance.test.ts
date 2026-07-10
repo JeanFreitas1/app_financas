@@ -21,6 +21,16 @@ describe("saldo (data layer)", () => {
     expect((await getConsolidatedBalance(WS_A))).toEqual({ consolidado: 4000, disponivel: 4000 });
   });
 
+  it("disponível desconta o reservado em caixinhas (consolidado não muda)", async () => {
+    const { WS_A } = await seedTwoWorkspaces();
+    await withWorkspace(WS_A, (db) => db.account.create({ data: { name: "C", type: "CHECKING", openingBalanceCents: 10000 } }));
+    const fund = await withWorkspace(WS_A, (db) =>
+      db.sinkingFund.create({ data: { name: "IPVA", targetCents: 100000, monthlyContributionCents: 0 } }));
+    await withWorkspace(WS_A, (db) =>
+      db.sinkingFundEntry.create({ data: { fundId: fund.id, kind: "CONTRIBUTION", amountCents: 1500 } }));
+    expect(await getConsolidatedBalance(WS_A)).toEqual({ consolidado: 10000, disponivel: 8500 });
+  });
+
   it("a query de saldo retorna 0 linhas sem GUC (RLS cobre o raw)", async () => {
     const rows = await basePrisma.$queryRaw<Array<unknown>>`SELECT 1 FROM "Account" WHERE "workspaceId" = 'qualquer'`;
     expect(rows.length).toBe(0);
