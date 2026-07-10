@@ -11,6 +11,7 @@ import { UpcomingCard } from "@/components/UpcomingCard";
 import { ConfirmBanner } from "@/components/ConfirmBanner";
 import { getUpcomingInvoices } from "@/lib/data/cardInvoices";
 import { matureCardInvoices } from "@/lib/cardInvoice/generate";
+import { ensureSinkingFundContributions } from "@/lib/sinkingFund/generate";
 import { UpcomingInvoicesCard } from "@/components/UpcomingInvoicesCard";
 import { getBudgetOverview, getCategoryMonthlySpend } from "@/lib/data/budgets";
 import { BudgetVsActualCard } from "@/components/BudgetVsActualCard";
@@ -20,6 +21,7 @@ export default async function DashboardPage() {
   const ctx = await requireWorkspace();
   await generateDueOccurrences(ctx.workspaceId);
   await matureCardInvoices(ctx.workspaceId);
+  await ensureSinkingFundContributions(ctx.workspaceId);
 
   const [balance, projection, cashflow, spend, upcoming, pending, upcomingInvoices, budgetRows, categoryMonthly] = await Promise.all([
     getBalanceWithForecast(ctx.workspaceId),

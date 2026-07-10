@@ -182,3 +182,16 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 - [ ] Uma despesa PENDING futura no mês na categoria empurra o "projetado" (alerta "Projeção ultrapassa o orçamento") sem mudar o realizado.
 - [ ] Dashboard → "Categoria no tempo": trocar a categoria no seletor mostra o gasto mês a mês.
 - [ ] Categoria de receita NÃO aparece na tela Orçamento.
+
+## Smoke test (Fase 5 — Caixinhas)
+
+> App rodando com Docker/Postgres no ar e login feito.
+
+- [ ] Em Mais → Caixinhas, criar caixinha (ex: IPVA, meta R$ 1.200, mensal R$ 100) → a contribuição do mês entra sozinha no extrato e o "Disponível" do dashboard desconta (sublabel "após faturas e caixinhas").
+- [ ] Aporte manual ("Contribuir") soma no saldo da caixinha e reduz mais o disponível.
+- [ ] Resgatar acima do saldo é bloqueado ("Saldo insuficiente na caixinha").
+- [ ] Resgate válido reduz o saldo da caixinha e o disponível sobe de volta.
+- [ ] Tap no card abre o extrato com rótulos certos (Automática / Aporte / Resgate); a Automática mostra o mês de competência (ex: jul/2026).
+- [ ] Editar mensal para R$ 0 pausa (badge "pausada"); nenhum mês novo entra.
+- [ ] Excluir caixinha (com confirmação) devolve o disponível.
+- [ ] Saldo consolidado e projeção NÃO mudam com caixinhas (reserva é virtual).

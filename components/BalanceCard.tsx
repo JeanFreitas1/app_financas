@@ -19,6 +19,7 @@ export function BalanceCard({ consolidado, disponivel, previstoFimMes }: Balance
         <div>
           <p className="text-xs font-medium text-blue-200">Disponível</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums">{formatCents(disponivel)}</p>
+          <p className="mt-0.5 text-[10px] text-blue-200/80">após faturas e caixinhas</p>
         </div>
       </div>
     </div>
