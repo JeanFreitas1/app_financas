@@ -17,7 +17,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const NAV_ITEMS_RIGHT: NavItem[] = [
   { label: "Contas", href: "/contas" },
-  { label: "Mais", href: "/mais/espacos" },
+  { label: "Mais", href: "/mais" },
 ];
 
 function HomeIcon() {
@@ -63,7 +63,7 @@ const ICON_MAP: Record<string, () => React.ReactElement> = {
   "/dashboard": HomeIcon,
   "/lancamentos": LancamentosIcon,
   "/contas": ContasIcon,
-  "/mais/espacos": MaisIcon,
+  "/mais": MaisIcon,
 };
 
 export function BottomNav() {
