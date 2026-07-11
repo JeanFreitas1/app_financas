@@ -2419,7 +2419,9 @@ git add package.json package-lock.json next.config.ts tsconfig.json app/sw.ts ap
 git commit -m "feat(fase6): PWA com Serwist (network-first via defaultCache, precache + fallback /~offline, SW so em prod)"
 ```
 
----### Task 16: Offline UX — `OfflineBanner` + chokepoint `callAction`
+---
+
+### Task 16: Offline UX — `OfflineBanner` + chokepoint `callAction`
 
 Spec §1 (últimos itens). Banner discreto ouvindo `online`/`offline` via `useSyncExternalStore` (sem network-probing). Escritas offline: server action falha com fetch error → helper único `callAction` converte em `ActionResult` legível `"Sem conexão. Tente novamente."` — sweep mecânico dos call sites (que já renderizam `res.error.message`).
 
