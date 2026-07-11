@@ -33,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <Providers>
       <QuickAddProvider>
         <div className="min-h-dvh flex flex-col">
-          <header className="flex items-center gap-2 border-b p-3">
+          <header className="flex select-none items-center gap-2 border-b border-border p-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
             <form action={async (fd: FormData) => { "use server"; await switchWorkspace(String(fd.get("ws"))); }}>
               <select name="ws" defaultValue={ctx.workspaceId} className="rounded border px-2 py-1 text-sm">
                 {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <button className="ml-2 text-sm underline">trocar</button>
             </form>
           </header>
-          <main className="flex-1 p-4 pb-20">{children}</main>
+          <main className="flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">{children}</main>
           <BottomNav />
           <QuickAddSheet
             workspaceId={ctx.workspaceId}

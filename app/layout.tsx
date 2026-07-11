@@ -17,11 +17,17 @@ export const metadata: Metadata = {
   title: "App Finanças",
   description: "Finanças pessoais por espaços isolados.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Finanças",
+  },
 };
 export const viewport: Viewport = {
   themeColor: "#ffffff", // o script inline/toggle atualizam pro tema efetivo antes do paint
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 // Roda ANTES do 1º paint: resolve o modo system (cookie ausente/=system) e sincroniza

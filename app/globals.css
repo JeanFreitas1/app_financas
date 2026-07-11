@@ -36,3 +36,12 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* sensação nativa no app instalado */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overscroll-behavior-y: none; /* mata pull-to-refresh acidental no PWA */
+}

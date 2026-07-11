@@ -90,7 +90,7 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch border-t border-border bg-card shadow-sm">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-[calc(4rem+env(safe-area-inset-bottom))] select-none items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-sm">
       {/* Início */}
       {renderNavItem(NAV_ITEMS[0])}
 
