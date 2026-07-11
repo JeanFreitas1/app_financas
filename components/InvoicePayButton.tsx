@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { payCardInvoice } from "@/lib/actions/cardInvoices";
 import { formatCents } from "@/lib/money";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 interface AssetOption { id: string; name: string }
 
@@ -18,14 +19,19 @@ export function InvoicePayButton({
 }) {
   const router = useRouter();
   const [fromAccountId, setFromAccountId] = useState(assetAccounts[0]?.id ?? "");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function pay() {
+  function requestPay() {
     if (!fromAccountId) { setError("Selecione a conta de origem."); return; }
-    if (!confirm(`Pagar ${formatCents(totalCents)} desta fatura?`)) return;
-    setBusy(true);
     setError(null);
+    setConfirmOpen(true);
+  }
+
+  async function pay() {
+    setConfirmOpen(false);
+    setBusy(true);
     const res = await payCardInvoice({ invoiceId, fromAccountId });
     setBusy(false);
     if (!res.ok) { setError(res.error.message); return; }
@@ -44,13 +50,21 @@ export function InvoicePayButton({
       </select>
       <button
         type="button"
-        onClick={pay}
+        onClick={requestPay}
         disabled={busy || assetAccounts.length === 0}
         className="rounded-lg bg-amber-600 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50"
       >
         {busy ? "Pagando…" : "Pagar fatura"}
       </button>
       {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Pagar fatura"
+        description={`Pagar ${formatCents(totalCents)} desta fatura?`}
+        confirmLabel="Pagar"
+        onConfirm={pay}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import type { AccountType } from "@prisma/client";
 import type { ActionResult } from "@/lib/actions/defineAction";
 import { createAccount, updateAccount, archiveAccount } from "@/lib/actions/accounts";
 import { parseBRLToCents, formatCents } from "@/lib/money";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type CreatePayload = {
   name: string;
@@ -274,11 +275,12 @@ interface ArchiveButtonProps {
 }
 
 export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleArchive() {
-    if (!confirm("Arquivar esta conta? Ela ficará oculta da lista principal.")) return;
+    setConfirmOpen(false);
     setLoading(true);
     setError(null);
     try {
@@ -299,12 +301,20 @@ export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
       {error && <span className="mr-2 text-xs text-red-500">{error}</span>}
       <button
         type="button"
-        onClick={handleArchive}
+        onClick={() => setConfirmOpen(true)}
         disabled={loading || disabled}
         className="text-xs text-gray-400 underline hover:text-gray-600 disabled:opacity-50"
       >
         {loading ? "Arquivando..." : "Arquivar"}
       </button>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Arquivar conta"
+        description="Ela ficará oculta da lista principal."
+        confirmLabel="Arquivar"
+        onConfirm={handleArchive}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </span>
   );
 }
