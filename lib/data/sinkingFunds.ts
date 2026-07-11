@@ -41,3 +41,15 @@ export async function getSinkingFundEntries(workspaceId: string, fundId: string)
     db.sinkingFundEntry.findMany({ where: { fundId }, orderBy: { createdAt: "desc" } }),
   );
 }
+
+// WRAPPER RSC: extratos de TODAS as caixinhas em 1 transação (evita N+1 no load da página).
+export async function getSinkingFundEntriesByFund(
+  workspaceId: string,
+): Promise<Record<string, SinkingFundEntry[]>> {
+  const entries = await withWorkspace(workspaceId, (db) =>
+    db.sinkingFundEntry.findMany({ orderBy: { createdAt: "desc" } }),
+  );
+  const byFund: Record<string, SinkingFundEntry[]> = {};
+  for (const e of entries) (byFund[e.fundId] ??= []).push(e);
+  return byFund;
+}
