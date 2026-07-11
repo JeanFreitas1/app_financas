@@ -55,6 +55,9 @@ export function QuickAddSheet({
   const [date, setDate] = useState(todaySP());
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [installments, setInstallments] = useState(1);
+  const [newCatOpen, setNewCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [creatingCat, setCreatingCat] = useState(false);
 
   const categories = type === "EXPENSE" ? expenseCategories : incomeCategories;
   const selectedAccount = accounts.find((a) => a.id === accountId);
@@ -68,6 +71,8 @@ export function QuickAddSheet({
     setDate(todaySP());
     setErrorMsg(null);
     setInstallments(1);
+    setNewCatOpen(false);
+    setNewCatName("");
 
     const defaults = loadDefaults(workspaceId, localStorage);
     if (defaults.accountId && accounts.some((a) => a.id === defaults.accountId)) {
@@ -110,18 +115,23 @@ export function QuickAddSheet({
     },
   });
 
-  async function handleNewCategory() {
-    const name = prompt("Nome da nova categoria:");
-    if (!name?.trim()) return;
-    const result = await createCategory({ name: name.trim(), type });
+  async function handleCreateCategory(e: React.FormEvent) {
+    e.preventDefault();
+    const name = newCatName.trim();
+    if (!name) return;
+    setCreatingCat(true);
+    const result = await createCategory({ name, type });
+    setCreatingCat(false);
     if (!result.ok) {
-      alert(result.error.message);
+      setErrorMsg(result.error.message);
       return;
     }
-    // The result.data is the created category — cast it to what we need
-    const created = result.data as { id: string; name: string; icon: string | null; color: string | null };
+    const created = result.data as { id: string };
     setCategoryId(created.id);
-    router.refresh(); // so it appears next open
+    setNewCatOpen(false);
+    setNewCatName("");
+    setErrorMsg(null);
+    router.refresh(); // aparece na lista no próximo open
   }
 
   function handleSubmit() {
@@ -172,7 +182,7 @@ export function QuickAddSheet({
           <div className="mt-4 flex gap-2">
             <button
               type="button"
-              onClick={() => { setType("EXPENSE"); setCategoryId(""); }}
+              onClick={() => { setType("EXPENSE"); setCategoryId(""); setInstallments(1); }}
               className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
                 type === "EXPENSE"
                   ? "bg-red-500 text-white"
@@ -214,12 +224,38 @@ export function QuickAddSheet({
               ))}
               <button
                 type="button"
-                onClick={handleNewCategory}
+                onClick={() => setNewCatOpen(true)}
                 className="rounded-full bg-zinc-100 px-3 py-1 text-sm text-zinc-500 hover:bg-zinc-200"
               >
                 + nova
               </button>
             </div>
+            {newCatOpen && (
+              <form onSubmit={handleCreateCategory} className="mt-2 flex items-center gap-2">
+                <input
+                  autoFocus
+                  value={newCatName}
+                  onChange={(e) => setNewCatName(e.target.value)}
+                  placeholder="Nome da nova categoria"
+                  aria-label="Nome da nova categoria"
+                  className="min-w-0 flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={!newCatName.trim() || creatingCat}
+                  className="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  {creatingCat ? "…" : "Criar"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setNewCatOpen(false); setNewCatName(""); }}
+                  className="px-1 py-2 text-sm text-zinc-500"
+                >
+                  Cancelar
+                </button>
+              </form>
+            )}
           </div>
 
           {/* Account chips */}

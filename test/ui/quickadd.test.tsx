@@ -140,4 +140,50 @@ describe("QuickAddSheet", () => {
       );
     });
   });
+
+  it("'+ nova' abre form inline (sem prompt()) e cria categoria com o type ativo", async () => {
+    const { createCategory } = await import("@/lib/actions/categories");
+    const promptSpy = vi.spyOn(window, "prompt");
+
+    render(<SheetWrapper />);
+    await waitFor(() => expect(screen.getByText("Salvar")).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: "+ nova" }));
+    expect(promptSpy).not.toHaveBeenCalled();
+
+    const input = screen.getByLabelText("Nome da nova categoria");
+    fireEvent.change(input, { target: { value: "Pets" } });
+    fireEvent.click(screen.getByRole("button", { name: "Criar" }));
+
+    await waitFor(() => {
+      expect(createCategory).toHaveBeenCalledWith({ name: "Pets", type: "EXPENSE" });
+    });
+    // form fecha após criar
+    expect(screen.queryByLabelText("Nome da nova categoria")).not.toBeInTheDocument();
+  });
+
+  it("re-tap em Despesa reseta parcelas para 1", async () => {
+    const { createTransaction } = await import("@/lib/actions/transactions");
+
+    render(<SheetWrapper />);
+    await waitFor(() => expect(screen.getByText("Salvar")).toBeInTheDocument());
+
+    // valor 100,00
+    fireEvent.click(screen.getByRole("button", { name: "1" }));
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getAllByRole("button", { name: "0" })[0]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Nubank" }));
+    const parc = await screen.findByLabelText("Parcelas");
+    fireEvent.change(parc, { target: { value: "3" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Despesa" })); // re-tap deve zerar parcelas
+    fireEvent.click(screen.getByRole("button", { name: "Alimentação" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => {
+      expect(createTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: "card_1", type: "EXPENSE", installments: 1 }),
+      );
+    });
+  });
 });
