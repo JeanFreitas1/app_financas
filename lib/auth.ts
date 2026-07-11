@@ -24,7 +24,15 @@ export async function bootstrapPersonalWorkspace(userId: string): Promise<void> 
     if (after === 0) throw e;
     return; // outra request já criou (e semeará) — não semear aqui
   }
-  await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
+  try {
+    await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
+  } catch (e) {
+    // Falha ruidosa: erro claro no fluxo do 1º login em vez de 500 opaco.
+    // O count-guard acima NÃO re-seeda em logins seguintes (decisão da Fase 6).
+    console.error("[bootstrap] seed de categorias padrão falhou:", e);
+    const detail = e instanceof Error ? e.message : String(e);
+    throw new Error(`Falha ao criar as categorias padrão do espaço Pessoal: ${detail}`);
+  }
 }
 
 // Adapter customizado: o @auth/prisma-adapter fala com prisma.account; nosso
