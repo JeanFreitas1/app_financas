@@ -45,3 +45,8 @@ pnpm-debug.log*
 
 /app/generated/prisma
 .superpowers/
+
+# serwist (gerado no build)
+/public/sw.js
+/public/sw.js.map
+/public/swe-worker-*.js
