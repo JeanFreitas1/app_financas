@@ -10,7 +10,12 @@ export function LogoutButton() {
   async function handleLogout() {
     setBusy(true);
     try {
-      await clearSwCaches(); // antes do signOut: sem telas financeiras offline pós-logout
+      try {
+        await clearSwCaches(); // antes do signOut: sem telas financeiras offline pós-logout
+      } catch (e) {
+        // melhor sair sem limpar do que não sair — falha de cache não bloqueia o logout
+        console.error("[logout] falha ao limpar caches do SW:", e);
+      }
       await logout();
     } finally {
       setBusy(false);

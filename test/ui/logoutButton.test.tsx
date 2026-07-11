@@ -36,4 +36,22 @@ describe("LogoutButton / clearSwCaches", () => {
     expect(del).toHaveBeenCalledTimes(1);
     expect(del.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(logout).mock.invocationCallOrder[0]);
   });
+
+  it("faz logout mesmo se a limpeza de caches falhar", async () => {
+    vi.mocked(logout).mockClear();
+    vi.stubGlobal("caches", {
+      keys: vi.fn(async () => {
+        throw new Error("quota");
+      }),
+      delete: vi.fn(),
+    });
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<LogoutButton />);
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+
+    await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+    expect(errSpy).toHaveBeenCalled();
+    errSpy.mockRestore();
+  });
 });
