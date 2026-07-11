@@ -12,7 +12,7 @@
 4. **Resgate simples (desacoplado)** — `withdrawSinkingFund` só reduz a reserva (disponível sobe). A despesa real é uma `Transaction` normal, lançada separadamente.
 5. **Ledger `SinkingFundEntry`** — cada movimentação (AUTO | CONTRIBUTION | WITHDRAWAL) é uma linha imutável; **saldo da caixinha = derivado por SUM** (mesma filosofia do saldo de conta via signed-SUM). A coluna `currentCents` é **dropada** (evita drift; ledger é a fonte de verdade).
 6. **Extrato simples na UI** — tap no card da caixinha abre a lista de movimentações (data, tipo, valor). Sem filtros/paginação.
-7. **Após resgate, a automática retoma** — resgatar libera espaço abaixo da meta e o mês seguinte volta a contribuir (comportamento clássico p/ despesa anual recorrente: IPVA todo ano). Não quer? pausa (mensal 0) ou exclui a caixinha.
+7. **Após resgate, a automática retoma** — resgatar libera espaço abaixo da meta e o mês seguinte volta a contribuir (comportamento clássico p/ despesa anual recorrente: IPVA todo ano). Não quer? pausa (mensal 0) ou exclui a caixinha. **(Decisão confirmada pós-review 2026-07-11:** a retomada segue a semântica de backfill da decisão 1 — meses parados desde o último AUTO, seja por meta cheia ou por pausa, são materializados de uma vez na retomada, capados pela meta. É intencional, não bug.)
 8. **Migration necessária**: enum + tabela `SinkingFundEntry` + RLS; `ALTER` na `SinkingFund` (add `createdAt`, drop `currentCents`). Tabelas tenant: 7 → 8.
 
 ## Arquitetura & invariantes (travadas das Fases 1–4)
