@@ -43,7 +43,8 @@ export default async function RootLayout({
 }>) {
   const theme = (await cookies()).get("theme")?.value;
   return (
-    <html lang="pt-BR" className={theme === "dark" ? "dark" : undefined}>
+    // script inline pode aplicar .dark antes da hidratação (modo system) — sem isto o React reverte a classe
+    <html lang="pt-BR" className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
