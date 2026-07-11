@@ -195,3 +195,17 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 - [ ] Editar mensal para R$ 0 pausa (badge "pausada"); nenhum mês novo entra.
 - [ ] Excluir caixinha (com confirmação) devolve o disponível.
 - [ ] Saldo consolidado e projeção NÃO mudam com caixinhas (reserva é virtual).
+
+## Smoke test (Fase 6 — final)
+
+> `npm run build && npm start` (produção — o SW não roda em dev). Consolida também os itens ainda pendentes dos smokes das Fases 1–5 acima.
+
+- [ ] **Instalável:** Chrome sinaliza instalação (ícone na omnibox); instalar no desktop (e Android se disponível; iPhone: Compartilhar → Adicionar à Tela de Início no Safari).
+- [ ] **Offline básico:** visitar dashboard/lançamentos/contas → modo avião → reabrir: telas aparecem com banner "Sem conexão — dados podem estar desatualizados"; tela nunca visitada cai em `/~offline` com "Tentar de novo"; tentar salvar um lançamento falha com "Sem conexão. Tente novamente.".
+- [ ] **Dark mode:** alternar Claro/Escuro/Sistema no Perfil; reload sem flash em qualquer combinação; gráficos (projeção, donut, categoria no tempo) legíveis no escuro; status bar acompanha o tema.
+- [ ] **iPhone instalado:** BottomNav com respiro acima do home indicator; ícone correto na home screen (não screenshot).
+- [ ] **Seletor de espaço:** trocar espaço pelo dropdown novo → dados trocam; "Gerenciar espaços" navega pra tela Espaços.
+- [ ] **Hub Mais:** as 6 entradas navegam; Perfil mostra nome/e-mail/foto do Google; **Sair** desloga e limpa o cache (reabrir offline após sair NÃO mostra telas financeiras).
+- [ ] **Drill-down:** tap em fatia/linha do donut abre o extrato filtrado da categoria (status Todos); "Sem categoria" não navega.
+- [ ] **Dívidas quitadas:** promover subcategoria a raiz (editar → pai "— raiz —"); criar categoria pelo form do QuickAdd (sem prompt()); pagar fatura e arquivar conta com dialog próprio; fatura vencida some de "Próximas faturas"; "Fecha em Xd" nunca negativo.
+- [ ] **Fases 1–5:** revisitar os checkboxes ainda abertos dos smokes anteriores.
