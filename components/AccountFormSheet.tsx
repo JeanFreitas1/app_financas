@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { AccountType } from "@prisma/client";
 import type { ActionResult } from "@/lib/actions/defineAction";
 import { createAccount, updateAccount, archiveAccount } from "@/lib/actions/accounts";
+import { callAction } from "@/lib/client/callAction";
 import { parseBRLToCents, formatCents } from "@/lib/money";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -102,7 +103,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
               dueDay: dueDay ? Number(dueDay) : undefined,
             }
           : { id: editId, name };
-        const res = await updateAccount(payload);
+        const res = await callAction(() => updateAccount(payload));
         handleResult(res);
       } else {
         const payload: CreatePayload = isCard
@@ -115,7 +116,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
               dueDay: dueDay ? Number(dueDay) : undefined,
             }
           : { name, type, openingBalanceCents: parseBRLToCents(openingBalance) };
-        const res = await createAccount(payload);
+        const res = await callAction(() => createAccount(payload));
         handleResult(res);
       }
     } finally {
@@ -285,7 +286,7 @@ export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
     setError(null);
     try {
       const payload: ArchivePayload = { id };
-      const res = await archiveAccount(payload);
+      const res = await callAction(() => archiveAccount(payload));
       if (res.ok) {
         onRefresh();
       } else {

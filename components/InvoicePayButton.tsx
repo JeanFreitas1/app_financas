@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { payCardInvoice } from "@/lib/actions/cardInvoices";
+import { callAction } from "@/lib/client/callAction";
 import { formatCents } from "@/lib/money";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -32,7 +33,7 @@ export function InvoicePayButton({
   async function pay() {
     setConfirmOpen(false);
     setBusy(true);
-    const res = await payCardInvoice({ invoiceId, fromAccountId });
+    const res = await callAction(() => payCardInvoice({ invoiceId, fromAccountId }));
     setBusy(false);
     if (!res.ok) { setError(res.error.message); return; }
     router.refresh();

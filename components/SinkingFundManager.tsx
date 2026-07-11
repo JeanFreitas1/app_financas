@@ -13,6 +13,7 @@ import {
   contributeSinkingFund,
   withdrawSinkingFund,
 } from "@/lib/actions/sinkingFunds";
+import { callAction } from "@/lib/client/callAction";
 
 interface Props {
   funds: SinkingFundWithBalance[];
@@ -60,7 +61,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
     setBusy(true);
     setMoveError(null);
     const action = move.kind === "contribute" ? contributeSinkingFund : withdrawSinkingFund;
-    const res = await action({ id: move.fundId, amountCents: reaisToCents(moveValue) });
+    const res = await callAction(() => action({ id: move.fundId, amountCents: reaisToCents(moveValue) }));
     setBusy(false);
     if (!res.ok) {
       setMoveError(res.error.message);
@@ -73,7 +74,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
 
   async function remove(fund: SinkingFundWithBalance) {
     if (!confirm(`Excluir a caixinha "${fund.name}"? O extrato some e a reserva volta pro disponível.`)) return;
-    const res = await deleteSinkingFund({ id: fund.id });
+    const res = await callAction(() => deleteSinkingFund({ id: fund.id }));
     if (!res.ok) { alert(res.error.message); return; }
     router.refresh();
   }
@@ -250,20 +251,20 @@ function SinkingFundFormSheet({
     setBusy(true);
     setError(null);
     const res = isEdit && fund
-      ? await updateSinkingFund({
+      ? await callAction(() => updateSinkingFund({
           id: fund.id,
           name: name.trim(),
           targetCents: reaisToCents(target),
           monthlyContributionCents: reaisToCents(monthly), // 0 pausa a automática
           dueDate: dueDate || null,
-        })
-      : await createSinkingFund({
+        }))
+      : await callAction(() => createSinkingFund({
           name: name.trim(),
           targetCents: reaisToCents(target),
           monthlyContributionCents: reaisToCents(monthly),
           dueDate: dueDate || undefined,
           initialCents: initial ? reaisToCents(initial) : undefined,
-        });
+        }));
     setBusy(false);
     if (!res.ok) {
       setError(res.error.message);

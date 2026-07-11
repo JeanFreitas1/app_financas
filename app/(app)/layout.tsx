@@ -5,6 +5,7 @@ import { QuickAddProvider } from "@/components/QuickAddContext";
 import { BottomNav } from "@/components/BottomNav";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { getAccountsWithBalance } from "@/lib/data/accounts";
 import { listCategoryTree } from "@/lib/data/categories";
 import type { CategoryNode } from "@/lib/domain/categoryTree";
@@ -34,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <Providers>
       <QuickAddProvider>
         <div className="min-h-dvh flex flex-col">
+          <OfflineBanner />
           <header className="flex select-none items-center gap-2 border-b border-border p-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
             <WorkspaceSwitcher spaces={spaces} activeId={ctx.workspaceId} />
           </header>

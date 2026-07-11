@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRecurringRule, deleteRecurringRule } from "@/lib/actions/recurring";
+import { callAction } from "@/lib/client/callAction";
 import { formatCents, reaisToCents } from "@/lib/money";
 
 type Kind = "AUTOMATICA" | "FIXA_CONFIRMO" | "ESTIMATIVA";
@@ -59,7 +60,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
     setError(null);
     setBusy(true);
     const amountCents = reaisToCents(amount);
-    const res = await createRecurringRule({
+    const res = await callAction(() => createRecurringRule({
       name: name.trim(),
       accountId,
       categoryId: categoryId || undefined,
@@ -69,7 +70,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
       frequency,
       dayOfMonth: frequency === "WEEKLY" ? undefined : parseInt(dayOfMonth, 10),
       startDate,
-    });
+    }));
     setBusy(false);
     if (!res.ok) {
       setError(res.error.message);
@@ -83,7 +84,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
 
   async function remove(id: string) {
     if (!confirm("Excluir esta recorrência? As ocorrências futuras pendentes somem; o histórico é mantido.")) return;
-    const res = await deleteRecurringRule({ id });
+    const res = await callAction(() => deleteRecurringRule({ id }));
     if (!res.ok) { alert(res.error.message); return; }
     router.refresh();
   }

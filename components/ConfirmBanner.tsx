@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { confirmPending } from "@/lib/actions/recurring";
+import { callAction } from "@/lib/client/callAction";
 import { formatCents, centsToReais, reaisToCents } from "@/lib/money";
 
 interface Item {
@@ -34,7 +35,7 @@ export function ConfirmBanner({ items }: Props) {
     setBusyId(item.id);
     const raw = edits[item.id];
     const finalAmountCents = item.isEstimate && raw ? reaisToCents(raw) : undefined;
-    const res = await confirmPending({ id: item.id, finalAmountCents });
+    const res = await callAction(() => confirmPending({ id: item.id, finalAmountCents }));
     setBusyId(null);
     if (!res.ok) { setError(res.error.message); return; }
     router.refresh();

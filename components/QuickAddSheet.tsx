@@ -7,6 +7,7 @@ import { Numpad } from "@/components/Numpad";
 import { useQuickAdd } from "@/components/QuickAddContext";
 import { createTransaction } from "@/lib/actions/transactions";
 import { createCategory } from "@/lib/actions/categories";
+import { callAction } from "@/lib/client/callAction";
 import { loadDefaults, saveDefaults } from "@/lib/quickadd-defaults";
 import { qk } from "@/lib/queryKeys";
 import type { ActionResult } from "@/lib/actions/defineAction";
@@ -92,7 +93,7 @@ export function QuickAddSheet({
     Error,
     { accountId: string; categoryId: string; type: TxType; amountCents: number; date: string; installments?: number }
   >({
-    mutationFn: (vars) => createTransaction(vars) as Promise<ActionResult<{ id: string } | { count: number }>>,
+    mutationFn: (vars) => callAction(() => createTransaction(vars) as Promise<ActionResult<{ id: string } | { count: number }>>),
     onSuccess: (result, vars) => {
       if (!result.ok) {
         setErrorMsg(result.error.message);
@@ -120,7 +121,7 @@ export function QuickAddSheet({
     const name = newCatName.trim();
     if (!name) return;
     setCreatingCat(true);
-    const result = await createCategory({ name, type });
+    const result = await callAction(() => createCategory({ name, type }));
     setCreatingCat(false);
     if (!result.ok) {
       setErrorMsg(result.error.message);

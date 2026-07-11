@@ -11,6 +11,7 @@ import {
   archiveCategory,
   deleteCategory,
 } from "@/lib/actions/categories";
+import { callAction } from "@/lib/client/callAction";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -167,13 +168,13 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
     setErrorMsg(null);
     setFieldErrors({});
     try {
-      const res = await createCategory({
+      const res = await callAction(() => createCategory({
         name,
         type,
         parentId: parentId || null,
         icon: icon || null,
         color: color || null,
-      });
+      }));
       handleResult(res);
     } finally {
       setLoading(false);
@@ -323,11 +324,11 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await updateCategory({
+      const res = await callAction(() => updateCategory({
         id: editState.id,
         name,
         parentId: parentId || null,
-      });
+      }));
       handleResult(res);
     } finally {
       setLoading(false);
@@ -438,7 +439,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
   async function handleArchive(id: string) {
     if (!confirm("Arquivar esta categoria? Ela ficará oculta da lista.")) return;
     setActionError(null);
-    const res = await archiveCategory({ id });
+    const res = await callAction(() => archiveCategory({ id }));
     if (res.ok) {
       router.refresh();
     } else {
@@ -454,7 +455,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
     )
       return;
     setActionError(null);
-    const res = await deleteCategory({ id });
+    const res = await callAction(() => deleteCategory({ id }));
     if (res.ok) {
       router.refresh();
     } else {

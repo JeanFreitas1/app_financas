@@ -6,6 +6,7 @@ import type { BudgetRow } from "@/lib/data/budgets";
 import { formatCents, reaisToCents, centsToReais } from "@/lib/money";
 import { summarizeBudgetRow } from "@/lib/domain/budget";
 import { setCategoryBudget } from "@/lib/actions/budgets";
+import { callAction } from "@/lib/client/callAction";
 
 export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
   const router = useRouter();
@@ -18,7 +19,7 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
     const cents = raw != null ? reaisToCents(raw) : currentOrcado;
     setBusyId(categoryId);
     setError(null);
-    const res = await setCategoryBudget({ categoryId, monthlyBudgetCents: cents });
+    const res = await callAction(() => setCategoryBudget({ categoryId, monthlyBudgetCents: cents }));
     setBusyId(null);
     if (!res.ok) {
       setError(res.error.message);
