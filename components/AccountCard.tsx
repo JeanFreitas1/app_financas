@@ -26,32 +26,32 @@ export function AccountCard({ account }: AccountCardProps) {
 
   return (
     <>
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="truncate text-base font-semibold text-gray-900">{account.name}</span>
+              <span className="truncate text-base font-semibold text-foreground">{account.name}</span>
               {account.archived && (
-                <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">Arquivada</span>
+                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Arquivada</span>
               )}
             </div>
-            <span className="text-xs text-gray-500">{TYPE_LABELS[account.type]}</span>
+            <span className="text-xs text-muted-foreground">{TYPE_LABELS[account.type]}</span>
           </div>
 
           {isCard ? (
             <div className="shrink-0 text-right">
-              <div className="text-xs text-gray-500">Fatura atual</div>
+              <div className="text-xs text-muted-foreground">Fatura atual</div>
               <div className="text-xl font-bold text-red-600">{formatCents(account.currentInvoiceCents ?? 0)}</div>
             </div>
           ) : (
-            <span className={`shrink-0 text-xl font-bold ${account.balanceCents < 0 ? "text-red-600" : "text-gray-900"}`}>
+            <span className={`shrink-0 text-xl font-bold ${account.balanceCents < 0 ? "text-red-600" : "text-foreground"}`}>
               {formatCents(account.balanceCents)}
             </span>
           )}
         </div>
 
         {isCard && (
-          <div className="mt-3 space-y-1 text-xs text-gray-600">
+          <div className="mt-3 space-y-1 text-xs text-muted-foreground">
             {account.creditLimitCents != null && (
               <div className="flex items-center justify-between">
                 <span>Limite usado</span>
@@ -60,7 +60,7 @@ export function AccountCard({ account }: AccountCardProps) {
                 </span>
               </div>
             )}
-            <div className="flex items-center justify-between text-gray-500">
+            <div className="flex items-center justify-between text-muted-foreground">
               <span>
                 {account.daysToClosing != null ? `Fecha em ${account.daysToClosing}d` : "—"}
                 {" · "}
@@ -74,7 +74,7 @@ export function AccountCard({ account }: AccountCardProps) {
         )}
 
         {!account.archived && (
-          <div className="mt-3 flex items-center gap-3 border-t border-gray-100 pt-3">
+          <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
             <button type="button" onClick={() => setEditOpen(true)} className="text-xs text-blue-600 underline hover:text-blue-800">
               Editar
             </button>

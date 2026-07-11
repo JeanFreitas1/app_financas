@@ -80,7 +80,7 @@ export function BottomNav() {
         key={item.href}
         href={item.href}
         className={`flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition-colors ${
-          active ? "text-blue-600" : "text-gray-500 hover:text-gray-700"
+          active ? "text-blue-600" : "text-muted-foreground hover:text-foreground"
         }`}
       >
         {Icon && <Icon />}
@@ -90,7 +90,7 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch border-t border-gray-200 bg-white shadow-sm">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch border-t border-border bg-card shadow-sm">
       {/* Início */}
       {renderNavItem(NAV_ITEMS[0])}
 

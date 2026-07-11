@@ -19,15 +19,15 @@ export function ConfirmDialog({ open, title, description, confirmLabel, busy, on
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="fixed inset-x-4 top-1/2 z-50 mx-auto max-w-sm -translate-y-1/2 rounded-2xl bg-white p-5 shadow-xl"
+        className="fixed inset-x-4 top-1/2 z-50 mx-auto max-w-sm -translate-y-1/2 rounded-2xl bg-card p-5 shadow-xl"
       >
-        <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-        {description && <p className="mt-2 text-sm text-gray-600">{description}</p>}
+        <h2 className="text-base font-semibold text-foreground">{title}</h2>
+        {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
         <div className="mt-4 flex gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700"
+            className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-foreground"
           >
             Cancelar
           </button>

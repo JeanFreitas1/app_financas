@@ -20,7 +20,7 @@ export function Numpad({ value, onChange }: NumpadProps) {
   }
 
   const btnClass =
-    "flex h-14 items-center justify-center rounded-xl bg-zinc-100 text-xl font-semibold active:bg-zinc-200 select-none";
+    "flex h-14 items-center justify-center rounded-xl bg-muted text-xl font-semibold active:bg-muted select-none";
 
   return (
     <div className="flex flex-col gap-2">

@@ -131,11 +131,11 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? "Editar conta" : "Nova conta"}
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-white p-6 shadow-xl"
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-card p-6 shadow-xl"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{isEdit ? "Editar conta" : "Nova conta"}</h2>
-          <button type="button" onClick={onClose} className="rounded-full p-1 text-gray-400 hover:text-gray-700" aria-label="Fechar">
+          <button type="button" onClick={onClose} className="rounded-full p-1 text-muted-foreground hover:text-foreground" aria-label="Fechar">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -147,7 +147,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label htmlFor="account-name" className="mb-1 block text-sm font-medium text-gray-700">Nome</label>
+            <label htmlFor="account-name" className="mb-1 block text-sm font-medium text-foreground">Nome</label>
             <input
               ref={nameRef}
               id="account-name"
@@ -156,19 +156,19 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Nubank, Caixa..."
               required
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             {fieldErrors["name"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["name"]}</p>}
           </div>
 
           {!isEdit && (
             <div>
-              <label htmlFor="account-type" className="mb-1 block text-sm font-medium text-gray-700">Tipo</label>
+              <label htmlFor="account-type" className="mb-1 block text-sm font-medium text-foreground">Tipo</label>
               <select
                 id="account-type"
                 value={type}
                 onChange={(e) => setType(e.target.value as AccountType)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 {ACCOUNT_TYPES.map((t) => (
                   <option key={t} value={t}>{TYPE_LABELS[t]}</option>
@@ -180,9 +180,9 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
 
           {!isEdit && !isCard && (
             <div>
-              <label htmlFor="account-opening-balance" className="mb-1 block text-sm font-medium text-gray-700">Saldo inicial</label>
+              <label htmlFor="account-opening-balance" className="mb-1 block text-sm font-medium text-foreground">Saldo inicial</label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">R$</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
                 <input
                   id="account-opening-balance"
                   type="text"
@@ -190,10 +190,10 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                   value={openingBalance}
                   onChange={(e) => setOpeningBalance(e.target.value)}
                   placeholder="0,00"
-                  className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
-              {openingBalance && <p className="mt-1 text-xs text-gray-500">= {formatCents(parseBRLToCents(openingBalance))}</p>}
+              {openingBalance && <p className="mt-1 text-xs text-muted-foreground">= {formatCents(parseBRLToCents(openingBalance))}</p>}
               {fieldErrors["openingBalanceCents"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["openingBalanceCents"]}</p>}
             </div>
           )}
@@ -201,9 +201,9 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
           {isCard && (
             <>
               <div>
-                <label htmlFor="account-credit-limit" className="mb-1 block text-sm font-medium text-gray-700">Limite do cartão</label>
+                <label htmlFor="account-credit-limit" className="mb-1 block text-sm font-medium text-foreground">Limite do cartão</label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">R$</span>
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
                   <input
                     id="account-credit-limit"
                     type="text"
@@ -211,16 +211,16 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                     value={creditLimit}
                     onChange={(e) => setCreditLimit(e.target.value)}
                     placeholder="0,00"
-                    className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
-                {creditLimit && <p className="mt-1 text-xs text-gray-500">= {formatCents(parseBRLToCents(creditLimit))}</p>}
+                {creditLimit && <p className="mt-1 text-xs text-muted-foreground">= {formatCents(parseBRLToCents(creditLimit))}</p>}
                 {fieldErrors["creditLimitCents"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["creditLimitCents"]}</p>}
               </div>
 
               <div className="flex gap-3">
                 <div className="flex-1">
-                  <label htmlFor="account-closing-day" className="mb-1 block text-sm font-medium text-gray-700">Dia de fechamento</label>
+                  <label htmlFor="account-closing-day" className="mb-1 block text-sm font-medium text-foreground">Dia de fechamento</label>
                   <input
                     id="account-closing-day"
                     type="number"
@@ -231,12 +231,12 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                     value={closingDay}
                     onChange={(e) => setClosingDay(e.target.value)}
                     placeholder="20"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   {fieldErrors["closingDay"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["closingDay"]}</p>}
                 </div>
                 <div className="flex-1">
-                  <label htmlFor="account-due-day" className="mb-1 block text-sm font-medium text-gray-700">Dia de vencimento</label>
+                  <label htmlFor="account-due-day" className="mb-1 block text-sm font-medium text-foreground">Dia de vencimento</label>
                   <input
                     id="account-due-day"
                     type="number"
@@ -247,7 +247,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                     value={dueDay}
                     onChange={(e) => setDueDay(e.target.value)}
                     placeholder="5"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   {fieldErrors["dueDay"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["dueDay"]}</p>}
                 </div>
@@ -303,7 +303,7 @@ export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
         type="button"
         onClick={() => setConfirmOpen(true)}
         disabled={loading || disabled}
-        className="text-xs text-gray-400 underline hover:text-gray-600 disabled:opacity-50"
+        className="text-xs text-muted-foreground underline hover:text-foreground disabled:opacity-50"
       >
         {loading ? "Arquivando..." : "Arquivar"}
       </button>

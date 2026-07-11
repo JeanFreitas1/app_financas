@@ -85,13 +85,13 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
       <button
         type="button"
         onClick={() => setSheet({ mode: "create" })}
-        className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white"
+        className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
       >
         + Nova caixinha
       </button>
 
       {funds.length === 0 ? (
-        <p className="rounded-xl border border-gray-200 bg-white px-4 py-8 text-center text-sm text-gray-500">
+        <p className="rounded-xl border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
           Crie sua primeira caixinha para reservar dinheiro para custos como IPVA e seguro.
         </p>
       ) : (
@@ -104,20 +104,20 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
             });
             const isMoving = move?.fundId === f.id;
             return (
-              <li key={f.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <li key={f.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
                 <button type="button" onClick={() => setExtratoId(f.id)} aria-label={`Extrato de ${f.name}`} className="block w-full text-left">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-gray-900">{f.name}</span>
+                    <span className="text-sm font-medium text-foreground">{f.name}</span>
                     {s.status !== "em-andamento" && (
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${s.status === "completa" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                         {s.status}
                       </span>
                     )}
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div className="h-full bg-blue-600" style={{ width: `${s.pct}%` }} />
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-xs text-gray-500">
+                  <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                     <span className="tabular-nums">{formatCents(f.currentCents)} / {formatCents(f.targetCents)}</span>
                     <span className="tabular-nums">
                       {formatCents(f.monthlyContributionCents)}/mês{f.dueDate ? ` · até ${fullDateSP(f.dueDate)}` : ""}
@@ -132,14 +132,14 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                     )}
                     <div className="flex items-center gap-2">
                       <div className="relative flex-1">
-                        <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-500">R$</span>
+                        <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
                         <input
                           inputMode="decimal"
                           aria-label={`Valor do ${move.kind === "contribute" ? "aporte" : "resgate"}`}
                           value={moveValue}
                           onChange={(e) => setMoveValue(e.target.value)}
                           placeholder="0,00"
-                          className="w-full rounded-lg border border-gray-300 py-1.5 pl-8 pr-2 text-sm"
+                          className="w-full rounded-lg border border-border py-1.5 pl-8 pr-2 text-sm"
                         />
                       </div>
                       <button
@@ -153,7 +153,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                       <button
                         type="button"
                         onClick={() => { setMove(null); setMoveValue(""); setMoveError(null); }}
-                        className="text-xs text-gray-500"
+                        className="text-xs text-muted-foreground"
                       >
                         cancelar
                       </button>
@@ -170,7 +170,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                       Resgatar
                     </button>
                     <span className="flex-1" />
-                    <button type="button" className="text-gray-500 underline" onClick={() => setSheet({ mode: "edit", fund: f })}>
+                    <button type="button" className="text-muted-foreground underline" onClick={() => setSheet({ mode: "edit", fund: f })}>
                       editar
                     </button>
                     <button type="button" className="text-red-600 underline" aria-label={`Excluir ${f.name}`} onClick={() => remove(f)}>
@@ -195,21 +195,21 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
             role="dialog"
             aria-modal="true"
             aria-label={`Extrato de ${extratoFund.name}`}
-            className="fixed bottom-0 left-0 right-0 z-50 max-h-[70vh] overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl"
+            className="fixed bottom-0 left-0 right-0 z-50 max-h-[70vh] overflow-y-auto rounded-t-2xl bg-card p-6 shadow-xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Extrato — {extratoFund.name}</h2>
-              <button type="button" onClick={() => setExtratoId(null)} className="text-sm text-gray-500" aria-label="Fechar extrato">
+              <button type="button" onClick={() => setExtratoId(null)} className="text-sm text-muted-foreground" aria-label="Fechar extrato">
                 fechar
               </button>
             </div>
             {(entriesByFund[extratoFund.id] ?? []).length === 0 ? (
-              <p className="text-sm text-gray-500">Nenhuma movimentação ainda.</p>
+              <p className="text-sm text-muted-foreground">Nenhuma movimentação ainda.</p>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-border">
                 {(entriesByFund[extratoFund.id] ?? []).map((e) => (
                   <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
-                    <span className="w-16 shrink-0 text-xs text-gray-500">
+                    <span className="w-16 shrink-0 text-xs text-muted-foreground">
                       {e.kind === "AUTO" && e.monthKey ? monthKeyLabel(e.monthKey) : dayMonthSP(e.createdAt)}
                     </span>
                     <span className="flex-1">{KIND_LABEL[e.kind]}</span>
@@ -280,7 +280,7 @@ function SinkingFundFormSheet({
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? "Editar caixinha" : "Nova caixinha"}
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-white p-6 shadow-xl"
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-card p-6 shadow-xl"
       >
         <h2 className="mb-4 text-lg font-semibold">{isEdit ? "Editar caixinha" : "Nova caixinha"}</h2>
         {error && (
@@ -288,30 +288,30 @@ function SinkingFundFormSheet({
         )}
         <div className="flex flex-col gap-3">
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Nome</span>
+            <span className="mb-1 block font-medium text-foreground">Nome</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: IPVA"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm" />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Meta (R$)</span>
+            <span className="mb-1 block font-medium text-foreground">Meta (R$)</span>
             <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="1.200,00"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm" />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Contribuição mensal (R$) — 0 pausa</span>
+            <span className="mb-1 block font-medium text-foreground">Contribuição mensal (R$) — 0 pausa</span>
             <input inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="100,00"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm" />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Data-alvo (opcional)</span>
+            <span className="mb-1 block font-medium text-foreground">Data-alvo (opcional)</span>
             <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm" />
           </label>
           {!isEdit && (
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Já tenho guardado (R$, opcional)</span>
+              <span className="mb-1 block font-medium text-foreground">Já tenho guardado (R$, opcional)</span>
               <input inputMode="decimal" value={initial} onChange={(e) => setInitial(e.target.value)} placeholder="0,00"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm" />
             </label>
           )}
           <button

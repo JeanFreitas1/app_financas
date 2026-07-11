@@ -28,7 +28,7 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
   }
 
   if (rows.length === 0) {
-    return <p className="text-sm text-gray-500">Crie categorias de despesa para orçar.</p>;
+    return <p className="text-sm text-muted-foreground">Crie categorias de despesa para orçar.</p>;
   }
 
   return (
@@ -40,15 +40,15 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
         {rows.map((r) => {
           const s = summarizeBudgetRow(r);
           return (
-            <li key={r.categoryId} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <li key={r.categoryId} className="rounded-xl border border-border bg-card p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-gray-900">{r.icon ? `${r.icon} ` : ""}{r.name}</span>
-                <span className="text-xs tabular-nums text-gray-500">
+                <span className="text-sm font-medium text-foreground">{r.icon ? `${r.icon} ` : ""}{r.name}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">
                   {formatCents(r.realizadoCents)}{r.orcadoCents > 0 ? ` / ${formatCents(r.orcadoCents)}` : ""}
                 </span>
               </div>
               {r.orcadoCents > 0 && (
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
                     className={`h-full ${s.status === "over" ? "bg-red-600" : s.status === "warn" ? "bg-amber-500" : "bg-emerald-500"}`}
                     style={{ width: `${s.pct}%` }}
@@ -57,14 +57,14 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
               )}
               <div className="mt-3 flex items-center gap-2">
                 <div className="relative flex-1">
-                  <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-500">R$</span>
+                  <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
                   <input
                     inputMode="decimal"
                     aria-label={`Orçamento de ${r.name}`}
                     defaultValue={r.orcadoCents > 0 ? centsToReais(r.orcadoCents) : ""}
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.categoryId]: e.target.value }))}
                     placeholder="0,00"
-                    className="w-full rounded-lg border border-gray-300 py-1.5 pl-8 pr-2 text-sm"
+                    className="w-full rounded-lg border border-border py-1.5 pl-8 pr-2 text-sm"
                   />
                 </div>
                 <button

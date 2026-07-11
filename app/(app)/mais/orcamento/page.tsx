@@ -10,7 +10,7 @@ export default async function OrcamentoPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-gray-900">Orçamento</h1>
+      <h1 className="text-xl font-semibold text-foreground">Orçamento</h1>
       <BudgetManager rows={rows} />
     </div>
   );

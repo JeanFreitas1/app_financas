@@ -160,15 +160,15 @@ export function QuickAddSheet({
       />
 
       {/* Sheet */}
-      <div className="relative z-10 flex max-h-[92dvh] flex-col rounded-t-2xl bg-white px-4 pb-6 pt-4 shadow-xl">
+      <div className="relative z-10 flex max-h-[92dvh] flex-col rounded-t-2xl bg-card px-4 pb-6 pt-4 shadow-xl">
         {/* Handle + close */}
         <div className="mb-3 flex items-center justify-between">
-          <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />
+          <div className="mx-auto h-1 w-10 rounded-full bg-border" />
           <button
             type="button"
             aria-label="fechar"
             onClick={closeQuickAdd}
-            className="absolute right-4 top-4 text-zinc-400 hover:text-zinc-600"
+            className="absolute right-4 top-4 text-muted-foreground hover:text-foreground"
           >
             ✕
           </button>
@@ -186,7 +186,7 @@ export function QuickAddSheet({
               className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
                 type === "EXPENSE"
                   ? "bg-red-500 text-white"
-                  : "bg-zinc-100 text-zinc-600"
+                  : "bg-muted text-muted-foreground"
               }`}
             >
               Despesa
@@ -197,7 +197,7 @@ export function QuickAddSheet({
               className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
                 type === "INCOME"
                   ? "bg-emerald-500 text-white"
-                  : "bg-zinc-100 text-zinc-600"
+                  : "bg-muted text-muted-foreground"
               }`}
             >
               Receita
@@ -206,7 +206,7 @@ export function QuickAddSheet({
 
           {/* Category chips */}
           <div className="mt-4">
-            <p className="mb-2 text-xs font-medium text-zinc-500">Categoria</p>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">Categoria</p>
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => (
                 <button
@@ -215,8 +215,8 @@ export function QuickAddSheet({
                   onClick={() => setCategoryId(cat.id)}
                   className={`rounded-full px-3 py-1 text-sm transition-colors ${
                     categoryId === cat.id
-                      ? "bg-zinc-800 text-white"
-                      : "bg-zinc-100 text-zinc-700"
+                      ? "bg-foreground text-background"
+                      : "bg-muted text-foreground"
                   }`}
                 >
                   {cat.icon ? `${cat.icon} ` : ""}{cat.name}
@@ -225,7 +225,7 @@ export function QuickAddSheet({
               <button
                 type="button"
                 onClick={() => setNewCatOpen(true)}
-                className="rounded-full bg-zinc-100 px-3 py-1 text-sm text-zinc-500 hover:bg-zinc-200"
+                className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground hover:bg-muted"
               >
                 + nova
               </button>
@@ -238,19 +238,19 @@ export function QuickAddSheet({
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Nome da nova categoria"
                   aria-label="Nome da nova categoria"
-                  className="min-w-0 flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm"
+                  className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-sm"
                 />
                 <button
                   type="submit"
                   disabled={!newCatName.trim() || creatingCat}
-                  className="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  className="rounded-lg bg-foreground px-3 py-2 text-sm font-semibold text-background disabled:opacity-50"
                 >
                   {creatingCat ? "…" : "Criar"}
                 </button>
                 <button
                   type="button"
                   onClick={() => { setNewCatOpen(false); setNewCatName(""); }}
-                  className="px-1 py-2 text-sm text-zinc-500"
+                  className="px-1 py-2 text-sm text-muted-foreground"
                 >
                   Cancelar
                 </button>
@@ -260,7 +260,7 @@ export function QuickAddSheet({
 
           {/* Account chips */}
           <div className="mt-4">
-            <p className="mb-2 text-xs font-medium text-zinc-500">Conta</p>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">Conta</p>
             <div className="flex flex-wrap gap-2">
               {accounts.map((acc) => (
                 <button
@@ -269,8 +269,8 @@ export function QuickAddSheet({
                   onClick={() => { setAccountId(acc.id); setInstallments(1); }}
                   className={`rounded-full px-3 py-1 text-sm transition-colors ${
                     accountId === acc.id
-                      ? "bg-zinc-800 text-white"
-                      : "bg-zinc-100 text-zinc-700"
+                      ? "bg-foreground text-background"
+                      : "bg-muted text-foreground"
                   }`}
                 >
                   {acc.name}
@@ -282,13 +282,13 @@ export function QuickAddSheet({
           {/* Installments (cartão + despesa) */}
           {isCard && (
             <div className="mt-4">
-              <label htmlFor="qa-installments" className="mb-1 block text-xs font-medium text-zinc-500">Parcelas</label>
+              <label htmlFor="qa-installments" className="mb-1 block text-xs font-medium text-muted-foreground">Parcelas</label>
               <select
                 id="qa-installments"
                 aria-label="Parcelas"
                 value={installments}
                 onChange={(e) => setInstallments(Number(e.target.value))}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm"
+                className="rounded-lg border border-border px-3 py-2 text-sm"
               >
                 {Array.from({ length: 36 }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>{n === 1 ? "À vista" : `${n}×`}</option>
@@ -299,12 +299,12 @@ export function QuickAddSheet({
 
           {/* Date */}
           <div className="mt-4">
-            <p className="mb-1 text-xs font-medium text-zinc-500">Data</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">Data</p>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="rounded-lg border border-zinc-200 px-3 py-2 text-sm"
+              className="rounded-lg border border-border px-3 py-2 text-sm"
             />
           </div>
           {date > todaySP() && (
@@ -321,7 +321,7 @@ export function QuickAddSheet({
             type="button"
             onClick={handleSubmit}
             disabled={mutation.isPending}
-            className="mt-5 w-full rounded-xl bg-zinc-900 py-3 text-base font-semibold text-white disabled:opacity-50"
+            className="mt-5 w-full rounded-xl bg-foreground py-3 text-base font-semibold text-background disabled:opacity-50"
           >
             {mutation.isPending ? "Salvando…" : "Salvar"}
           </button>

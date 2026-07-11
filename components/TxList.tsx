@@ -58,7 +58,7 @@ function TxRow({ tx }: { tx: TxRow }) {
           <span className="text-xl leading-none">{categoryEmoji}</span>
         ) : (
           <span
-            className="block h-5 w-5 rounded-full border border-gray-200"
+            className="block h-5 w-5 rounded-full border border-border"
             style={{ backgroundColor: categoryColor ?? "#d1d5db" }}
           />
         )}
@@ -67,14 +67,14 @@ function TxRow({ tx }: { tx: TxRow }) {
       {/* Main info */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-medium text-gray-900">{label}</span>
+          <span className="truncate text-sm font-medium text-foreground">{label}</span>
           {tx.status === "PENDING" && (
             <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">
               Pendente
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-gray-500">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="truncate">{tx.account.name}</span>
           <span className="shrink-0">·</span>
           <span className="truncate">{whoCreated}</span>
@@ -90,7 +90,7 @@ function TxRow({ tx }: { tx: TxRow }) {
 export function TxList({ groups }: TxListProps) {
   if (groups.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white px-4 py-10 text-center text-sm text-gray-500 shadow-sm">
+      <div className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
         Nenhum lançamento encontrado.
       </div>
     );
@@ -99,16 +99,16 @@ export function TxList({ groups }: TxListProps) {
   return (
     <div className="flex flex-col gap-4">
       {groups.map(({ day, items }) => (
-        <div key={day} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div key={day} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           {/* Day header */}
-          <div className="border-b border-gray-100 bg-gray-50 px-4 py-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <div className="border-b border-border bg-muted px-4 py-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {formatDay(day)}
             </span>
           </div>
 
           {/* Transactions */}
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-border">
             {items.map((tx) => (
               <TxRow key={tx.id} tx={tx} />
             ))}

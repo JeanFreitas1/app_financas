@@ -65,7 +65,7 @@ function CategoryRow({ node, depth, onEdit, onArchive, onDelete, type }: Categor
   return (
     <>
       <li
-        className="flex items-center gap-2 py-2 border-b border-gray-100 last:border-0"
+        className="flex items-center gap-2 py-2 border-b border-border last:border-0"
         style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}
       >
         {/* Icon */}
@@ -76,7 +76,7 @@ function CategoryRow({ node, depth, onEdit, onArchive, onDelete, type }: Categor
         {/* Color swatch */}
         {node.color && (
           <span
-            className="inline-block h-3 w-3 rounded-full shrink-0 border border-gray-200"
+            className="inline-block h-3 w-3 rounded-full shrink-0 border border-border"
             style={{ backgroundColor: node.color }}
             aria-hidden="true"
           />
@@ -97,7 +97,7 @@ function CategoryRow({ node, depth, onEdit, onArchive, onDelete, type }: Categor
           <button
             type="button"
             onClick={() => onArchive(node.id)}
-            className="text-xs text-gray-400 hover:underline"
+            className="text-xs text-muted-foreground hover:underline"
           >
             arquivar
           </button>
@@ -183,9 +183,9 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4"
+      className="space-y-3 rounded-xl border border-border bg-muted p-4"
     >
-      <h3 className="text-sm font-semibold text-gray-700">Nova categoria</h3>
+      <h3 className="text-sm font-semibold text-foreground">Nova categoria</h3>
 
       {errorMsg && (
         <div role="alert" aria-live="assertive" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMsg}</div>
@@ -193,14 +193,14 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
 
       {/* Type */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-600">Tipo</label>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">Tipo</label>
         <select
           value={type}
           onChange={(e) => {
             setType(e.target.value as TxType);
             setParentId("");
           }}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         >
           <option value="EXPENSE">Despesa</option>
           <option value="INCOME">Receita</option>
@@ -209,14 +209,14 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
 
       {/* Name */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-600">Nome</label>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">Nome</label>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ex: Alimentação"
           required
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         />
         {fieldErrors["name"] && (
           <p className="mt-1 text-xs text-red-600">{fieldErrors["name"]}</p>
@@ -225,13 +225,13 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
 
       {/* Parent */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-600">
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">
           Categoria pai (opcional)
         </label>
         <select
           value={parentId}
           onChange={(e) => setParentId(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         >
           <option value="">— raiz —</option>
           {flatOptions.map((opt) => (
@@ -246,7 +246,7 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
       {/* Icon + Color */}
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className="mb-1 block text-xs font-medium text-gray-600">
+          <label className="mb-1 block text-xs font-medium text-muted-foreground">
             Ícone (emoji, opcional)
           </label>
           <input
@@ -255,16 +255,16 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
             onChange={(e) => setIcon(e.target.value)}
             placeholder="🍔"
             maxLength={4}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-600">Cor</label>
+          <label className="mb-1 block text-xs font-medium text-muted-foreground">Cor</label>
           <input
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="h-[38px] w-12 cursor-pointer rounded-lg border border-gray-300 p-1"
+            className="h-[38px] w-12 cursor-pointer rounded-lg border border-border p-1"
           />
         </div>
       </div>
@@ -280,7 +280,7 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
         <button
           type="button"
           onClick={onDone}
-          className="rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-100"
+          className="rounded-xl border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted"
         >
           Cancelar
         </button>
@@ -345,14 +345,14 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Editar categoria"
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-white p-6 shadow-xl"
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-card p-6 shadow-xl"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Editar categoria</h2>
           <button
             type="button"
             onClick={onDone}
-            className="rounded-full p-1 text-gray-400 hover:text-gray-700"
+            className="rounded-full p-1 text-muted-foreground hover:text-foreground"
             aria-label="Fechar"
           >
             <svg
@@ -379,24 +379,24 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Nome</label>
+            <label className="mb-1 block text-sm font-medium text-foreground">Nome</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
+            <label className="mb-1 block text-sm font-medium text-foreground">
               Categoria pai (opcional)
             </label>
             <select
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               <option value="">— raiz —</option>
               {flatOptions.map((opt) => (
@@ -474,7 +474,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="w-full rounded-xl border-2 border-dashed border-gray-300 py-3 text-sm font-medium text-gray-500 hover:border-blue-400 hover:text-blue-600"
+          className="w-full rounded-xl border-2 border-dashed border-border py-3 text-sm font-medium text-muted-foreground hover:border-blue-400 hover:text-blue-600"
         >
           + Nova categoria
         </button>
@@ -488,13 +488,13 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
 
       {/* Despesas */}
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Despesas
         </h2>
         {expenseTree.length === 0 ? (
-          <p className="text-sm text-gray-400">Nenhuma categoria de despesa.</p>
+          <p className="text-sm text-muted-foreground">Nenhuma categoria de despesa.</p>
         ) : (
-          <ul className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100 overflow-hidden">
+          <ul className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
             {expenseTree.map((node) => (
               <CategoryRow
                 key={node.id}
@@ -512,13 +512,13 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
 
       {/* Receitas */}
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Receitas
         </h2>
         {incomeTree.length === 0 ? (
-          <p className="text-sm text-gray-400">Nenhuma categoria de receita.</p>
+          <p className="text-sm text-muted-foreground">Nenhuma categoria de receita.</p>
         ) : (
-          <ul className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100 overflow-hidden">
+          <ul className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
             {incomeTree.map((node) => (
               <CategoryRow
                 key={node.id}

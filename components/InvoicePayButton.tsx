@@ -44,7 +44,7 @@ export function InvoicePayButton({
         value={fromAccountId}
         onChange={(e) => setFromAccountId(e.target.value)}
         aria-label="Conta de origem do pagamento"
-        className="rounded-lg border border-gray-300 px-2 py-1 text-sm"
+        className="rounded-lg border border-border px-2 py-1 text-sm"
       >
         {assetAccounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </select>

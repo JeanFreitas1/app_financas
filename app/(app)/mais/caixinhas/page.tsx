@@ -12,7 +12,7 @@ export default async function CaixinhasPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-gray-900">Caixinhas</h1>
+      <h1 className="text-xl font-semibold text-foreground">Caixinhas</h1>
       <SinkingFundManager funds={funds} entriesByFund={entriesByFund} />
     </div>
   );

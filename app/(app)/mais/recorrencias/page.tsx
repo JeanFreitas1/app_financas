@@ -27,7 +27,7 @@ export default async function RecorrenciasPage() {
 
   return (
     <div className="space-y-4 px-4 py-4">
-      <h1 className="text-xl font-semibold text-gray-900">Recorrências</h1>
+      <h1 className="text-xl font-semibold text-foreground">Recorrências</h1>
       <RecurringManager
         rules={rules.map((r) => ({
           id: r.id, name: r.name, amountCents: r.amountCents, type: r.type,

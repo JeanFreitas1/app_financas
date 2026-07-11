@@ -10,7 +10,7 @@ const FALLBACK = ["#ef4444", "#f59e0b", "#3b82f6", "#8b5cf6", "#10b981", "#ec489
 
 function ChevronIcon() {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 text-gray-400" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true">
       <polyline points="9 18 15 12 9 6" />
     </svg>
   );
@@ -21,7 +21,7 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-4 text-center text-sm text-gray-500 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-4 text-center text-sm text-muted-foreground shadow-sm">
         Sem gastos neste mês.
       </div>
     );
@@ -40,8 +40,8 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
   }));
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
-      <p className="mb-2 text-sm font-semibold text-gray-800">Gastos por categoria</p>
+    <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
+      <p className="mb-2 text-sm font-semibold text-foreground">Gastos por categoria</p>
       <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -55,7 +55,11 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
             >
               {data.map((d, i) => <Cell key={i} fill={d.fill} cursor={d.categoryId ? "pointer" : "default"} />)}
             </Pie>
-            <Tooltip formatter={(v) => formatCents(Number(v))} />
+            <Tooltip
+              formatter={(v) => formatCents(Number(v))}
+              contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "0.5rem", color: "var(--foreground)" }}
+              itemStyle={{ color: "var(--foreground)" }}
+            />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -73,7 +77,7 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
                 {r.name}
               </span>
               <span className="flex items-center gap-1">
-                <span className="tabular-nums text-gray-600">{formatCents(r.totalCents)}</span>
+                <span className="tabular-nums text-muted-foreground">{formatCents(r.totalCents)}</span>
                 {r.categoryId && <ChevronIcon />}
               </span>
             </button>

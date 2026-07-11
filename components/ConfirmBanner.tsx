@@ -52,14 +52,14 @@ export function ConfirmBanner({ items }: Props) {
       {openSheet && (
         <ul className="mt-3 space-y-2" aria-live="polite">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
+            <li key={it.id} className="flex items-center gap-2 rounded-lg bg-card px-3 py-2">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm text-gray-900">{it.description ?? "Lançamento"}</div>
-                <div className="text-xs text-gray-500">{it.accountName}</div>
+                <div className="truncate text-sm text-foreground">{it.description ?? "Lançamento"}</div>
+                <div className="text-xs text-muted-foreground">{it.accountName}</div>
               </div>
               {it.isEstimate ? (
                 <input
-                  className="w-24 rounded border border-gray-300 px-2 py-1 text-sm"
+                  className="w-24 rounded border border-border px-2 py-1 text-sm"
                   inputMode="numeric"
                   defaultValue={centsToReais(it.amountCents)}
                   onChange={(e) => setEdits((m) => ({ ...m, [it.id]: e.target.value }))}

@@ -33,22 +33,22 @@ export default async function CartaoDetalhePage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-gray-900">{account.name}</h1>
+      <h1 className="text-xl font-semibold text-foreground">{account.name}</h1>
 
       {invoices.length === 0 ? (
-        <p className="text-sm text-gray-500">Nenhuma fatura ainda. Lance uma compra no cartão.</p>
+        <p className="text-sm text-muted-foreground">Nenhuma fatura ainda. Lance uma compra no cartão.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {invoices.map((inv) => (
-            <li key={inv.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <li key={inv.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-base font-semibold text-gray-900">{inv.month}</div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-base font-semibold text-foreground">{inv.month}</div>
+                  <div className="text-xs text-muted-foreground">
                     Fecha {FMT.format(inv.closingDate)} · Vence {FMT.format(inv.dueDate)} · {STATUS_LABEL[inv.status]}
                   </div>
                 </div>
-                <div className="text-lg font-bold tabular-nums text-gray-900">{formatCents(inv.totalCents)}</div>
+                <div className="text-lg font-bold tabular-nums text-foreground">{formatCents(inv.totalCents)}</div>
               </div>
               {inv.status !== "PAID" && inv.totalCents > 0 && (
                 <InvoicePayButton invoiceId={inv.id} totalCents={inv.totalCents} assetAccounts={assetAccounts} />

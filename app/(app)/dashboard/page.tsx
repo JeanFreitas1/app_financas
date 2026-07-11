@@ -37,7 +37,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      <h1 className="text-xl font-semibold text-gray-900">Painel</h1>
+      <h1 className="text-xl font-semibold text-foreground">Painel</h1>
 
       <ConfirmBanner items={pending} />
 
