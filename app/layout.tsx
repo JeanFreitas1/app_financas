@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,18 +19,34 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#ffffff", // o script inline/toggle atualizam pro tema efetivo antes do paint
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({
+// Roda ANTES do 1º paint: resolve o modo system (cookie ausente/=system) e sincroniza
+// o theme-color. Cookie light/dark explícito: classe já veio do server, só ajusta o meta.
+const themeInitScript = `(function(){try{
+var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);
+function setMeta(d){var el=document.querySelector('meta[name="theme-color"]');if(!el){el=document.createElement("meta");el.setAttribute("name","theme-color");document.head.appendChild(el);}el.setAttribute("content",d?"#0a0a0a":"#ffffff");}
+if(m){setMeta(m[1]==="dark");return;}
+var mq=window.matchMedia("(prefers-color-scheme: dark)");
+var apply=function(){document.documentElement.classList.toggle("dark",mq.matches);setMeta(mq.matches);};
+apply();
+mq.addEventListener("change",apply);
+}catch(e){}})();`;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const theme = (await cookies()).get("theme")?.value;
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={theme === "dark" ? "dark" : undefined}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
