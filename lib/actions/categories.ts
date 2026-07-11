@@ -1,5 +1,6 @@
 "use server";
 import { defineAction } from "./defineAction";
+import { wouldCreateCycle } from "../domain/categoryTree";
 import {
   createCategorySchema,
   updateCategorySchema,
@@ -11,6 +12,7 @@ export const createCategory = defineAction(createCategorySchema, async (db, _ctx
   if (input.parentId) {
     const p = await db.category.findUnique({ where: { id: input.parentId } });
     if (!p) throw new Error("Categoria pai inválida");
+    if (p.type !== input.type) throw new Error("Pai deve ser do mesmo tipo");
   }
   return db.category.create({
     data: {
@@ -26,9 +28,22 @@ export const createCategory = defineAction(createCategorySchema, async (db, _ctx
 export const updateCategory = defineAction(updateCategorySchema, async (db, _ctx, input) => {
   const c = await db.category.findUnique({ where: { id: input.id } });
   if (!c) throw new Error("Categoria não encontrada");
+  if (input.parentId != null) {
+    const p = await db.category.findUnique({ where: { id: input.parentId } });
+    if (!p) throw new Error("Categoria pai inválida");
+    if (p.type !== c.type) throw new Error("Pai deve ser do mesmo tipo");
+    const all = await db.category.findMany({ select: { id: true, parentId: true } });
+    if (wouldCreateCycle(all, input.id, input.parentId)) {
+      throw new Error("Categoria não pode ser pai dela mesma ou de um ancestral");
+    }
+  }
   return db.category.update({
     where: { id: input.id },
-    data: { name: input.name ?? c.name, parentId: input.parentId ?? c.parentId },
+    data: {
+      name: input.name ?? c.name,
+      // padrão Fase 2: undefined = "não mexer"; null = promover a raiz
+      parentId: input.parentId === undefined ? c.parentId : input.parentId,
+    },
   });
 });
 

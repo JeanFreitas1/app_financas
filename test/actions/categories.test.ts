@@ -11,6 +11,7 @@ vi.mock("../../lib/workspace", () => ({
 
 import {
   createCategory,
+  updateCategory,
   archiveCategory,
   deleteCategory,
 } from "../../lib/actions/categories";
@@ -112,5 +113,65 @@ describe("actions de categorias", () => {
     );
     expect(txAfter).not.toBeNull();
     expect(txAfter?.categoryId).toBeNull();
+  });
+
+  it("promove subcategoria a raiz com parentId: null", async () => {
+    const parent = await createCategory({ name: "Casa", type: "EXPENSE" });
+    if (!parent.ok) throw new Error("Expected ok");
+    const child = await createCategory({ name: "Luz", type: "EXPENSE", parentId: parent.data.id });
+    if (!child.ok) throw new Error("Expected ok");
+
+    const res = await updateCategory({ id: child.data.id, parentId: null });
+    expect(res.ok).toBe(true);
+
+    const row = await withWorkspace(WS_A, (db) => db.category.findUnique({ where: { id: child.data.id } }));
+    expect(row?.parentId).toBeNull();
+  });
+
+  it("parentId ausente (undefined) mantém o pai atual", async () => {
+    const parent = await createCategory({ name: "Casa2", type: "EXPENSE" });
+    if (!parent.ok) throw new Error("Expected ok");
+    const child = await createCategory({ name: "Água", type: "EXPENSE", parentId: parent.data.id });
+    if (!child.ok) throw new Error("Expected ok");
+
+    const res = await updateCategory({ id: child.data.id, name: "Água e esgoto" });
+    expect(res.ok).toBe(true);
+
+    const row = await withWorkspace(WS_A, (db) => db.category.findUnique({ where: { id: child.data.id } }));
+    expect(row?.parentId).toBe(parent.data.id);
+  });
+
+  it("rejeita pai de type divergente no create e no update", async () => {
+    const income = await createCategory({ name: "Salário X", type: "INCOME" });
+    if (!income.ok) throw new Error("Expected ok");
+
+    const created = await createCategory({ name: "Mercado", type: "EXPENSE", parentId: income.data.id });
+    expect(created.ok).toBe(false);
+    if (created.ok) throw new Error("Expected fail");
+    expect(created.error.message).toBe("Pai deve ser do mesmo tipo");
+
+    const expense = await createCategory({ name: "Mercado", type: "EXPENSE" });
+    if (!expense.ok) throw new Error("Expected ok");
+    const updated = await updateCategory({ id: expense.data.id, parentId: income.data.id });
+    expect(updated.ok).toBe(false);
+    if (updated.ok) throw new Error("Expected fail");
+    expect(updated.error.message).toBe("Pai deve ser do mesmo tipo");
+  });
+
+  it("rejeita ciclo: self-parent e reparent para descendente", async () => {
+    const a = await createCategory({ name: "A", type: "EXPENSE" });
+    if (!a.ok) throw new Error("Expected ok");
+    const b = await createCategory({ name: "B", type: "EXPENSE", parentId: a.data.id });
+    if (!b.ok) throw new Error("Expected ok");
+
+    const self = await updateCategory({ id: a.data.id, parentId: a.data.id });
+    expect(self.ok).toBe(false);
+    if (self.ok) throw new Error("Expected fail");
+    expect(self.error.message).toBe("Categoria não pode ser pai dela mesma ou de um ancestral");
+
+    const cycle = await updateCategory({ id: a.data.id, parentId: b.data.id });
+    expect(cycle.ok).toBe(false);
+    if (cycle.ok) throw new Error("Expected fail");
+    expect(cycle.error.message).toBe("Categoria não pode ser pai dela mesma ou de um ancestral");
   });
 });

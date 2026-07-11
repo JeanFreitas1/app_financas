@@ -12,3 +12,16 @@ export function buildCategoryTree(categories: Category[]): CategoryNode[] {
   }
   return roots;
 }
+
+export type CategoryRef = { id: string; parentId: string | null };
+
+/** true se setar `newParentId` como pai de `id` criaria ciclo (self ou descendente virando pai). */
+export function wouldCreateCycle(categories: CategoryRef[], id: string, newParentId: string): boolean {
+  const parentById = new Map(categories.map((c) => [c.id, c.parentId]));
+  let cursor: string | null | undefined = newParentId;
+  while (cursor != null) {
+    if (cursor === id) return true;
+    cursor = parentById.get(cursor);
+  }
+  return false;
+}
