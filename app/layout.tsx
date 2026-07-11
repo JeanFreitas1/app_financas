@@ -38,7 +38,7 @@ var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);
 function setMeta(d){var el=document.querySelector('meta[name="theme-color"]');if(!el){el=document.createElement("meta");el.setAttribute("name","theme-color");document.head.appendChild(el);}el.setAttribute("content",d?"#0a0a0a":"#ffffff");}
 if(m){setMeta(m[1]==="dark");return;}
 var mq=window.matchMedia("(prefers-color-scheme: dark)");
-var apply=function(){document.documentElement.classList.toggle("dark",mq.matches);setMeta(mq.matches);};
+var apply=function(){if(document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/))return;document.documentElement.classList.toggle("dark",mq.matches);setMeta(mq.matches);};
 apply();
 mq.addEventListener("change",apply);
 }catch(e){}})();`;
