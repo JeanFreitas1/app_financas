@@ -223,6 +223,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                   <input
                     id="account-closing-day"
                     type="number"
+                    step={1}
                     inputMode="numeric"
                     min={1}
                     max={31}
@@ -238,6 +239,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                   <input
                     id="account-due-day"
                     type="number"
+                    step={1}
                     inputMode="numeric"
                     min={1}
                     max={31}

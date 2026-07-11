@@ -63,7 +63,7 @@ export async function cardDerivedWith(
       currentInvoiceCents,
       invoiceDueCents: dueCents,
       creditUsedCents: usedCents,
-      daysToClosing: currentInv ? Math.ceil((currentInv.closingDate.getTime() - today.getTime()) / DAY_MS) : null,
+      daysToClosing: currentInv ? Math.max(0, Math.ceil((currentInv.closingDate.getTime() - today.getTime()) / DAY_MS)) : null,
       daysToDue: currentInv ? Math.ceil((currentInv.dueDate.getTime() - today.getTime()) / DAY_MS) : null,
     });
   }
