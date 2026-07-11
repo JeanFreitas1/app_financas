@@ -313,7 +313,7 @@ export function QuickAddSheet({
 
           {/* Error */}
           {errorMsg && (
-            <p className="mt-3 text-sm text-red-600">{errorMsg}</p>
+            <p role="alert" aria-live="assertive" className="mt-3 text-sm text-red-600">{errorMsg}</p>
           )}
 
           {/* Submit */}

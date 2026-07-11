@@ -26,4 +26,19 @@ describe("BudgetManager", () => {
       expect(setCategoryBudget).toHaveBeenCalledWith({ categoryId: "c1", monthlyBudgetCents: 50000 });
     });
   });
+
+  it("erro renderiza FORA do <ul> e com aria-live", async () => {
+    const { setCategoryBudget } = await import("@/lib/actions/budgets");
+    vi.mocked(setCategoryBudget).mockResolvedValueOnce({
+      ok: false,
+      error: { code: "ERROR", message: "Falha ao salvar" },
+    });
+    render(<BudgetManager rows={ROWS} />);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Falha ao salvar");
+    expect(alert.closest("ul")).toBeNull();
+    expect(alert).toHaveAttribute("aria-live", "assertive");
+  });
 });

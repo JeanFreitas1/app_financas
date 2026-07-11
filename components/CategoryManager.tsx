@@ -188,7 +188,7 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
       <h3 className="text-sm font-semibold text-gray-700">Nova categoria</h3>
 
       {errorMsg && (
-        <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMsg}</div>
+        <div role="alert" aria-live="assertive" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMsg}</div>
       )}
 
       {/* Type */}
@@ -372,7 +372,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
         </div>
 
         {errorMsg && (
-          <div className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div role="alert" aria-live="assertive" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             {errorMsg}
           </div>
         )}
@@ -466,7 +466,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
     <div className="space-y-6">
       {/* Global action error */}
       {actionError && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div role="alert" aria-live="assertive" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
       )}
 
       {/* Create button / inline form */}

@@ -143,7 +143,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
           </button>
         </div>
 
-        {errorMsg && <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{errorMsg}</div>}
+        {errorMsg && <div role="alert" aria-live="assertive" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{errorMsg}</div>}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
@@ -298,7 +298,7 @@ export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
 
   return (
     <span>
-      {error && <span className="mr-2 text-xs text-red-500">{error}</span>}
+      {error && <span role="alert" aria-live="assertive" className="mr-2 text-xs text-red-500">{error}</span>}
       <button
         type="button"
         onClick={() => setConfirmOpen(true)}

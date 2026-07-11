@@ -56,7 +56,7 @@ export function InvoicePayButton({
       >
         {busy ? "Pagando…" : "Pagar fatura"}
       </button>
-      {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
+      {error && <span role="alert" aria-live="assertive" className="text-xs text-red-600">{error}</span>}
       <ConfirmDialog
         open={confirmOpen}
         title="Pagar fatura"
