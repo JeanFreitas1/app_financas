@@ -11,8 +11,8 @@ export default async function CaixinhasPage() {
   const entriesByFund = Object.fromEntries(funds.map((f) => [f.id, allEntries[f.id] ?? []]));
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-foreground">Caixinhas</h1>
+    <div className="flex flex-col gap-4 p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Caixinhas</h1>
       <SinkingFundManager funds={funds} entriesByFund={entriesByFund} />
     </div>
   );

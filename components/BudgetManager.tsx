@@ -34,26 +34,25 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {error && (
-        <p role="alert" aria-live="assertive" className="text-xs text-red-600">{error}</p>
-      )}
+      {error && <p role="alert" aria-live="assertive" className="text-xs text-negative">{error}</p>}
       <ul className="flex flex-col gap-3">
         {rows.map((r) => {
           const s = summarizeBudgetRow(r);
           return (
-            <li key={r.categoryId} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <li key={r.categoryId} className="bloco">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-foreground">{r.icon ? `${r.icon} ` : ""}{r.name}</span>
-                <span className="text-xs tabular-nums text-muted-foreground">
+                <span className="text-sm font-medium text-foreground">
+                  {r.icon ? `${r.icon} ` : ""}{r.name}
+                  {s.status === "over" && r.orcadoCents > 0 && <span className="chip chip-neg ml-1.5">Estourado</span>}
+                  {s.status === "warn" && <span className="chip ml-1.5">Projeção acima</span>}
+                </span>
+                <span className={`valor font-mono text-xs ${s.status === "over" ? "text-negative" : "text-muted-foreground"}`}>
                   {formatCents(r.realizadoCents)}{r.orcadoCents > 0 ? ` / ${formatCents(r.orcadoCents)}` : ""}
                 </span>
               </div>
               {r.orcadoCents > 0 && (
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={`h-full ${s.status === "over" ? "bg-red-600" : s.status === "warn" ? "bg-amber-500" : "bg-emerald-500"}`}
-                    style={{ width: `${s.pct}%` }}
-                  />
+                <div className={`meter mt-2 ${s.status === "over" ? "over" : ""}`}>
+                  <span style={{ width: `${s.pct}%` }} />
                 </div>
               )}
               <div className="mt-3 flex items-center gap-2">
@@ -65,14 +64,14 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
                     defaultValue={r.orcadoCents > 0 ? centsToReais(r.orcadoCents) : ""}
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.categoryId]: e.target.value }))}
                     placeholder="0,00"
-                    className="w-full rounded-lg border border-border py-1.5 pl-8 pr-2 text-sm"
+                    className="field pl-8 font-mono"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => save(r.categoryId, r.orcadoCents)}
                   disabled={busyId === r.categoryId}
-                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                  className="btn btn-primary shrink-0"
                 >
                   {busyId === r.categoryId ? "Salvando…" : "Salvar"}
                 </button>

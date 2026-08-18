@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRecurringRule, deleteRecurringRule } from "@/lib/actions/recurring";
 import { callAction } from "@/lib/client/callAction";
-import { formatCents, reaisToCents } from "@/lib/money";
+import { reaisToCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
 
 type Kind = "AUTOMATICA" | "FIXA_CONFIRMO" | "ESTIMATIVA";
 type Freq = "WEEKLY" | "MONTHLY" | "YEARLY";
@@ -94,15 +95,15 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
+        className="btn btn-primary"
       >
         {open ? "Cancelar" : "+ Nova recorrência"}
       </button>
 
       {open && (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+        <div className="bloco space-y-3">
           {error && (
-            <p role="alert" aria-live="polite" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" aria-live="polite" className="rounded-sm border border-negative px-3 py-2 text-sm text-negative">
               {error}
             </p>
           )}
@@ -110,7 +111,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
           <div className="flex gap-2">
             {(["EXPENSE", "INCOME"] as const).map((t) => (
               <button key={t} type="button" onClick={() => { setType(t); setCategoryId(""); }}
-                className={`flex-1 rounded-lg py-2 text-sm font-semibold ${type === t ? (t === "EXPENSE" ? "bg-red-500 text-white" : "bg-emerald-500 text-white") : "bg-muted text-muted-foreground"}`}>
+                className={`flex-1 rounded-md py-2 text-sm font-semibold ${type === t ? (t === "EXPENSE" ? "bg-negative text-background" : "bg-positive text-background") : "bg-muted text-muted-foreground"}`}>
                 {t === "EXPENSE" ? "Despesa" : "Receita"}
               </button>
             ))}
@@ -126,54 +127,68 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
             ))}
           </fieldset>
 
-          <input className="w-full rounded-lg border border-border px-3 py-2 text-sm" placeholder="Nome (ex: Aluguel)" value={name} onChange={(e) => setName(e.target.value)} />
-          <input className="w-full rounded-lg border border-border px-3 py-2 text-sm" inputMode="decimal" placeholder="Valor (R$) ex: 1234,56" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <input className="field" placeholder="Nome (ex: Aluguel)" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className="field" inputMode="decimal" placeholder="Valor (R$) ex: 1234,56" value={amount} onChange={(e) => setAmount(e.target.value)} />
 
-          <select className="w-full rounded-lg border border-border px-3 py-2 text-sm" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+          <select className="field" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
 
-          <select className="w-full rounded-lg border border-border px-3 py-2 text-sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             <option value="">Sem categoria</option>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
           <div className="flex gap-2">
-            <select className="flex-1 rounded-lg border border-border px-3 py-2 text-sm" value={frequency} onChange={(e) => setFrequency(e.target.value as Freq)}>
+            <select className="field flex-1" value={frequency} onChange={(e) => setFrequency(e.target.value as Freq)}>
               <option value="WEEKLY">Semanal</option>
               <option value="MONTHLY">Mensal</option>
               <option value="YEARLY">Anual</option>
             </select>
             {frequency !== "WEEKLY" && (
-              <input className="w-24 rounded-lg border border-border px-3 py-2 text-sm" inputMode="numeric" placeholder="Dia" value={dayOfMonth} onChange={(e) => setDayOfMonth(e.target.value)} aria-label="Dia do mês" />
+              <input className="field w-24" inputMode="numeric" placeholder="Dia" value={dayOfMonth} onChange={(e) => setDayOfMonth(e.target.value)} aria-label="Dia do mês" />
             )}
           </div>
 
-          <input type="date" className="w-full rounded-lg border border-border px-3 py-2 text-sm" value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-label="Início" />
+          <input type="date" className="field" value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-label="Início" />
 
-          <button type="button" onClick={submit} disabled={busy} className="w-full rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-50">
+          <button type="button" onClick={submit} disabled={busy} className="btn btn-primary w-full py-2.5">
             {busy ? "Salvando…" : "Salvar recorrência"}
           </button>
         </div>
       )}
 
       {rules.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">Nenhuma recorrência ainda.</p>
+        <p className="rounded-md border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">Nenhuma recorrência ainda.</p>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          {rules.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium text-foreground">{r.name}</div>
-                <div className="text-xs text-muted-foreground">
+        <table className="w-full border-collapse">
+          <thead className="max-md:hidden">
+            <tr className="border-b border-border">
+              <th scope="col" className="mlabel pb-1.5 text-left">Nome</th>
+              <th scope="col" className="mlabel pb-1.5 text-left">Regra</th>
+              <th scope="col" className="mlabel pb-1.5 text-right">Valor</th>
+              <th scope="col" className="mlabel pb-1.5 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rules.map((r) => (
+              <tr key={r.id} className="border-b border-border align-baseline last:border-0">
+                <td className="py-[var(--row-y)] pr-3 text-sm font-medium text-foreground">{r.name}</td>
+                <td className="hidden py-[var(--row-y)] pr-3 text-xs text-muted-foreground md:table-cell">
                   {KIND_LABEL[kindOf(r)]} · {r.frequency === "WEEKLY" ? "Semanal" : r.frequency === "MONTHLY" ? `Mensal (dia ${r.dayOfMonth})` : `Anual (dia ${r.dayOfMonth})`} · {r.account.name}
-                </div>
-              </div>
-              <div className="shrink-0 text-sm font-semibold tabular-nums">{formatCents(r.amountCents)}</div>
-              <button type="button" onClick={() => remove(r.id)} aria-label={`Excluir ${r.name}`} className="shrink-0 text-xs text-red-600">excluir</button>
-            </li>
-          ))}
-        </ul>
+                </td>
+                <td className="py-[var(--row-y)] pr-3 text-right">
+                  <Valor cents={r.type === "INCOME" ? r.amountCents : -r.amountCents} variante="tab" sinal="sempre" tom="auto" />
+                </td>
+                <td className="py-[var(--row-y)] text-right">
+                  <button type="button" onClick={() => remove(r.id)} aria-label={`Excluir ${r.name}`} className="btn btn-danger">
+                    excluir
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import type { SinkingFundEntry } from "@prisma/client";
 import { formatCents } from "@/lib/money";
+import { valorText } from "../helpers/valorText";
 
 vi.mock("@/lib/actions/sinkingFunds", () => ({
   createSinkingFund: vi.fn(async () => ({ ok: true, data: {} })),
@@ -70,8 +71,9 @@ describe("SinkingFundManager", () => {
     expect(screen.getByText("jul/2026")).toBeInTheDocument(); // monthKey, não createdAt
     expect(screen.getByText("Aporte")).toBeInTheDocument();
     expect(screen.getByText("Resgate")).toBeInTheDocument();
-    const nbsp = (s: string) => s.replace(/ /g, " ");
-    expect(screen.getByText(nbsp(`+${formatCents(10000)}`))).toBeInTheDocument();
-    expect(screen.getByText(nbsp(`−${formatCents(3000)}`))).toBeInTheDocument();
+    // O <Valor> quebra o dinheiro em spans (símbolo e centavos rebaixados), então
+    // getByText de texto corrido não acha mais — o matcher compara o nó .valor inteiro.
+    expect(screen.getByText(valorText(`+${formatCents(10000)}`))).toBeInTheDocument();
+    expect(screen.getByText(valorText(`−${formatCents(3000)}`))).toBeInTheDocument();
   });
 });

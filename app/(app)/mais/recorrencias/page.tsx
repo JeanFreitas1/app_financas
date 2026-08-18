@@ -26,8 +26,8 @@ export default async function RecorrenciasPage() {
   const categories = [...flatten(expense, "EXPENSE"), ...flatten(income, "INCOME")];
 
   return (
-    <div className="space-y-4 px-4 py-4">
-      <h1 className="text-xl font-semibold text-foreground">Recorrências</h1>
+    <div className="flex flex-col gap-4 p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Recorrências</h1>
       <RecurringManager
         rules={rules.map((r) => ({
           id: r.id, name: r.name, amountCents: r.amountCents, type: r.type,

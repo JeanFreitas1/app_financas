@@ -9,8 +9,8 @@ export default async function OrcamentoPage() {
   const rows = await getBudgetOverview(ctx.workspaceId);
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-foreground">Orçamento</h1>
+    <div className="flex flex-col gap-4 p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Orçamento</h1>
       <BudgetManager rows={rows} />
     </div>
   );

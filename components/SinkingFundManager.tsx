@@ -14,6 +14,7 @@ import {
   withdrawSinkingFund,
 } from "@/lib/actions/sinkingFunds";
 import { callAction } from "@/lib/client/callAction";
+import { Valor } from "@/components/Valor";
 
 interface Props {
   funds: SinkingFundWithBalance[];
@@ -86,7 +87,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
       <button
         type="button"
         onClick={() => setSheet({ mode: "create" })}
-        className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
+        className="btn btn-primary"
       >
         + Nova caixinha
       </button>
@@ -105,22 +106,20 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
             });
             const isMoving = move?.fundId === f.id;
             return (
-              <li key={f.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <li key={f.id} className="bloco">
                 <button type="button" onClick={() => setExtratoId(f.id)} aria-label={`Extrato de ${f.name}`} className="block w-full text-left">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-foreground">{f.name}</span>
                     {s.status !== "em-andamento" && (
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${s.status === "completa" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                        {s.status}
-                      </span>
+                      <span className={`chip ${s.status === "completa" ? "chip-pos" : ""}`}>{s.status}</span>
                     )}
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-                    <div className="h-full bg-blue-600" style={{ width: `${s.pct}%` }} />
+                  <div className="meter mt-2">
+                    <span style={{ width: `${s.pct}%` }} />
                   </div>
                   <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="tabular-nums">{formatCents(f.currentCents)} / {formatCents(f.targetCents)}</span>
-                    <span className="tabular-nums">
+                    <span className="valor font-mono">{formatCents(f.currentCents)} / {formatCents(f.targetCents)}</span>
+                    <span className="valor font-mono">
                       {formatCents(f.monthlyContributionCents)}/mês{f.dueDate ? ` · até ${fullDateSP(f.dueDate)}` : ""}
                     </span>
                   </div>
@@ -129,7 +128,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                 {isMoving && move ? (
                   <div className="mt-3 space-y-2">
                     {moveError && (
-                      <p role="alert" aria-live="polite" className="rounded bg-red-50 px-3 py-2 text-xs text-red-700">{moveError}</p>
+                      <p role="alert" aria-live="polite" className="rounded-sm border border-negative px-3 py-2 text-xs text-negative">{moveError}</p>
                     )}
                     <div className="flex items-center gap-2">
                       <div className="relative flex-1">
@@ -140,21 +139,21 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                           value={moveValue}
                           onChange={(e) => setMoveValue(e.target.value)}
                           placeholder="0,00"
-                          className="w-full rounded-lg border border-border py-1.5 pl-8 pr-2 text-sm"
+                          className="field pl-8 font-mono"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={submitMove}
                         disabled={busy}
-                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                        className="btn btn-primary"
                       >
                         {busy ? "…" : move.kind === "contribute" ? "Aportar" : "Resgatar"}
                       </button>
                       <button
                         type="button"
                         onClick={() => { setMove(null); setMoveValue(""); setMoveError(null); }}
-                        className="text-xs text-muted-foreground"
+                        className="btn btn-ghost text-xs"
                       >
                         cancelar
                       </button>
@@ -162,19 +161,19 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                   </div>
                 ) : (
                   <div className="mt-3 flex items-center gap-4 text-xs">
-                    <button type="button" className="font-semibold text-blue-600"
+                    <button type="button" className="btn btn-ghost"
                       onClick={() => { setMove({ fundId: f.id, kind: "contribute" }); setMoveValue(""); setMoveError(null); }}>
                       Contribuir
                     </button>
-                    <button type="button" className="font-semibold text-blue-600"
+                    <button type="button" className="btn btn-ghost"
                       onClick={() => { setMove({ fundId: f.id, kind: "withdraw" }); setMoveValue(""); setMoveError(null); }}>
                       Resgatar
                     </button>
                     <span className="flex-1" />
-                    <button type="button" className="text-muted-foreground underline" onClick={() => setSheet({ mode: "edit", fund: f })}>
+                    <button type="button" className="btn btn-ghost" onClick={() => setSheet({ mode: "edit", fund: f })}>
                       editar
                     </button>
-                    <button type="button" className="text-red-600 underline" aria-label={`Excluir ${f.name}`} onClick={() => remove(f)}>
+                    <button type="button" className="btn btn-danger" aria-label={`Excluir ${f.name}`} onClick={() => remove(f)}>
                       excluir
                     </button>
                   </div>
@@ -191,12 +190,12 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
 
       {extratoFund && (
         <>
-          <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setExtratoId(null)} aria-hidden="true" />
+          <div className="fixed inset-0 z-40 bg-[var(--scrim)]" onClick={() => setExtratoId(null)} aria-hidden="true" />
           <div
             role="dialog"
             aria-modal="true"
             aria-label={`Extrato de ${extratoFund.name}`}
-            className="fixed bottom-0 left-0 right-0 z-50 max-h-[70vh] overflow-y-auto rounded-t-2xl bg-card p-6 shadow-xl"
+            className="fixed bottom-0 left-0 right-0 z-50 max-h-[70vh] overflow-y-auto rounded-t-lg border-t border-border bg-card p-6 shadow-overlay"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Extrato — {extratoFund.name}</h2>
@@ -214,9 +213,12 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                       {e.kind === "AUTO" && e.monthKey ? monthKeyLabel(e.monthKey) : dayMonthSP(e.createdAt)}
                     </span>
                     <span className="flex-1">{KIND_LABEL[e.kind]}</span>
-                    <span className={`font-semibold tabular-nums ${e.kind === "WITHDRAWAL" ? "text-red-600" : "text-emerald-600"}`}>
-                      {`${e.kind === "WITHDRAWAL" ? "−" : "+"}${formatCents(e.amountCents)}`}
-                    </span>
+                    <Valor
+                      cents={e.kind === "WITHDRAWAL" ? -e.amountCents : e.amountCents}
+                      variante="tab"
+                      sinal="sempre"
+                      tom="auto"
+                    />
                   </li>
                 ))}
               </ul>
@@ -285,7 +287,7 @@ function SinkingFundFormSheet({
       >
         <h2 className="mb-4 text-lg font-semibold">{isEdit ? "Editar caixinha" : "Nova caixinha"}</h2>
         {error && (
-          <p role="alert" aria-live="polite" className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          <p role="alert" aria-live="polite" className="mb-3 rounded-sm border border-negative px-3 py-2 text-sm text-negative">{error}</p>
         )}
         <div className="flex flex-col gap-3">
           <label className="text-sm">
@@ -319,7 +321,7 @@ function SinkingFundFormSheet({
             type="button"
             onClick={submit}
             disabled={busy}
-            className="mt-1 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="btn btn-primary mt-1 w-full py-3"
           >
             {busy ? "Salvando…" : isEdit ? "Salvar alterações" : "Criar caixinha"}
           </button>
