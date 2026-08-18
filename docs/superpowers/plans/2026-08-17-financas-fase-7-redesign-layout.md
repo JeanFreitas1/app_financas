@@ -2823,9 +2823,14 @@ O gate que prova o objetivo da fase: **nenhuma cor cravada fora do `:root`**. Ma
 
 - [ ] **Step 1: Varredura de cor no app inteiro**
 
+> A primeira versão desta varredura só cobria a paleta **numerada** (`red-600`, `blue-500`…) e por isso deixava
+> passar `bg-black/40`, `text-white` e os raios/sombras da escala antiga — foi assim que oito sobras
+> sobreviveram até a Task 8. A regex abaixo é a corrigida: cobre `black`/`white` com e sem opacidade, e os
+> `rounded-*`/`shadow-*` que o sistema novo aposentou (o sistema só tem `rounded-sm|md|lg` e `shadow-overlay`).
+
 Run:
 ```bash
-grep -rEn '(text|bg|border|ring|from|to|via|divide|fill|stroke|placeholder|accent|decoration|outline)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}' app components
+grep -rEn '(text|bg|border|ring|from|to|via|divide|fill|stroke|placeholder|accent|decoration|outline)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)([-/][0-9]{1,3})?|rounded-(xl|2xl|3xl|t-xl|t-2xl)|shadow-(sm|md|lg|xl|2xl)' app components
 ```
 Expected: **nenhuma linha**. Se sobrar alguma, corrigir pela tabela da Task 3 antes de seguir.
 
