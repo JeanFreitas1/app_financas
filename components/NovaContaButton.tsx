@@ -11,7 +11,7 @@ export function NovaContaButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn btn-primary"
+        className="btn btn-primary active:scale-95 transition-transform"
       >
         + Nova conta
       </button>

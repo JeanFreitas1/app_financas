@@ -289,7 +289,7 @@ export function QuickAddSheet({
                 aria-label="Parcelas"
                 value={installments}
                 onChange={(e) => setInstallments(Number(e.target.value))}
-                className="field"
+                className="field w-auto"
               >
                 {Array.from({ length: 36 }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>{n === 1 ? "À vista" : `${n}×`}</option>
@@ -305,7 +305,7 @@ export function QuickAddSheet({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="field"
+              className="field w-auto"
             />
           </div>
           {date > todaySP() && (
