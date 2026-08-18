@@ -53,10 +53,10 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
   const hasFilters = !!(current.accountId || current.categoryId || current.from || current.to || (current.status && current.status !== "CLEARED"));
 
   return (
-    <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-card p-3 shadow-sm">
+    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2.5">
       {/* Status filter */}
       <select
-        className="flex-1 min-w-[130px] rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="field w-auto min-w-[8.5rem] flex-1 md:flex-none"
         value={current.status ?? "CLEARED"}
         onChange={(e) => update("status", e.target.value)}
         aria-label="Status"
@@ -68,7 +68,7 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
 
       {/* Account filter */}
       <select
-        className="flex-1 min-w-[140px] rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="field w-auto min-w-[8.5rem] flex-1 md:flex-none"
         value={current.accountId ?? ""}
         onChange={(e) => update("accountId", e.target.value)}
       >
@@ -82,7 +82,7 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
 
       {/* Category filter */}
       <select
-        className="flex-1 min-w-[140px] rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="field w-auto min-w-[8.5rem] flex-1 md:flex-none"
         value={current.categoryId ?? ""}
         onChange={(e) => update("categoryId", e.target.value)}
       >
@@ -97,7 +97,7 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
       {/* From date */}
       <input
         type="date"
-        className="flex-1 min-w-[130px] rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="field w-auto min-w-[8.5rem] flex-1 md:flex-none"
         value={current.from ?? ""}
         onChange={(e) => update("from", e.target.value)}
         placeholder="De"
@@ -107,7 +107,7 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
       {/* To date */}
       <input
         type="date"
-        className="flex-1 min-w-[130px] rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="field w-auto min-w-[8.5rem] flex-1 md:flex-none"
         value={current.to ?? ""}
         onChange={(e) => update("to", e.target.value)}
         placeholder="Até"
@@ -119,7 +119,7 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
         <button
           type="button"
           onClick={clear}
-          className="shrink-0 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="btn btn-ghost shrink-0"
         >
           Limpar
         </button>

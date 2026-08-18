@@ -46,8 +46,8 @@ export default async function LancamentosPage({ searchParams }: Props) {
   const groups = groupByDay(transactions);
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4">
-      <h1 className="text-xl font-semibold text-foreground">Lançamentos</h1>
+    <div className="flex flex-col gap-4 p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Lançamentos</h1>
 
       <ConfirmBanner items={pending} />
 

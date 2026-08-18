@@ -1,6 +1,6 @@
 import type { TransferDirection, TxType } from "@prisma/client";
 import type { listTransactions } from "@/lib/data/transactions";
-import { formatCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
 
 type TxRow = Awaited<ReturnType<typeof listTransactions>>[number];
 
@@ -28,93 +28,80 @@ function amountSign(type: TxType, transferDirection: TransferDirection | null): 
   return -1; // OUT or null
 }
 
-function amountColor(type: TxType, transferDirection: TransferDirection | null): string {
-  const sign = amountSign(type, transferDirection);
-  return sign > 0 ? "text-green-600" : "text-red-600";
-}
-
-function formattedAmount(type: TxType, transferDirection: TransferDirection | null, amountCents: number): string {
-  const sign = amountSign(type, transferDirection);
-  const formatted = formatCents(amountCents);
-  return sign > 0 ? `+${formatted}` : `-${formatted}`;
-}
-
-function TxRow({ tx }: { tx: TxRow }) {
-  const color = amountColor(tx.type, tx.transferDirection);
-  const amount = formattedAmount(tx.type, tx.transferDirection, tx.amountCents);
+function Linha({ tx }: { tx: TxRow }) {
   const label = tx.description ?? tx.category?.name ?? "Sem descrição";
-  const whoCreated = tx.createdBy
-    ? (tx.createdBy.name ?? tx.createdBy.email ?? "—")
-    : "—";
-
-  const categoryEmoji = tx.category?.icon ?? null;
-  const categoryColor = tx.category?.color ?? null;
+  const whoCreated = tx.createdBy ? (tx.createdBy.name ?? tx.createdBy.email ?? "—") : "—";
+  const cents = amountSign(tx.type, tx.transferDirection) * tx.amountCents;
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5">
-      {/* Category icon / color dot */}
-      <div className="shrink-0">
-        {categoryEmoji ? (
-          <span className="text-xl leading-none">{categoryEmoji}</span>
-        ) : (
-          <span
-            className="block h-5 w-5 rounded-full border border-border"
-            style={{ backgroundColor: categoryColor ?? "#d1d5db" }}
-          />
-        )}
-      </div>
-
-      {/* Main info */}
-      <div className="min-w-0 flex-1">
+    <tr className="border-b border-border last:border-0">
+      <td className="py-[var(--row-y)] pr-3 align-baseline">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-sm font-medium text-foreground">{label}</span>
-          {tx.status === "PENDING" && (
-            <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">
-              Pendente
-            </span>
-          )}
+          {tx.status === "PENDING" && <span className="chip shrink-0">Pendente</span>}
         </div>
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="truncate">{tx.account.name}</span>
           <span className="shrink-0">·</span>
           <span className="truncate">{whoCreated}</span>
         </div>
-      </div>
+      </td>
 
-      {/* Amount */}
-      <div className={`shrink-0 text-sm font-semibold tabular-nums ${color}`}>{amount}</div>
-    </div>
+      <td data-col="categoria" className="hidden w-36 py-[var(--row-y)] pr-3 align-baseline md:table-cell">
+        {tx.category ? (
+          <span className="chip inline-flex items-center gap-1.5">
+            {tx.category.icon ? (
+              <span aria-hidden="true">{tx.category.icon}</span>
+            ) : (
+              <span
+                aria-hidden="true"
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ background: tx.category.color ?? "var(--border-strong)" }}
+              />
+            )}
+            {tx.category.name}
+          </span>
+        ) : null}
+      </td>
+
+      <td className="w-32 py-[var(--row-y)] text-right align-baseline">
+        <Valor cents={cents} variante="tab" sinal="sempre" tom="auto" />
+      </td>
+    </tr>
   );
 }
 
 export function TxList({ groups }: TxListProps) {
   if (groups.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
+      <div className="rounded-md border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
         Nenhum lançamento encontrado.
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {groups.map(({ day, items }) => (
-        <div key={day} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-          {/* Day header */}
-          <div className="border-b border-border bg-muted px-4 py-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {formatDay(day)}
-            </span>
-          </div>
+    <table className="w-full border-collapse">
+      {/* abaixo de md a tabela perde o cabeçalho e a coluna de categoria:
+          mesma tabela, virada lista. */}
+      <thead className="max-md:hidden">
+        <tr className="border-b border-border">
+          <th scope="col" className="mlabel pb-1.5 text-left">Descrição</th>
+          <th scope="col" className="mlabel pb-1.5 text-left">Categoria</th>
+          <th scope="col" className="mlabel pb-1.5 text-right">Valor</th>
+        </tr>
+      </thead>
 
-          {/* Transactions */}
-          <div className="divide-y divide-border">
-            {items.map((tx) => (
-              <TxRow key={tx.id} tx={tx} />
-            ))}
-          </div>
-        </div>
+      {groups.map(({ day, items }) => (
+        <tbody key={day}>
+          <tr>
+            <th scope="rowgroup" colSpan={3} className="mlabel border-b border-border pb-1 pt-4 text-left">
+              {formatDay(day)}
+            </th>
+          </tr>
+          {items.map((tx) => <Linha key={tx.id} tx={tx} />)}
+        </tbody>
       ))}
-    </div>
+    </table>
   );
 }
