@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: "#ffffff", // o script inline/toggle atualizam pro tema efetivo antes do paint
+  themeColor: "#FBFAF6", // o script inline/toggle atualizam pro tema efetivo antes do paint
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 // o theme-color. Cookie light/dark explícito: classe já veio do server, só ajusta o meta.
 const themeInitScript = `(function(){try{
 var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);
-function setMeta(d){var el=document.querySelector('meta[name="theme-color"]');if(!el){el=document.createElement("meta");el.setAttribute("name","theme-color");document.head.appendChild(el);}el.setAttribute("content",d?"#0a0a0a":"#ffffff");}
+function setMeta(d){var el=document.querySelector('meta[name="theme-color"]');if(!el){el=document.createElement("meta");el.setAttribute("name","theme-color");document.head.appendChild(el);}el.setAttribute("content",d?"#0A0E17":"#FBFAF6");}
 if(m){setMeta(m[1]==="dark");return;}
 var mq=window.matchMedia("(prefers-color-scheme: dark)");
 var apply=function(){if(document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/))return;document.documentElement.classList.toggle("dark",mq.matches);setMeta(mq.matches);};

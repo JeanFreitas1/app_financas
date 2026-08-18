@@ -2,46 +2,218 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ══════════════════════════════════════════════════════════════════════════
+   COFRE — tokens. Fonte da verdade: docs/design/referencia-visual.html.
+   Nenhum valor de cor pode existir fora deste bloco.
+   ══════════════════════════════════════════════════════════════════════════ */
 :root {
-  --background: #ffffff;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --foreground: #171717;
-  --muted: #f4f4f5;
-  --muted-foreground: #6b7280;
+  /* superfície e traço */
+  --background: #FBFAF6;
+  --card: #FFFFFF;
+  --muted: #F2EFE7;
+  --border: #E5E2D8;
+  --border-strong: #BDB7A6;
+
+  /* texto */
+  --foreground: #12161F;
+  --muted-foreground: #5C6473;
+
+  /* ação — latão */
+  --primary: #856120;
+  --primary-hover: #6B4C16;
+  --primary-foreground: #FFFFFF;
+  --ring: #B8862B;
+
+  /* dinheiro — eixo frio/quente, não verde/vermelho */
+  --positive: #0E7C5A;
+  --negative: #C0442E;
+
+  /* gráficos — luminosidade alternada de propósito (pior par vizinho 1,81:1) */
+  --chart-1: #B8862B; --chart-2: #2F5E96; --chart-3: #9B6FBF;
+  --chart-4: #0B6355; --chart-5: #D4703A; --chart-6: #4A5464;
+
+  /* elevação — só o que flutua de verdade (sheet, dialog, popover) */
+  --elev-overlay: 0 14px 38px -10px rgb(18 22 31 / .22), 0 0 0 1px rgb(18 22 31 / .06);
+  --scrim: rgb(18 22 31 / .38);
+
+  /* densidade — as três únicas variáveis que mudam por breakpoint */
+  --row-y: .5rem;
+  --block-p: 1rem;
+  --stack: 1.5rem;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --card: #171717;
-  --border: #27272a;
-  --foreground: #ededed;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
+  --background: #0A0E17;
+  --card: #111726;
+  --muted: #161D2E;
+  --border: #1E2739;
+  --border-strong: #33415C;
+
+  --foreground: #ECF0F7;
+  --muted-foreground: #8695AE;
+
+  --primary: #D9AF57;
+  --primary-hover: #E5C077;
+  --primary-foreground: #0A0E17;
+  --ring: #D9AF57;
+
+  --positive: #4FE0AC;
+  --negative: #FF7A66;
+
+  --chart-1: #F0C674; --chart-2: #4A7FBF; --chart-3: #C9A0E0;
+  --chart-4: #1F8F7A; --chart-5: #F09A6B; --chart-6: #6B7688;
+
+  --elev-overlay: 0 14px 38px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .07);
+  --scrim: rgb(0 0 0 / .6);
 }
 
+/* celular respira mais: linha mais alta, bloco mais folgado, pilha mais aberta */
+@media (max-width: 767px) {
+  :root { --row-y: .875rem; --block-p: 1.125rem; --stack: 1.75rem; }
+}
+
+/* ── registro no Tailwind ───────────────────────────────────────────────────
+   Cor entra como `inline` para a troca de .dark valer nas utilidades.        */
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--card);
-  --color-border: var(--border);
-  --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --shadow-overlay: var(--elev-overlay);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Escalas fixas: `static` garante que as vars saiam no :root mesmo quando só
+   o CSS cru (não uma utilidade) as usa. */
+@theme static {
+  --text-2xs: .5625rem;
+  --text-xs: .6875rem;
+  --text-sm: .8125rem;
+  --text-base: .875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
 }
 
-/* sensação nativa no app instalado */
-html {
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    /* --font-sans mora em @theme inline e não é emitida como var; a fonte da
+       Geist vem da própria next/font. */
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.55;
+    overscroll-behavior-y: none; /* mata pull-to-refresh acidental no PWA */
+  }
+
+  @media (max-width: 767px) {
+    body { font-size: var(--text-md); }
+  }
+
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 }
 
-body {
-  overscroll-behavior-y: none; /* mata pull-to-refresh acidental no PWA */
+/* ── componentes ────────────────────────────────────────────────────────────
+   Transplante literal da referência. Ficam na camada `components` de propósito:
+   qualquer utilidade Tailwind no elemento ganha destas regras.               */
+@layer components {
+  /* dinheiro — a assinatura do sistema */
+  .valor {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -.025em;
+    white-space: nowrap;
+  }
+  .valor .sym {
+    font-size: .54em; font-weight: 500; color: var(--muted-foreground);
+    margin-right: .22em; letter-spacing: 0;
+  }
+  .valor .cts { font-size: .6em; font-weight: 500; opacity: .55; letter-spacing: 0; }
+
+  /* ações */
+  .btn {
+    font: inherit; font-size: var(--text-sm); font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    border: 1px solid transparent; border-radius: var(--radius-sm);
+    padding: .42rem .85rem; cursor: pointer;
+    transition: background-color .12s, border-color .12s;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-ghost { background: transparent; color: var(--foreground); border-color: var(--border); }
+  .btn-ghost:hover:not(:disabled) { background: var(--muted); }
+  .btn-danger { background: transparent; color: var(--negative); border-color: var(--border); }
+  .btn-danger:hover:not(:disabled) { border-color: var(--negative); }
+
+  /* campos */
+  .field {
+    font: inherit; font-size: var(--text-sm); width: 100%;
+    background: var(--card); color: var(--foreground);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: .42rem .6rem;
+  }
+  .field::placeholder { color: var(--muted-foreground); }
+
+  /* estado */
+  .chip {
+    display: inline-block; font-size: var(--text-2xs); font-weight: 500;
+    border-radius: 999px; padding: .16rem .55rem;
+    background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border);
+  }
+  .chip-neg { color: var(--negative); border-color: currentColor; background: transparent; }
+  .chip-pos { color: var(--positive); border-color: currentColor; background: transparent; }
+
+  /* A única moldura do sistema — sem caixa dentro de caixa.
+     Chama-se `bloco`, e não `block`, porque `block` é utilidade do Tailwind
+     (display:block): as duas colidiriam em todo elemento que usasse a classe. */
+  .bloco {
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--card); padding: var(--block-p);
+  }
+
+  /* rótulo micro: 9px caixa-alta, o contraste de escala contra o número */
+  .mlabel {
+    font-size: var(--text-2xs); font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted-foreground);
+  }
+
+  /* medidor de orçamento / caixinha */
+  .meter { height: 5px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+  .meter > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+  .meter.over > span { background: var(--negative); }
 }
