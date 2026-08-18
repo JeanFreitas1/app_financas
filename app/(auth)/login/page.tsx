@@ -1,13 +1,12 @@
 import { signIn } from "@/lib/auth";
+import { AuthShell } from "@/components/AuthShell";
 
 export default function Login() {
   return (
-    <main className="min-h-dvh grid place-items-center p-6">
+    <AuthShell titulo="Entrar" descricao="Suas finanças por espaços isolados.">
       <form action={async () => { "use server"; await signIn("google", { redirectTo: "/api/post-login" }); }}>
-        <button className="rounded-lg border px-6 py-3 text-base font-medium shadow-sm">
-          Entrar com Google
-        </button>
+        <button className="btn btn-primary w-full py-3">Entrar com Google</button>
       </form>
-    </main>
+    </AuthShell>
   );
 }

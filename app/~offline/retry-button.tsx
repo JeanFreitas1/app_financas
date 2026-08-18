@@ -2,11 +2,7 @@
 
 export function RetryButton() {
   return (
-    <button
-      type="button"
-      onClick={() => window.location.reload()}
-      className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white"
-    >
+    <button type="button" onClick={() => window.location.reload()} className="btn btn-primary w-full py-3">
       Tentar de novo
     </button>
   );

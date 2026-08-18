@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { acceptInviteCore } from "@/lib/actions/members.core";
 import { revalidatePath } from "next/cache";
+import { AuthShell } from "@/components/AuthShell";
 
 export default async function InviteLanding({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -14,10 +15,10 @@ export default async function InviteLanding({ params }: { params: Promise<{ toke
     redirect("/api/post-login");
   }
   return (
-    <main className="min-h-dvh grid place-items-center p-6">
+    <AuthShell titulo="Convite" descricao="Você foi convidado para um espaço compartilhado.">
       <form action={accept}>
-        <button className="rounded border px-6 py-3">Aceitar convite</button>
+        <button className="btn btn-primary w-full py-3">Aceitar convite</button>
       </form>
-    </main>
+    </AuthShell>
   );
 }
