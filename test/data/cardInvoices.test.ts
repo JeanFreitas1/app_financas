@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { seedTwoWorkspaces } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
 
@@ -18,6 +18,19 @@ beforeEach(async () => {
   WS_A = s.WS_A;
   WS_B = s.WS_B;
   USER_A = s.USER_A;
+});
+
+// getUpcomingInvoices filtra por dueDate >= hoje (relógio real), e o fixture abaixo
+// tem datas cravadas — sem congelar, o teste "expira" sozinho quando a última fatura
+// vence. Relógio fixo antes dos vencimentos de 2026-07-05 e 2026-08-05.
+// Os fake timers entram DEPOIS do seed: o seed faz I/O real no Postgres.
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("getCardInvoices / getUpcomingInvoices / getCardDerived", () => {
