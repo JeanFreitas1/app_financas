@@ -22,15 +22,15 @@ export function CategoryOverTimeCard({ points }: { points: CategoryMonthPoint[] 
   );
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+    <div className="bloco">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-foreground">Categoria no tempo</p>
+        <h3 className="text-sm font-semibold text-foreground">Categoria no tempo</h3>
         {categories.length > 0 && (
           <select
             aria-label="Categoria"
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
-            className="rounded-lg border border-border px-2 py-1 text-xs"
+            className="field w-auto text-xs"
           >
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
@@ -45,10 +45,10 @@ export function CategoryOverTimeCard({ points }: { points: CategoryMonthPoint[] 
             <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} stroke="var(--border)" />
             <Tooltip
               formatter={(value) => `R$ ${Number(value).toFixed(2)}`}
-              contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "0.5rem", color: "var(--foreground)" }}
+              contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", color: "var(--foreground)" }}
               itemStyle={{ color: "var(--foreground)" }}
             />
-            <Bar dataKey="valor" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="valor" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       )}

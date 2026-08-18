@@ -3,10 +3,19 @@
 import { useRouter } from "next/navigation";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatCents } from "@/lib/money";
+import { Valor } from "./Valor";
 
 interface Row { categoryId: string | null; name: string; color: string | null; totalCents: number }
 
-const FALLBACK = ["#ef4444", "#f59e0b", "#3b82f6", "#8b5cf6", "#10b981", "#ec4899", "#14b8a6", "#6366f1"];
+export const RAMPA_GRAFICO = [
+  "var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)",
+] as const;
+/** O último tom é reservado para "Sem categoria" — nunca entra no rodízio. */
+export const COR_SEM_CATEGORIA = "var(--chart-6)";
+
+function corDaFatia(categoryId: string | null, i: number): string {
+  return categoryId ? RAMPA_GRAFICO[i % RAMPA_GRAFICO.length] : COR_SEM_CATEGORIA;
+}
 
 function ChevronIcon() {
   return (
@@ -20,11 +29,7 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
   const router = useRouter();
 
   if (rows.length === 0) {
-    return (
-      <div className="rounded-xl border border-border bg-card p-4 text-center text-sm text-muted-foreground shadow-sm">
-        Sem gastos neste mês.
-      </div>
-    );
+    return <div className="bloco text-center text-sm text-muted-foreground">Sem gastos neste mês.</div>;
   }
 
   function drill(categoryId: string | null) {
@@ -36,12 +41,12 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
     name: r.name,
     value: r.totalCents,
     categoryId: r.categoryId,
-    fill: r.color ?? FALLBACK[i % FALLBACK.length],
+    fill: corDaFatia(r.categoryId, i),
   }));
 
   return (
-    <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
-      <p className="mb-2 text-sm font-semibold text-foreground">Gastos por categoria</p>
+    <div className="bloco">
+      <h3 className="mb-2 text-sm font-semibold text-foreground">Gastos por categoria</h3>
       <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -57,7 +62,7 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
             </Pie>
             <Tooltip
               formatter={(v) => formatCents(Number(v))}
-              contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "0.5rem", color: "var(--foreground)" }}
+              contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", color: "var(--foreground)" }}
               itemStyle={{ color: "var(--foreground)" }}
             />
           </PieChart>
@@ -73,11 +78,11 @@ export function CategoryDonut({ rows }: { rows: Row[] }) {
               className="flex min-h-11 w-full items-center justify-between gap-2 text-xs"
             >
               <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: r.color ?? FALLBACK[i % FALLBACK.length] }} />
+                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: corDaFatia(r.categoryId, i) }} />
                 {r.name}
               </span>
               <span className="flex items-center gap-1">
-                <span className="tabular-nums text-muted-foreground">{formatCents(r.totalCents)}</span>
+                <Valor cents={r.totalCents} variante="tab" className="text-muted-foreground" />
                 {r.categoryId && <ChevronIcon />}
               </span>
             </button>

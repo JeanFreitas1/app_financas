@@ -12,18 +12,21 @@ const MONTH_LABEL = (m: string) => {
 export function ProjectionChart({ points }: { points: Point[] }) {
   const data = points.map((p) => ({ label: MONTH_LABEL(p.month), reais: p.balanceCents / 100 }));
   return (
-    <div className="h-48 w-full rounded-xl border border-border bg-card p-3 shadow-sm">
-      <p className="mb-2 text-sm font-semibold text-foreground">Projeção (12 meses)</p>
+    <div className="bloco h-52 w-full">
+      <div className="mb-2 flex items-baseline justify-between">
+        <h3 className="text-sm font-semibold text-foreground">Projeção</h3>
+        <span className="mlabel">12 meses</span>
+      </div>
       <ResponsiveContainer width="100%" height="80%">
         <AreaChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
           <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} interval={1} stroke="var(--border)" />
           <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} width={48} stroke="var(--border)" />
           <Tooltip
             formatter={(v) => `R$ ${Number(v).toFixed(2)}`}
-            contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "0.5rem", color: "var(--foreground)" }}
+            contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", color: "var(--foreground)" }}
             itemStyle={{ color: "var(--foreground)" }}
           />
-          <Area type="monotone" dataKey="reais" stroke="#2563eb" fill="#bfdbfe" />
+          <Area type="monotone" dataKey="reais" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.22} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
