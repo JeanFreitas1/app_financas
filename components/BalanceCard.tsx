@@ -1,4 +1,4 @@
-import { formatCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
 
 interface BalanceCardProps {
   consolidado: number;
@@ -6,21 +6,25 @@ interface BalanceCardProps {
   previstoFimMes: number;
 }
 
+/**
+ * Faixa, não card: sem moldura, sem gradiente. Fio vertical separa os três
+ * indicadores a partir de sm; o contraste é de escala (rótulo 9px × número 36px).
+ */
 export function BalanceCard({ consolidado, disponivel, previstoFimMes }: BalanceCardProps) {
   return (
-    <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-6 text-white shadow-lg">
-      <p className="text-sm font-medium text-blue-100">Saldo consolidado</p>
-      <p className="mt-1 text-4xl font-bold tabular-nums tracking-tight">{formatCents(consolidado)}</p>
-      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-blue-500/50 pt-4">
-        <div>
-          <p className="text-xs font-medium text-blue-200">Previsto fim do mês</p>
-          <p className="mt-0.5 text-xl font-semibold tabular-nums">{formatCents(previstoFimMes)}</p>
-        </div>
-        <div>
-          <p className="text-xs font-medium text-blue-200">Disponível</p>
-          <p className="mt-0.5 text-xl font-semibold tabular-nums">{formatCents(disponivel)}</p>
-          <p className="mt-0.5 text-[10px] text-blue-200/80">após faturas e caixinhas</p>
-        </div>
+    <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-0">
+      <div>
+        <span className="mlabel mb-1.5 block">Disponível</span>
+        <Valor cents={disponivel} variante="hero" />
+        <p className="mt-1 text-xs text-muted-foreground">após faturas e caixinhas</p>
+      </div>
+      <div className="sm:border-l sm:border-border sm:pl-[1.15rem]">
+        <span className="mlabel mb-1.5 block">Consolidado</span>
+        <Valor cents={consolidado} variante="kpi" />
+      </div>
+      <div className="sm:border-l sm:border-border sm:pl-[1.15rem]">
+        <span className="mlabel mb-1.5 block">Previsto fim do mês</span>
+        <Valor cents={previstoFimMes} variante="kpi" tom="auto" />
       </div>
     </div>
   );

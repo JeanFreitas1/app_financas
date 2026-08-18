@@ -16,6 +16,7 @@ import { UpcomingInvoicesCard } from "@/components/UpcomingInvoicesCard";
 import { getBudgetOverview, getCategoryMonthlySpend } from "@/lib/data/budgets";
 import { BudgetVsActualCard } from "@/components/BudgetVsActualCard";
 import { CategoryOverTimeCard } from "@/components/CategoryOverTimeCard";
+import { SectionRule } from "@/components/SectionRule";
 
 export default async function DashboardPage() {
   const ctx = await requireWorkspace();
@@ -36,20 +37,37 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4">
-      <h1 className="text-xl font-semibold text-foreground">Painel</h1>
+    <div className="flex flex-col gap-[var(--stack)] p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Painel</h1>
 
       <ConfirmBanner items={pending} />
 
       <BalanceCard consolidado={balance.consolidado} disponivel={balance.disponivel} previstoFimMes={balance.previstoFimMes} />
-      <ProjectionChart points={projection} />
-      <CashflowCard receita={cashflow.receita} despesa={cashflow.despesa} />
-      <CategoryDonut rows={spend} />
-      <UpcomingCard items={upcoming} />
-      <UpcomingInvoicesCard items={upcomingInvoices} />
 
-      <BudgetVsActualCard rows={budgetRows} />
-      <CategoryOverTimeCard points={categoryMonthly} />
+      <section>
+        <SectionRule>Fluxo</SectionRule>
+        <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
+          <ProjectionChart points={projection} />
+          <CashflowCard receita={cashflow.receita} despesa={cashflow.despesa} />
+        </div>
+      </section>
+
+      <section>
+        <SectionRule>Para onde vai o dinheiro</SectionRule>
+        <div className="grid gap-3 md:grid-cols-3">
+          <CategoryDonut rows={spend} />
+          <BudgetVsActualCard rows={budgetRows} />
+          <CategoryOverTimeCard points={categoryMonthly} />
+        </div>
+      </section>
+
+      <section>
+        <SectionRule>A vencer</SectionRule>
+        <div className="grid gap-3 md:grid-cols-2">
+          <UpcomingCard items={upcoming} />
+          <UpcomingInvoicesCard items={upcomingInvoices} />
+        </div>
+      </section>
     </div>
   );
 }

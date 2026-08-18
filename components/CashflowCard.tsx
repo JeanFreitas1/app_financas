@@ -1,19 +1,27 @@
-import { formatCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
 
 export function CashflowCard({ receita, despesa }: { receita: number; despesa: number }) {
   const saldo = receita - despesa;
   const pct = receita > 0 ? Math.min(100, Math.round((despesa / receita) * 100)) : 0;
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <p className="mb-2 text-sm font-semibold text-foreground">Fluxo do mês</p>
-      <div className="flex justify-between text-sm">
-        <span className="text-emerald-600">Receita {formatCents(receita)}</span>
-        <span className="text-red-600">Despesa {formatCents(despesa)}</span>
+    <div className="bloco">
+      <h3 className="mb-3 text-sm font-semibold text-foreground">Entradas e saídas</h3>
+      <div className="flex gap-6">
+        <div>
+          <span className="mlabel mb-1 block">Entrada</span>
+          <Valor cents={receita} variante="kpi" sinal="sempre" tom="auto" />
+        </div>
+        <div>
+          <span className="mlabel mb-1 block">Saída</span>
+          <Valor cents={-despesa} variante="kpi" sinal="sempre" tom="auto" />
+        </div>
       </div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-        <div className="h-full bg-red-400" style={{ width: `${pct}%` }} />
+      <div className="meter mt-3">
+        <span style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Saldo do mês: <span className="font-semibold tabular-nums">{formatCents(saldo)}</span> · {pct}% da receita consumida</p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Saldo do mês <Valor cents={saldo} variante="tab" sinal="sempre" /> · {pct}% da receita consumida
+      </p>
     </div>
   );
 }
