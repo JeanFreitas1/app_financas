@@ -209,3 +209,46 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 - [ ] **Drill-down:** tap em fatia/linha do donut abre o extrato filtrado da categoria (status Todos); "Sem categoria" não navega.
 - [ ] **Dívidas quitadas:** promover subcategoria a raiz (editar → pai "— raiz —"); criar categoria pelo form do QuickAdd (sem prompt()); pagar fatura e arquivar conta com dialog próprio; fatura vencida some de "Próximas faturas"; "Fecha em Xd" nunca negativo.
 - [ ] **Fases 1–5:** revisitar os checkboxes ainda abertos dos smokes anteriores.
+
+## Smoke test (Fase 7 — redesign de layout)
+
+> `npm run build && npm start` (produção). Conferir **nos dois temas** (Perfil → Claro/Escuro) e **nos dois tamanhos** (janela larga ≥1280px e janela estreita <1024px, ou celular de verdade).
+
+### Sistema visual
+- [ ] O app não está mais em Arial: o texto é Geist (compare com `docs/design/referencia-visual.html` lado a lado).
+- [ ] Nenhum azul/verde/vermelho da paleta antiga sobrou: ação é latão, entrada é fria, saída é quente.
+- [ ] Todo valor negativo aparece com o sinal `−` explícito, e continua legível em preto e branco (screenshot em escala de cinza).
+- [ ] No escuro, valores negativos são legíveis (o `text-red-600` sobre fundo escuro estava em ~4,1:1 e falhava).
+
+### Desktop (≥1024px)
+- [ ] A sidebar aparece com os 9 destinos em duas seções nomeadas + rodapé (Espaços, Perfil); "Mais" **não** tem link.
+- [ ] O item da rota atual está em latão; navegar entre rotas move a marcação.
+- [ ] O seletor de espaço está no topo da sidebar, funciona e o header do celular sumiu.
+- [ ] A `BottomNav` sumiu e não sobrou espaço morto embaixo do conteúdo.
+- [ ] O conteúdo para de esticar: em 1920px ele fica centralizado, com no máximo 1280px.
+- [ ] "+ Novo lançamento" no cabeçalho abre o quick-add; a tecla **N** também abre; **N** digitado dentro de um campo não abre nada.
+
+### Celular (<1024px)
+- [ ] A `BottomNav` continua com os 5 slots e o FAB central (agora em latão) e marca o destino ativo.
+- [ ] O hub `/mais` continua listando as 6 entradas e todas navegam.
+- [ ] O respiro acima do home indicator (safe-area) continua correto no app instalado.
+
+### Rotas
+- [ ] **Painel:** faixa de 3 indicadores (Disponível grande, Consolidado, Previsto) e três seções — *Fluxo*, *Para onde vai o dinheiro*, *A vencer*. No desktop são 2, 3 e 2 colunas; no celular, uma só, na mesma ordem.
+- [ ] **Lançamentos:** a partir de ~768px o extrato é tabela (Descrição / Categoria / Valor, valores em mono alinhados à direita); abaixo disso o cabeçalho e a coluna de categoria somem e sobram duas colunas.
+- [ ] **Contas:** Ativos e Cartões lado a lado a partir de ~768px.
+- [ ] **Cartão (`/contas/[id]`):** indicadores no topo e faturas em tabela, com **régua dupla** antes de "Total em aberto".
+- [ ] **Orçamento:** medidor em latão; estourado fica vermelho-quente com o chip "Estourado"; "Projeção acima" é chip neutro (sem amarelo em lugar nenhum).
+- [ ] **Caixinhas:** cards com medidor; extrato interno com aporte/resgate no eixo frio/quente.
+- [ ] **Categorias:** subcategoria é marcada por fio de indentação, não por caixa dentro de caixa.
+- [ ] **Recorrências:** vira tabela a partir de ~768px.
+- [ ] **Espaços:** cada espaço com o quadradinho da cor do `kind`, igual ao do seletor.
+- [ ] **Perfil:** bloco único; "Sair" tem tratamento destrutivo (não é botão primário).
+- [ ] **Login / Onboarding / Convite / Offline:** as quatro compartilham a mesma moldura centrada, com a marca em latão.
+
+### Regressão
+- [ ] Gráficos (projeção, donut, categoria no tempo) legíveis **nos dois temas**, com fatias vizinhas distinguíveis.
+- [ ] Reload não pisca de tema em nenhuma combinação (Claro / Escuro / Sistema).
+- [ ] PWA instalado continua instalável e a status bar acompanha a paleta nova.
+- [ ] Offline: o banner "Sem conexão" agora é neutro (não amarelo) e continua aparecendo.
+- [ ] Drill-down do donut continua abrindo o extrato filtrado; "Sem categoria" continua sem navegar.
