@@ -2,10 +2,8 @@ import { requireWorkspace } from "@/lib/workspace";
 import { listWorkspaces } from "@/lib/actions/workspaces";
 import { Providers } from "@/components/Providers";
 import { QuickAddProvider } from "@/components/QuickAddContext";
-import { BottomNav } from "@/components/BottomNav";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
-import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
-import { OfflineBanner } from "@/components/OfflineBanner";
+import { AppShell } from "@/components/AppShell";
 import { getAccountsWithBalance } from "@/lib/data/accounts";
 import { listCategoryTree } from "@/lib/data/categories";
 import type { CategoryNode } from "@/lib/domain/categoryTree";
@@ -34,20 +32,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <Providers>
       <QuickAddProvider>
-        <div className="min-h-dvh flex flex-col">
-          <OfflineBanner />
-          <header className="flex select-none items-center gap-2 border-b border-border p-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-            <WorkspaceSwitcher spaces={spaces} activeId={ctx.workspaceId} />
-          </header>
-          <main className="flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">{children}</main>
-          <BottomNav />
-          <QuickAddSheet
-            workspaceId={ctx.workspaceId}
-            accounts={accounts}
-            expenseCategories={expenseCategories}
-            incomeCategories={incomeCategories}
-          />
-        </div>
+        <AppShell spaces={spaces} activeId={ctx.workspaceId}>
+          {children}
+        </AppShell>
+        <QuickAddSheet
+          workspaceId={ctx.workspaceId}
+          accounts={accounts}
+          expenseCategories={expenseCategories}
+          incomeCategories={incomeCategories}
+        />
       </QuickAddProvider>
     </Providers>
   );

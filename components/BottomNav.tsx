@@ -79,8 +79,9 @@ export function BottomNav() {
       <Link
         key={item.href}
         href={item.href}
-        className={`flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition-colors ${
-          active ? "text-blue-600" : "text-muted-foreground hover:text-foreground"
+        aria-current={active ? "page" : undefined}
+        className={`flex flex-col items-center justify-center gap-0.5 py-2 text-2xs font-medium transition-colors ${
+          active ? "text-primary" : "text-muted-foreground hover:text-foreground"
         }`}
       >
         {Icon && <Icon />}
@@ -90,7 +91,10 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-[calc(4rem+env(safe-area-inset-bottom))] select-none items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-sm">
+    <nav
+      aria-label="Navegação rápida"
+      className="fixed bottom-0 left-0 right-0 z-50 flex h-[calc(4rem+env(safe-area-inset-bottom))] select-none items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
       {/* Início */}
       {renderNavItem(NAV_ITEMS[0])}
 
@@ -103,7 +107,7 @@ export function BottomNav() {
           type="button"
           onClick={openQuickAdd}
           aria-label="Adicionar lançamento"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-transform hover:bg-blue-700 active:scale-95"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-overlay transition-transform hover:bg-primary-hover active:scale-95"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
             <line x1="12" y1="5" x2="12" y2="19" />
