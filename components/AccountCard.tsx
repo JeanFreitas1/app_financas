@@ -54,7 +54,7 @@ export function AccountCard({ account }: AccountCardProps) {
             {account.creditLimitCents != null && (
               <div className="flex items-center justify-between">
                 <span>Limite usado</span>
-                <span className="valor font-mono">
+                <span className="tabular font-mono">
                   {formatCents(account.creditUsedCents ?? 0)} / {formatCents(account.creditLimitCents)}
                 </span>
               </div>

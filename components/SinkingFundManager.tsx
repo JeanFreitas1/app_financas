@@ -118,8 +118,8 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                     <span style={{ width: `${s.pct}%` }} />
                   </div>
                   <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="valor font-mono">{formatCents(f.currentCents)} / {formatCents(f.targetCents)}</span>
-                    <span className="valor font-mono">
+                    <span className="tabular font-mono">{formatCents(f.currentCents)} / {formatCents(f.targetCents)}</span>
+                    <span className="tabular font-mono">
                       {formatCents(f.monthlyContributionCents)}/mês{f.dueDate ? ` · até ${fullDateSP(f.dueDate)}` : ""}
                     </span>
                   </div>
@@ -161,19 +161,19 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                   </div>
                 ) : (
                   <div className="mt-3 flex items-center gap-4 text-xs">
-                    <button type="button" className="btn btn-ghost"
+                    <button type="button" className="text-xs text-muted-foreground underline hover:text-foreground"
                       onClick={() => { setMove({ fundId: f.id, kind: "contribute" }); setMoveValue(""); setMoveError(null); }}>
                       Contribuir
                     </button>
-                    <button type="button" className="btn btn-ghost"
+                    <button type="button" className="text-xs text-muted-foreground underline hover:text-foreground"
                       onClick={() => { setMove({ fundId: f.id, kind: "withdraw" }); setMoveValue(""); setMoveError(null); }}>
                       Resgatar
                     </button>
                     <span className="flex-1" />
-                    <button type="button" className="btn btn-ghost" onClick={() => setSheet({ mode: "edit", fund: f })}>
+                    <button type="button" className="text-xs text-muted-foreground underline hover:text-foreground" onClick={() => setSheet({ mode: "edit", fund: f })}>
                       editar
                     </button>
-                    <button type="button" className="btn btn-danger" aria-label={`Excluir ${f.name}`} onClick={() => remove(f)}>
+                    <button type="button" className="text-xs text-negative underline" aria-label={`Excluir ${f.name}`} onClick={() => remove(f)}>
                       excluir
                     </button>
                   </div>

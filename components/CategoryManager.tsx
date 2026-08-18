@@ -12,6 +12,7 @@ import {
   deleteCategory,
 } from "@/lib/actions/categories";
 import { callAction } from "@/lib/client/callAction";
+import { SectionRule } from "@/components/SectionRule";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -92,21 +93,21 @@ function CategoryRow({ node, depth, onEdit, onArchive, onDelete, type }: Categor
           <button
             type="button"
             onClick={() => onEdit(node, type)}
-            className="btn btn-ghost text-xs"
+            className="text-xs text-muted-foreground underline hover:text-foreground"
           >
             editar
           </button>
           <button
             type="button"
             onClick={() => onArchive(node.id)}
-            className="btn btn-ghost text-xs"
+            className="text-xs text-muted-foreground underline hover:text-foreground"
           >
             arquivar
           </button>
           <button
             type="button"
             onClick={() => onDelete(node.id, node.name)}
-            className="btn btn-danger text-xs"
+            className="text-xs text-negative underline"
           >
             excluir
           </button>
@@ -490,9 +491,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
 
       {/* Despesas */}
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Despesas
-        </h2>
+        <SectionRule>Despesas</SectionRule>
         {expenseTree.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma categoria de despesa.</p>
         ) : (
@@ -514,9 +513,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
 
       {/* Receitas */}
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Receitas
-        </h2>
+        <SectionRule>Receitas</SectionRule>
         {incomeTree.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma categoria de receita.</p>
         ) : (

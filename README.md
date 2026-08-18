@@ -252,3 +252,6 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 - [ ] PWA instalado continua instalável e a status bar acompanha a paleta nova.
 - [ ] Offline: o banner "Sem conexão" agora é neutro (não amarelo) e continua aparecendo.
 - [ ] Drill-down do donut continua abrindo o extrato filtrado; "Sem categoria" continua sem navegar.
+- [ ] **Celular, ações de linha:** em Categorias e Caixinhas, as ações de cada linha (editar / arquivar / excluir, Contribuir / Resgatar) cabem na largura sem estourar nem espremer o nome do item.
+- [ ] **Centavos legíveis:** nos dois temas, os centavos (o `,NN` menor) continuam legíveis no extrato, nas faturas e nos cards — é a informação mais rebaixada do sistema.
+- [ ] **Cor de categoria:** a bolinha da categoria no extrato usa a cor escolhida pelo usuário, e a fatia do donut usa a rampa do sistema — as duas podem diferir para a mesma categoria, e isso é esperado.

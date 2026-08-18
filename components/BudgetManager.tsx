@@ -40,13 +40,13 @@ export function BudgetManager({ rows }: { rows: BudgetRow[] }) {
           const s = summarizeBudgetRow(r);
           return (
             <li key={r.categoryId} className="bloco">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center justify-between gap-2">
                 <span className="text-sm font-medium text-foreground">
                   {r.icon ? `${r.icon} ` : ""}{r.name}
                   {s.status === "over" && r.orcadoCents > 0 && <span className="chip chip-neg ml-1.5">Estourado</span>}
                   {s.status === "warn" && <span className="chip ml-1.5">Projeção acima</span>}
                 </span>
-                <span className={`valor font-mono text-xs ${s.status === "over" ? "text-negative" : "text-muted-foreground"}`}>
+                <span className={`tabular font-mono text-xs ${s.status === "over" ? "text-negative" : "text-muted-foreground"}`}>
                   {formatCents(r.realizadoCents)}{r.orcadoCents > 0 ? ` / ${formatCents(r.orcadoCents)}` : ""}
                 </span>
               </div>

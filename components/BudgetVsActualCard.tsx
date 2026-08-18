@@ -21,7 +21,7 @@ export function BudgetVsActualCard({ rows }: { rows: BudgetRow[] }) {
                     {s.status === "over" && <span className="chip chip-neg ml-1.5">Estourado</span>}
                     {s.status === "warn" && <span className="chip ml-1.5">Projeção acima</span>}
                   </span>
-                  <span className={`valor font-mono text-sm font-medium ${s.status === "over" ? "text-negative" : ""}`}>
+                  <span className={`tabular font-mono text-sm font-medium ${s.status === "over" ? "text-negative" : ""}`}>
                     {formatCents(r.realizadoCents)} / {formatCents(r.orcadoCents)}
                   </span>
                 </div>

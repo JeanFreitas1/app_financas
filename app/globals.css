@@ -162,7 +162,12 @@
     font-size: .54em; font-weight: 500; color: var(--muted-foreground);
     margin-right: .22em; letter-spacing: 0;
   }
-  .valor .cts { font-size: .6em; font-weight: 500; opacity: .55; letter-spacing: 0; }
+  .valor .cts { font-size: .6em; font-weight: 500; color: var(--muted-foreground); letter-spacing: 0; }
+
+  /* dígitos tabulares para texto composto (pares "x / y", "valor/mês · até data").
+     O <Valor> usa `.valor`, que é a mesma coisa MAIS `white-space: nowrap` — e é o
+     nowrap que estoura a linha quando a string tem mais do que um número. */
+  .tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: -.025em; }
 
   /* ações */
   .btn {

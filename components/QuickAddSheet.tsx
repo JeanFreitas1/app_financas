@@ -216,7 +216,7 @@ export function QuickAddSheet({
                   onClick={() => setCategoryId(cat.id)}
                   className={`rounded-full px-3 py-1 text-sm transition-colors ${
                     categoryId === cat.id
-                      ? "bg-foreground text-background"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-muted text-foreground"
                   }`}
                 >
@@ -244,7 +244,7 @@ export function QuickAddSheet({
                 <button
                   type="submit"
                   disabled={!newCatName.trim() || creatingCat}
-                  className="rounded-lg bg-foreground px-3 py-2 text-sm font-semibold text-background disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {creatingCat ? "…" : "Criar"}
                 </button>
@@ -270,7 +270,7 @@ export function QuickAddSheet({
                   onClick={() => { setAccountId(acc.id); setInstallments(1); }}
                   className={`rounded-full px-3 py-1 text-sm transition-colors ${
                     accountId === acc.id
-                      ? "bg-foreground text-background"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-muted text-foreground"
                   }`}
                 >
@@ -322,7 +322,7 @@ export function QuickAddSheet({
             type="button"
             onClick={handleSubmit}
             disabled={mutation.isPending}
-            className="mt-5 w-full rounded-md bg-foreground py-3 text-base font-semibold text-background disabled:opacity-50"
+            className="btn btn-primary w-full py-3"
           >
             {mutation.isPending ? "Salvando…" : "Salvar"}
           </button>

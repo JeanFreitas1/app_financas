@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuickAdd } from "@/components/QuickAddContext";
+import { destinoAtivo } from "@/lib/nav";
 
 interface NavItem {
   label: string;
@@ -70,10 +71,8 @@ export function BottomNav() {
   const pathname = usePathname();
   const { openQuickAdd } = useQuickAdd();
 
-  const isActive = (href: string) => pathname.startsWith(href);
-
   const renderNavItem = (item: NavItem) => {
-    const active = isActive(item.href);
+    const active = destinoAtivo(pathname, item.href);
     const Icon = ICON_MAP[item.href];
     return (
       <Link
