@@ -23,12 +23,7 @@ export function LogoutButton() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleLogout}
-      disabled={busy}
-      className="w-full rounded-xl border border-border bg-card py-3 text-sm font-semibold text-red-600 disabled:opacity-50"
-    >
+    <button type="button" onClick={handleLogout} disabled={busy} className="btn btn-danger w-full py-3">
       {busy ? "Saindo…" : "Sair"}
     </button>
   );

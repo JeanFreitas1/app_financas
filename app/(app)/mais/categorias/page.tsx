@@ -10,8 +10,8 @@ export default async function CategoriasPage() {
   ]);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Categorias</h1>
+    <div className="flex flex-col gap-4 p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Categorias</h1>
       <CategoryManager expenseTree={expenseTree} incomeTree={incomeTree} />
     </div>
   );

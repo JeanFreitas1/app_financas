@@ -65,10 +65,11 @@ interface CategoryRowProps {
 function CategoryRow({ node, depth, onEdit, onArchive, onDelete, type }: CategoryRowProps) {
   return (
     <>
-      <li
-        className="flex items-center gap-2 py-2 border-b border-border last:border-0"
-        style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}
-      >
+      <li className="flex items-center gap-2 border-b border-border py-[var(--row-y)] pl-2 last:border-0">
+        {/* profundidade marcada por fio, não por caixa aninhada */}
+        {Array.from({ length: depth }).map((_, i) => (
+          <span key={i} aria-hidden="true" className="ml-2 h-5 w-px shrink-0 bg-border" />
+        ))}
         {/* Icon */}
         <span className="text-lg leading-none w-6 text-center shrink-0">
           {node.icon ?? "📁"}
@@ -91,21 +92,21 @@ function CategoryRow({ node, depth, onEdit, onArchive, onDelete, type }: Categor
           <button
             type="button"
             onClick={() => onEdit(node, type)}
-            className="text-xs text-blue-600 hover:underline"
+            className="btn btn-ghost text-xs"
           >
             editar
           </button>
           <button
             type="button"
             onClick={() => onArchive(node.id)}
-            className="text-xs text-muted-foreground hover:underline"
+            className="btn btn-ghost text-xs"
           >
             arquivar
           </button>
           <button
             type="button"
             onClick={() => onDelete(node.id, node.name)}
-            className="text-xs text-red-400 hover:underline"
+            className="btn btn-danger text-xs"
           >
             excluir
           </button>
@@ -184,12 +185,12 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-xl border border-border bg-muted p-4"
+      className="bloco space-y-3"
     >
       <h3 className="text-sm font-semibold text-foreground">Nova categoria</h3>
 
       {errorMsg && (
-        <div role="alert" aria-live="assertive" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMsg}</div>
+        <div role="alert" aria-live="assertive" className="rounded-sm border border-negative px-3 py-2 text-sm text-negative">{errorMsg}</div>
       )}
 
       {/* Type */}
@@ -201,7 +202,7 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
             setType(e.target.value as TxType);
             setParentId("");
           }}
-          className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="field"
         >
           <option value="EXPENSE">Despesa</option>
           <option value="INCOME">Receita</option>
@@ -217,10 +218,10 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
           onChange={(e) => setName(e.target.value)}
           placeholder="Ex: Alimentação"
           required
-          className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="field"
         />
         {fieldErrors["name"] && (
-          <p className="mt-1 text-xs text-red-600">{fieldErrors["name"]}</p>
+          <p className="mt-1 text-xs text-negative">{fieldErrors["name"]}</p>
         )}
       </div>
 
@@ -232,7 +233,7 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
         <select
           value={parentId}
           onChange={(e) => setParentId(e.target.value)}
-          className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="field"
         >
           <option value="">— raiz —</option>
           {flatOptions.map((opt) => (
@@ -256,7 +257,7 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
             onChange={(e) => setIcon(e.target.value)}
             placeholder="🍔"
             maxLength={4}
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="field"
           />
         </div>
         <div>
@@ -274,14 +275,14 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="flex-1 rounded-xl bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="btn btn-primary flex-1 py-2"
         >
           {loading ? "Salvando..." : "Criar"}
         </button>
         <button
           type="button"
           onClick={onDone}
-          className="rounded-xl border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted"
+          className="btn btn-ghost"
         >
           Cancelar
         </button>
@@ -338,7 +339,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-black/40"
+        className="fixed inset-0 z-40 bg-[var(--scrim)]"
         onClick={onDone}
         aria-hidden="true"
       />
@@ -346,7 +347,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Editar categoria"
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-card p-6 shadow-xl"
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-lg border-t border-border bg-card p-6 shadow-overlay"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Editar categoria</h2>
@@ -373,7 +374,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
         </div>
 
         {errorMsg && (
-          <div role="alert" aria-live="assertive" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div role="alert" aria-live="assertive" className="mb-4 rounded-sm border border-negative px-3 py-2 text-sm text-negative">
             {errorMsg}
           </div>
         )}
@@ -386,7 +387,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="field"
             />
           </div>
 
@@ -397,7 +398,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
             <select
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="field"
             >
               <option value="">— raiz —</option>
               {flatOptions.map((opt) => (
@@ -412,7 +413,7 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="btn btn-primary w-full py-3"
           >
             {loading ? "Salvando..." : "Salvar alterações"}
           </button>
@@ -467,7 +468,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
     <div className="space-y-6">
       {/* Global action error */}
       {actionError && (
-        <div role="alert" aria-live="assertive" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div role="alert" aria-live="assertive" className="rounded-sm border border-negative px-3 py-2 text-sm text-negative">{actionError}</div>
       )}
 
       {/* Create button / inline form */}
@@ -475,7 +476,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="w-full rounded-xl border-2 border-dashed border-border py-3 text-sm font-medium text-muted-foreground hover:border-blue-400 hover:text-blue-600"
+          className="w-full rounded-md border-2 border-dashed border-border py-3 text-sm font-medium text-muted-foreground hover:border-primary hover:text-primary"
         >
           + Nova categoria
         </button>
@@ -495,7 +496,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
         {expenseTree.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma categoria de despesa.</p>
         ) : (
-          <ul className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
+          <ul className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
             {expenseTree.map((node) => (
               <CategoryRow
                 key={node.id}
@@ -519,7 +520,7 @@ export function CategoryManager({ expenseTree, incomeTree }: CategoryManagerProp
         {incomeTree.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma categoria de receita.</p>
         ) : (
-          <ul className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
+          <ul className="rounded-md border border-border bg-card divide-y divide-border overflow-hidden">
             {incomeTree.map((node) => (
               <CategoryRow
                 key={node.id}

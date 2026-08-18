@@ -93,7 +93,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
       </button>
 
       {funds.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-md border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
           Crie sua primeira caixinha para reservar dinheiro para custos como IPVA e seguro.
         </p>
       ) : (
@@ -278,12 +278,12 @@ function SinkingFundFormSheet({
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 z-40 bg-[var(--scrim)]" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? "Editar caixinha" : "Nova caixinha"}
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-card p-6 shadow-xl"
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-lg border-t border-border bg-card p-6 shadow-overlay"
       >
         <h2 className="mb-4 text-lg font-semibold">{isEdit ? "Editar caixinha" : "Nova caixinha"}</h2>
         {error && (

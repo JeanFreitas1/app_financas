@@ -44,7 +44,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <div role="radiogroup" aria-label="Tema" className="flex gap-1 rounded-xl border border-border p-1">
+    <div role="radiogroup" aria-label="Tema" className="flex gap-1 rounded-md border border-border p-1">
       {OPTIONS.map((o) => (
         <button
           key={o.value}
@@ -52,8 +52,8 @@ export function ThemeToggle() {
           role="radio"
           aria-checked={theme === o.value}
           onClick={() => select(o.value)}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium ${
-            theme === o.value ? "bg-foreground text-background" : "text-muted-foreground"
+          className={`flex-1 rounded-sm py-2 text-sm font-medium ${
+            theme === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"
           }`}
         >
           {o.label}

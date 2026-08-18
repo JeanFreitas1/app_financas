@@ -12,7 +12,7 @@ export interface SpaceOption {
 }
 
 // cor por kind, decorativa (aria-hidden) — o nome ao lado é quem carrega a informação
-const KIND_COR: Record<WorkspaceKind, string> = {
+export const KIND_COR: Record<WorkspaceKind, string> = {
   PERSONAL: "var(--chart-2)",
   BUSINESS: "var(--chart-1)",
   OTHER: "var(--chart-6)",
