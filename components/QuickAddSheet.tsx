@@ -155,13 +155,13 @@ export function QuickAddSheet({
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-[var(--scrim)]"
         onClick={closeQuickAdd}
         aria-label="fechar"
       />
 
       {/* Sheet */}
-      <div className="relative z-10 flex max-h-[92dvh] flex-col rounded-t-2xl bg-card px-4 pb-6 pt-4 shadow-xl">
+      <div className="relative z-10 flex max-h-[92dvh] flex-col rounded-t-lg bg-card px-4 pb-6 pt-4 shadow-overlay">
         {/* Handle + close */}
         <div className="mb-3 flex items-center justify-between">
           <div className="mx-auto h-1 w-10 rounded-full bg-border" />
@@ -184,9 +184,9 @@ export function QuickAddSheet({
             <button
               type="button"
               onClick={() => { setType("EXPENSE"); setCategoryId(""); setInstallments(1); }}
-              className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
+              className={`flex-1 rounded-md py-2 text-sm font-semibold transition-colors ${
                 type === "EXPENSE"
-                  ? "bg-red-500 text-white"
+                  ? "bg-negative text-background"
                   : "bg-muted text-muted-foreground"
               }`}
             >
@@ -195,9 +195,9 @@ export function QuickAddSheet({
             <button
               type="button"
               onClick={() => { setType("INCOME"); setCategoryId(""); setInstallments(1); }}
-              className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
+              className={`flex-1 rounded-md py-2 text-sm font-semibold transition-colors ${
                 type === "INCOME"
-                  ? "bg-emerald-500 text-white"
+                  ? "bg-positive text-background"
                   : "bg-muted text-muted-foreground"
               }`}
             >
@@ -239,7 +239,7 @@ export function QuickAddSheet({
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Nome da nova categoria"
                   aria-label="Nome da nova categoria"
-                  className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-sm"
+                  className="field min-w-0 flex-1"
                 />
                 <button
                   type="submit"
@@ -289,7 +289,7 @@ export function QuickAddSheet({
                 aria-label="Parcelas"
                 value={installments}
                 onChange={(e) => setInstallments(Number(e.target.value))}
-                className="rounded-lg border border-border px-3 py-2 text-sm"
+                className="field"
               >
                 {Array.from({ length: 36 }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>{n === 1 ? "À vista" : `${n}×`}</option>
@@ -305,16 +305,16 @@ export function QuickAddSheet({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="rounded-lg border border-border px-3 py-2 text-sm"
+              className="field"
             />
           </div>
           {date > todaySP() && (
-            <p className="mt-1 text-xs text-amber-600">Agendado — entra como pendente.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Agendado — entra como pendente.</p>
           )}
 
           {/* Error */}
           {errorMsg && (
-            <p role="alert" aria-live="assertive" className="mt-3 text-sm text-red-600">{errorMsg}</p>
+            <p role="alert" aria-live="assertive" className="mt-3 text-sm text-negative">{errorMsg}</p>
           )}
 
           {/* Submit */}
@@ -322,7 +322,7 @@ export function QuickAddSheet({
             type="button"
             onClick={handleSubmit}
             disabled={mutation.isPending}
-            className="mt-5 w-full rounded-xl bg-foreground py-3 text-base font-semibold text-background disabled:opacity-50"
+            className="mt-5 w-full rounded-md bg-foreground py-3 text-base font-semibold text-background disabled:opacity-50"
           >
             {mutation.isPending ? "Salvando…" : "Salvar"}
           </button>

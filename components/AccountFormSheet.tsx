@@ -126,13 +126,13 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 z-40 bg-[var(--scrim)]" onClick={onClose} aria-hidden="true" />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? "Editar conta" : "Nova conta"}
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-card p-6 shadow-xl"
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-lg bg-card p-6 shadow-overlay"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{isEdit ? "Editar conta" : "Nova conta"}</h2>
@@ -144,7 +144,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
           </button>
         </div>
 
-        {errorMsg && <div role="alert" aria-live="assertive" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{errorMsg}</div>}
+        {errorMsg && <div role="alert" aria-live="assertive" className="mb-4 rounded-lg border border-negative px-4 py-3 text-sm text-negative">{errorMsg}</div>}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
@@ -157,9 +157,9 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Nubank, Caixa..."
               required
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="field"
             />
-            {fieldErrors["name"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["name"]}</p>}
+            {fieldErrors["name"] && <p className="mt-1 text-xs text-negative">{fieldErrors["name"]}</p>}
           </div>
 
           {!isEdit && (
@@ -169,13 +169,13 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                 id="account-type"
                 value={type}
                 onChange={(e) => setType(e.target.value as AccountType)}
-                className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="field"
               >
                 {ACCOUNT_TYPES.map((t) => (
                   <option key={t} value={t}>{TYPE_LABELS[t]}</option>
                 ))}
               </select>
-              {fieldErrors["type"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["type"]}</p>}
+              {fieldErrors["type"] && <p className="mt-1 text-xs text-negative">{fieldErrors["type"]}</p>}
             </div>
           )}
 
@@ -191,11 +191,11 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                   value={openingBalance}
                   onChange={(e) => setOpeningBalance(e.target.value)}
                   placeholder="0,00"
-                  className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="field pl-9"
                 />
               </div>
               {openingBalance && <p className="mt-1 text-xs text-muted-foreground">= {formatCents(parseBRLToCents(openingBalance))}</p>}
-              {fieldErrors["openingBalanceCents"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["openingBalanceCents"]}</p>}
+              {fieldErrors["openingBalanceCents"] && <p className="mt-1 text-xs text-negative">{fieldErrors["openingBalanceCents"]}</p>}
             </div>
           )}
 
@@ -212,11 +212,11 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                     value={creditLimit}
                     onChange={(e) => setCreditLimit(e.target.value)}
                     placeholder="0,00"
-                    className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="field pl-9"
                   />
                 </div>
                 {creditLimit && <p className="mt-1 text-xs text-muted-foreground">= {formatCents(parseBRLToCents(creditLimit))}</p>}
-                {fieldErrors["creditLimitCents"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["creditLimitCents"]}</p>}
+                {fieldErrors["creditLimitCents"] && <p className="mt-1 text-xs text-negative">{fieldErrors["creditLimitCents"]}</p>}
               </div>
 
               <div className="flex gap-3">
@@ -232,9 +232,9 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                     value={closingDay}
                     onChange={(e) => setClosingDay(e.target.value)}
                     placeholder="20"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="field"
                   />
-                  {fieldErrors["closingDay"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["closingDay"]}</p>}
+                  {fieldErrors["closingDay"] && <p className="mt-1 text-xs text-negative">{fieldErrors["closingDay"]}</p>}
                 </div>
                 <div className="flex-1">
                   <label htmlFor="account-due-day" className="mb-1 block text-sm font-medium text-foreground">Dia de vencimento</label>
@@ -248,9 +248,9 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
                     value={dueDay}
                     onChange={(e) => setDueDay(e.target.value)}
                     placeholder="5"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="field"
                   />
-                  {fieldErrors["dueDay"] && <p className="mt-1 text-xs text-red-600">{fieldErrors["dueDay"]}</p>}
+                  {fieldErrors["dueDay"] && <p className="mt-1 text-xs text-negative">{fieldErrors["dueDay"]}</p>}
                 </div>
               </div>
             </>
@@ -259,7 +259,7 @@ export function AccountFormSheet({ editId, editName, editType, editCreditLimit, 
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+            className="btn btn-primary mt-2 w-full py-3"
           >
             {loading ? "Salvando..." : isEdit ? "Salvar alterações" : "Criar conta"}
           </button>
@@ -299,7 +299,7 @@ export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
 
   return (
     <span>
-      {error && <span role="alert" aria-live="assertive" className="mr-2 text-xs text-red-500">{error}</span>}
+      {error && <span role="alert" aria-live="assertive" className="mr-2 text-xs text-negative">{error}</span>}
       <button
         type="button"
         onClick={() => setConfirmOpen(true)}
@@ -313,6 +313,7 @@ export function ArchiveButton({ id, onRefresh, disabled }: ArchiveButtonProps) {
         title="Arquivar conta"
         description="Ela ficará oculta da lista principal."
         confirmLabel="Arquivar"
+        destrutivo
         onConfirm={handleArchive}
         onCancel={() => setConfirmOpen(false)}
       />

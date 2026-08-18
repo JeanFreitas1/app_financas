@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { confirmPending } from "@/lib/actions/recurring";
 import { callAction } from "@/lib/client/callAction";
-import { formatCents, centsToReais, reaisToCents } from "@/lib/money";
+import { centsToReais, reaisToCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
 
 interface Item {
   id: string;
@@ -42,34 +43,34 @@ export function ConfirmBanner({ items }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+    <div className="bloco">
       <button type="button" onClick={() => setOpenSheet((v) => !v)} className="flex w-full items-center justify-between text-left">
-        <span className="text-sm font-semibold text-amber-800">⚠ A confirmar ({items.length})</span>
-        <span className="text-xs text-amber-700">{openSheet ? "fechar" : "ver"}</span>
+        <span className="text-sm font-semibold text-foreground">A confirmar ({items.length})</span>
+        <span className="text-xs text-muted-foreground">{openSheet ? "fechar" : "ver"}</span>
       </button>
 
-      {error && <p role="alert" aria-live="assertive" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" aria-live="assertive" className="mt-2 text-sm text-negative">{error}</p>}
 
       {openSheet && (
         <ul className="mt-3 space-y-2" aria-live="polite">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center gap-2 rounded-lg bg-card px-3 py-2">
+            <li key={it.id} className="flex items-center gap-2 rounded-sm bg-muted px-3 py-2">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm text-foreground">{it.description ?? "Lançamento"}</div>
                 <div className="text-xs text-muted-foreground">{it.accountName}</div>
               </div>
               {it.isEstimate ? (
                 <input
-                  className="w-24 rounded border border-border px-2 py-1 text-sm"
+                  className="field w-24"
                   inputMode="numeric"
                   defaultValue={centsToReais(it.amountCents)}
                   onChange={(e) => setEdits((m) => ({ ...m, [it.id]: e.target.value }))}
                   aria-label={`Valor de ${it.description ?? "lançamento"}`}
                 />
               ) : (
-                <span className="text-sm font-semibold tabular-nums">{formatCents(it.amountCents)}</span>
+                <Valor cents={it.amountCents} variante="tab" />
               )}
-              <button type="button" disabled={busyId === it.id} onClick={() => confirm(it)} className="shrink-0 rounded bg-amber-600 px-2 py-1 text-xs font-semibold text-white disabled:opacity-50">
+              <button type="button" disabled={busyId === it.id} onClick={() => confirm(it)} className="btn btn-primary shrink-0 text-2xs">
                 {busyId === it.id ? "…" : "Confirmar"}
               </button>
             </li>

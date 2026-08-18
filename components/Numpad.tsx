@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
 
 interface NumpadProps {
   value: string; // string of digit chars representing cents, e.g. "1500"
@@ -20,13 +20,11 @@ export function Numpad({ value, onChange }: NumpadProps) {
   }
 
   const btnClass =
-    "flex h-14 items-center justify-center rounded-xl bg-muted text-xl font-semibold active:bg-muted select-none";
+    "flex h-14 items-center justify-center rounded-md bg-muted text-lg font-semibold select-none active:bg-border";
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="py-3 text-center text-3xl font-bold tabular-nums">
-        {formatCents(displayCents)}
-      </div>
+      <div className="py-3 text-center"><Valor cents={displayCents} variante="hero" /></div>
       <div className="grid grid-cols-3 gap-2">
         {(["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"] as const).map(
           (label, i) => {

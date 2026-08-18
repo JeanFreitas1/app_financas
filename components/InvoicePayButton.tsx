@@ -45,7 +45,7 @@ export function InvoicePayButton({
         value={fromAccountId}
         onChange={(e) => setFromAccountId(e.target.value)}
         aria-label="Conta de origem do pagamento"
-        className="rounded-lg border border-border px-2 py-1 text-sm"
+        className="field w-auto"
       >
         {assetAccounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </select>
@@ -53,11 +53,11 @@ export function InvoicePayButton({
         type="button"
         onClick={requestPay}
         disabled={busy || assetAccounts.length === 0}
-        className="rounded-lg bg-amber-600 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50"
+        className="btn btn-primary"
       >
         {busy ? "Pagando…" : "Pagar fatura"}
       </button>
-      {error && <span role="alert" aria-live="assertive" className="text-xs text-red-600">{error}</span>}
+      {error && <span role="alert" aria-live="assertive" className="text-xs text-negative">{error}</span>}
       <ConfirmDialog
         open={confirmOpen}
         title="Pagar fatura"

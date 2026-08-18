@@ -11,11 +11,11 @@ export interface SpaceOption {
   kind: WorkspaceKind;
 }
 
-// mesmas cores de kind da tela Espaços/onboarding: pessoal azul, negócio âmbar
-const KIND_BG: Record<WorkspaceKind, string> = {
-  PERSONAL: "bg-blue-600",
-  BUSINESS: "bg-amber-600",
-  OTHER: "bg-zinc-600",
+// cor por kind, decorativa (aria-hidden) — o nome ao lado é quem carrega a informação
+const KIND_COR: Record<WorkspaceKind, string> = {
+  PERSONAL: "var(--chart-2)",
+  BUSINESS: "var(--chart-1)",
+  OTHER: "var(--chart-6)",
 };
 
 function ChevronDown() {
@@ -71,28 +71,24 @@ export function WorkspaceSwitcher({ spaces, activeId }: { spaces: SpaceOption[];
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted"
+        className="flex items-center gap-2 rounded-sm px-1.5 py-1 hover:bg-card"
       >
-        <span aria-hidden="true" className={`flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold text-white ${KIND_BG[active.kind]}`}>
-          {active.name.charAt(0).toUpperCase()}
-        </span>
+        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: KIND_COR[active.kind] }} />
         <span className="max-w-40 truncate text-sm font-semibold text-foreground">{active.name}</span>
         <ChevronDown />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-xl border border-border bg-card p-1 shadow-lg">
+        <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-md border border-border bg-card p-1 shadow-overlay">
           {spaces.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => handleSwitch(s.id)}
               disabled={busy}
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
+              className="flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
             >
-              <span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white ${KIND_BG[s.kind]}`}>
-                {s.name.charAt(0).toUpperCase()}
-              </span>
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: KIND_COR[s.kind] }} />
               <span className="flex-1 truncate text-foreground">{s.name}</span>
               {s.id === activeId && <span aria-label="ativo">✓</span>}
             </button>
@@ -101,7 +97,7 @@ export function WorkspaceSwitcher({ spaces, activeId }: { spaces: SpaceOption[];
           <Link
             href="/mais/espacos"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-muted"
+            className="block rounded-sm px-2 py-2 text-sm text-muted-foreground hover:bg-muted"
           >
             Gerenciar espaços
           </Link>
