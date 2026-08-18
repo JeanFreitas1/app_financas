@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema visual "Cofre" — App Finanças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   COFRE — tokens. Este bloco é a fonte da verdade: é literalmente o que vai
+   para app/globals.css. Nenhum valor de cor pode existir fora daqui.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  /* superfície e traço */
+  --background:#FBFAF6;
+  --card:#FFFFFF;
+  --muted:#F2EFE7;
+  --border:#E5E2D8;
+  --border-strong:#BDB7A6;
+
+  /* texto */
+  --foreground:#12161F;
+  --muted-foreground:#5C6473;
+
+  /* ação — latão */
+  --primary:#856120;
+  --primary-hover:#6B4C16;
+  --primary-foreground:#FFFFFF;
+  --ring:#B8862B;
+
+  /* dinheiro — eixo frio/quente, não verde/vermelho */
+  --positive:#0E7C5A;
+  --negative:#C0442E;
+
+  /* gráficos — luminosidade alternada de propósito */
+  --chart-1:#B8862B; --chart-2:#2F5E96; --chart-3:#9B6FBF;
+  --chart-4:#0B6355; --chart-5:#D4703A; --chart-6:#4A5464;
+
+  /* raio */
+  --radius-sm:6px; --radius-md:9px; --radius-lg:14px;
+
+  /* elevação — só o que flutua de verdade */
+  --shadow-overlay:0 14px 38px -10px rgb(18 22 31 / .22), 0 0 0 1px rgb(18 22 31 / .06);
+
+  /* tipografia */
+  --font-sans:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,Consolas,monospace;
+  --text-2xs:.5625rem; --text-xs:.6875rem; --text-sm:.8125rem;
+  --text-base:.875rem; --text-md:1rem; --text-lg:1.25rem;
+  --text-xl:1.625rem; --text-2xl:2.25rem;
+
+  /* densidade — as três únicas variáveis que mudam por breakpoint */
+  --row-y:.5rem; --block-p:1rem; --stack:1.5rem;
+}
+:root[data-theme="dark"]{
+  --background:#0A0E17;
+  --card:#111726;
+  --muted:#161D2E;
+  --border:#1E2739;
+  --border-strong:#33415C;
+
+  --foreground:#ECF0F7;
+  --muted-foreground:#8695AE;
+
+  --primary:#D9AF57;
+  --primary-hover:#E5C077;
+  --primary-foreground:#0A0E17;
+  --ring:#D9AF57;
+
+  --positive:#4FE0AC;
+  --negative:#FF7A66;
+
+  --chart-1:#F0C674; --chart-2:#4A7FBF; --chart-3:#C9A0E0;
+  --chart-4:#1F8F7A; --chart-5:#F09A6B; --chart-6:#6B7688;
+
+  --shadow-overlay:0 14px 38px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .07);
+}
+@media(max-width:767px){
+  :root{ --row-y:.875rem; --block-p:1.125rem; --stack:1.75rem; }
+}
+
+/* ══════════════════════════ BASE ══════════════════════════ */
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--background);color:var(--foreground);
+  font-family:var(--font-sans);font-size:var(--text-base);line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+@media(max-width:767px){ body{font-size:var(--text-md)} }
+:where(a){color:var(--primary)}
+:where(a,button,[tabindex]):focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:var(--radius-sm)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ═══════════════ ASSINATURA — tratamento do dinheiro ═══════════════
+   Símbolo e centavos rebaixados; o inteiro carrega a leitura.
+   Sinal SEMPRE explícito: a cor é reforço, nunca a portadora única. */
+.valor{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.025em;white-space:nowrap}
+.valor .sym{font-size:.54em;font-weight:500;color:var(--muted-foreground);margin-right:.22em;letter-spacing:0}
+.valor .cts{font-size:.6em;font-weight:500;opacity:.55;letter-spacing:0}
+.valor.pos{color:var(--positive)}
+.valor.neg{color:var(--negative)}
+.valor.hero{font-size:var(--text-2xl);font-weight:600;line-height:1}
+.valor.kpi{font-size:var(--text-lg);font-weight:600;line-height:1.1}
+.valor.tab{font-family:var(--font-mono);font-size:var(--text-sm);font-weight:500;letter-spacing:0}
+
+/* ═══════════════ CHROME DO DOCUMENTO (não do app) ═══════════════ */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  padding:.8rem 1.5rem;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{margin:0;font-size:var(--text-base);font-weight:600;letter-spacing:-.015em}
+.topbar .tag{font-size:var(--text-2xs);font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--primary);border:1px solid var(--border);border-radius:999px;padding:.22rem .6rem}
+.wrap{max-width:1180px;margin:0 auto;padding:2rem 1.5rem 6rem}
+.sec{margin-top:3.5rem}
+.sec:first-of-type{margin-top:1.5rem}
+.sec > h2{margin:0 0 .3rem;font-size:var(--text-xl);font-weight:600;letter-spacing:-.025em}
+.sec > .lede{margin:0 0 1.4rem;color:var(--muted-foreground);max-width:70ch}
+.eyebrow{font-size:var(--text-2xs);font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted-foreground)}
+.rule{display:flex;align-items:center;gap:.8rem;margin:0 0 .85rem}
+.rule i{flex:1;height:1px;background:var(--border)}
+.note{border-left:2px solid var(--border-strong);padding-left:.9rem;color:var(--muted-foreground);font-size:var(--text-sm);max-width:74ch}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--muted);border-radius:4px;padding:.1em .35em}
+.cols{display:grid;gap:1.5rem;grid-template-columns:1fr}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}}
+
+/* swatches */
+.sws{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(186px,1fr))}
+.sw{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)}
+.sw .chip{height:46px}
+.sw .m{padding:.5rem .6rem}
+.sw .n{font-family:var(--font-mono);font-size:var(--text-xs);font-weight:500}
+.sw .h{font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--muted-foreground)}
+.sw .u{font-size:var(--text-2xs);color:var(--muted-foreground);margin-top:.15rem}
+.ratio{display:inline-block;font-family:var(--font-mono);font-size:var(--text-2xs);
+  border:1px solid var(--border);border-radius:4px;padding:0 .3rem;margin-top:.3rem}
+.ratio.ok{color:var(--positive);border-color:currentColor}
+.ratio.bad{color:var(--negative);border-color:currentColor}
+
+/* tipo */
+.trow{display:flex;align-items:baseline;gap:1.25rem;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.trow .s{font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--muted-foreground);width:13rem;flex-shrink:0}
+
+/* ══════════════════════════ COMPONENTES DO APP ══════════════════════════
+   Regra estrutural: nada de caixa dentro de caixa. Fio e espaço agrupam. */
+.block{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);padding:var(--block-p)}
+.block > .bh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.85rem}
+.block > .bh h4{margin:0;font-size:var(--text-sm);font-weight:600}
+
+.mlabel{font-size:var(--text-2xs);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-foreground)}
+
+.btn{font:inherit;font-size:var(--text-sm);font-weight:500;border:1px solid transparent;
+  border-radius:var(--radius-sm);padding:.42rem .85rem;cursor:pointer;transition:background-color .12s,border-color .12s}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-ghost{background:transparent;color:var(--foreground);border-color:var(--border)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-danger{background:transparent;color:var(--negative);border-color:var(--border)}
+.btn-danger:hover{border-color:var(--negative)}
+
+.field{font:inherit;font-size:var(--text-sm);width:100%;background:var(--card);color:var(--foreground);
+  border:1px solid var(--border);border-radius:var(--radius-sm);padding:.42rem .6rem}
+.field::placeholder{color:var(--muted-foreground)}
+
+.chip{display:inline-block;font-size:var(--text-2xs);font-weight:500;border-radius:999px;
+  padding:.16rem .55rem;background:var(--muted);color:var(--muted-foreground);border:1px solid var(--border)}
+.chip-neg{color:var(--negative);border-color:currentColor;background:transparent}
+
+/* faixa de indicadores — sem moldura, fio vertical separa */
+.kpis{display:grid;grid-template-columns:1fr;gap:1rem}
+@media(min-width:640px){.kpis{grid-template-columns:1.5fr 1fr 1fr;gap:0}
+  .kpis > div{padding-left:1.15rem;border-left:1px solid var(--border)}
+  .kpis > div:first-child{padding-left:0;border-left:0}}
+.kpis .mlabel{display:block;margin-bottom:.4rem}
+
+/* extrato — só fios */
+.led .lh{display:grid;grid-template-columns:1fr 9rem 8rem;gap:1rem;padding:0 0 .45rem;border-bottom:1px solid var(--border)}
+.led .lr{display:grid;grid-template-columns:1fr 9rem 8rem;gap:1rem;align-items:baseline;
+  padding:var(--row-y) 0;border-bottom:1px solid var(--border)}
+.led .lr .a{text-align:right}
+.led .lh span:last-child{text-align:right}
+.led .lt{display:grid;grid-template-columns:1fr 9rem 8rem;gap:1rem;padding:.65rem 0 0;
+  margin-top:.15rem;border-top:2px solid var(--border-strong);font-size:var(--text-sm);font-weight:600}
+.led .lt .a{text-align:right}
+@media(max-width:767px){
+  .led .lh{display:none}
+  .led .lr,.led .lt{grid-template-columns:1fr auto}
+  .led .lr .c{display:none}
+}
+
+/* navegação */
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;align-items:center;gap:.6rem;padding:.42rem .6rem;border-radius:var(--radius-sm);
+  font-size:var(--text-sm);color:var(--foreground);text-decoration:none}
+.nav a:hover{background:var(--muted)}
+.nav a[aria-current="page"]{background:var(--primary);color:var(--primary-foreground);font-weight:500}
+.nav a i{width:14px;height:14px;border-radius:3px;background:currentColor;opacity:.34;flex-shrink:0}
+
+/* medidor de orçamento */
+.meter{height:5px;border-radius:999px;background:var(--muted);overflow:hidden}
+.meter > span{display:block;height:100%;border-radius:999px;background:var(--primary)}
+.meter.over > span{background:var(--negative)}
+
+/* quadro de viewport p/ demonstrar densidade */
+.vp{border:1px solid var(--border-strong);border-radius:var(--radius-lg);overflow:hidden;background:var(--background)}
+.vp .vh{font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--muted-foreground);
+  padding:.4rem .8rem;background:var(--muted);border-bottom:1px solid var(--border)}
+.vp .vb{padding:1rem}
+.mobile{--row-y:.875rem;--block-p:1.125rem;font-size:var(--text-md)}
+.mobile .led .lh{display:none}
+.mobile .led .lr,.mobile .led .lt{grid-template-columns:1fr auto}
+.mobile .led .lr .c{display:none}
+.mobile .kpis{grid-template-columns:1fr;gap:1rem}
+.mobile .kpis > div{padding-left:0;border-left:0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Sistema visual "Cofre" — App Finanças</h1>
+  <span class="tag">Aprovar antes de implementar</span>
+  <button class="btn btn-ghost" style="margin-left:auto" id="tbtn" onclick="toggleTheme()">Ver no escuro</button>
+</div>
+
+<div class="wrap">
+
+<section class="sec">
+  <h2>O que é este arquivo</h2>
+  <p class="lede">
+    A fonte da verdade do sistema. O bloco <code>:root</code> no topo do fonte é literalmente o que vai para
+    <code>app/globals.css</code> — nenhum valor de cor deve existir fora dele. Cada token abaixo aparece aplicado
+    em componente real do app, nos dois temas e nas duas densidades.
+  </p>
+  <p class="note">
+    Use <em>Ver no escuro</em> no topo. Os contrastes na seção Cor são calculados ao vivo contra o tema ativo,
+    então esta página não consegue discordar do que o <code>:root</code> declara.
+  </p>
+</section>
+
+<!-- ═════════════ COR ═════════════ -->
+<section class="sec">
+  <h2>Cor</h2>
+  <p class="lede">
+    Onze tokens. Os seis primeiros mantêm os nomes que já existem no seu <code>globals.css</code>, para não invalidar
+    o sweep semântico da Fase 6 — muda o valor, não a chave.
+  </p>
+
+  <div class="rule"><span class="eyebrow">Superfície e traço</span><i></i></div>
+  <div class="sws" style="margin-bottom:2rem">
+    <div class="sw"><div class="chip" style="background:var(--background)"></div><div class="m"><div class="n">--background</div><div class="h" data-hex="--background"></div><div class="u">fundo da página</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--card)"></div><div class="m"><div class="n">--card</div><div class="h" data-hex="--card"></div><div class="u">bloco, sheet, popover</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--muted)"></div><div class="m"><div class="n">--muted</div><div class="h" data-hex="--muted"></div><div class="u">sidebar, chip, trilho</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--border)"></div><div class="m"><div class="n">--border</div><div class="h" data-hex="--border"></div><div class="u">fio padrão</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--border-strong)"></div><div class="m"><div class="n">--border-strong</div><div class="h" data-hex="--border-strong"></div><div class="u">régua de total</div></div></div>
+  </div>
+
+  <div class="rule"><span class="eyebrow">Texto</span><i></i></div>
+  <div class="sws" style="margin-bottom:2rem">
+    <div class="sw"><div class="chip" style="background:var(--foreground)"></div><div class="m"><div class="n">--foreground</div><div class="h" data-hex="--foreground"></div><div class="u">texto principal</div><span class="ratio" data-ratio="--foreground|--card"></span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--muted-foreground)"></div><div class="m"><div class="n">--muted-foreground</div><div class="h" data-hex="--muted-foreground"></div><div class="u">rótulo, legenda</div><span class="ratio" data-ratio="--muted-foreground|--card"></span></div></div>
+  </div>
+
+  <div class="rule"><span class="eyebrow">Ação — latão</span><i></i></div>
+  <div class="sws" style="margin-bottom:.9rem">
+    <div class="sw"><div class="chip" style="background:var(--primary)"></div><div class="m"><div class="n">--primary</div><div class="h" data-hex="--primary"></div><div class="u">botão, item ativo, marca</div><span class="ratio" data-ratio="--primary|--card"></span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ring)"></div><div class="m"><div class="n">--ring</div><div class="h" data-hex="--ring"></div><div class="u">foco de teclado</div></div></div>
+  </div>
+  <p class="note" style="margin-bottom:2rem">
+    O latão aparece pouco de propósito: marca, ação principal e item de navegação ativo. Nada mais.
+    Acento raro é o que faz ele significar alguma coisa quando aparece.
+  </p>
+
+  <div class="rule"><span class="eyebrow">Dinheiro — frio contra quente</span><i></i></div>
+  <div class="sws" style="margin-bottom:.9rem">
+    <div class="sw"><div class="chip" style="background:var(--positive)"></div><div class="m"><div class="n">--positive</div><div class="h" data-hex="--positive"></div><div class="u">entrada</div><span class="ratio" data-ratio="--positive|--card"></span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--negative)"></div><div class="m"><div class="n">--negative</div><div class="h" data-hex="--negative"></div><div class="u">saída</div><span class="ratio" data-ratio="--negative|--card"></span></div></div>
+  </div>
+  <p class="note" style="margin-bottom:2rem">
+    Não existe <code>--warning</code> neste sistema, e a ausência é deliberada. O latão da ação já ocupa o matiz âmbar,
+    então um token de alerta em âmbar colidiria com "isso é clicável". Em vez de inventar um terceiro amarelo,
+    os estados foram separados por significado: <strong>orçamento estourado é negativo</strong> (é ruim),
+    <strong>"a confirmar" é neutro</strong> (é tarefa, não erro). Menos cor, mais clareza.
+  </p>
+
+  <div class="rule"><span class="eyebrow">Gráficos — categórico</span><i></i></div>
+  <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+    <div style="flex:1;min-width:66px;height:38px;border-radius:var(--radius-sm);background:var(--chart-1)"></div>
+    <div style="flex:1;min-width:66px;height:38px;border-radius:var(--radius-sm);background:var(--chart-2)"></div>
+    <div style="flex:1;min-width:66px;height:38px;border-radius:var(--radius-sm);background:var(--chart-3)"></div>
+    <div style="flex:1;min-width:66px;height:38px;border-radius:var(--radius-sm);background:var(--chart-4)"></div>
+    <div style="flex:1;min-width:66px;height:38px;border-radius:var(--radius-sm);background:var(--chart-5)"></div>
+    <div style="flex:1;min-width:66px;height:38px;border-radius:var(--radius-sm);background:var(--chart-6)"></div>
+  </div>
+  <p class="note" style="margin-top:.7rem">
+    A <strong>luminosidade alterna</strong> ao longo da rampa, não só o matiz. Uma primeira versão minha variava só a cor e
+    fatias vizinhas ficavam a 1,06:1 — indistinguíveis em escala de cinza ou para daltônicos. Nesta, o pior par vizinho está em 1,81:1.
+    O último tom é reservado para "Sem categoria".
+  </p>
+</section>
+
+<!-- ═════════════ TIPO ═════════════ -->
+<section class="sec">
+  <h2>Tipografia</h2>
+  <p class="lede">
+    Geist em três papéis. Hoje o app carrega a Geist e renderiza em Arial, porque
+    <code>body { font-family: Arial }</code> sobrescreve o token — é a primeira correção da implementação.
+  </p>
+  <div class="trow"><span class="s">2xl · 36px · 600 · −.025em</span><span style="font-size:var(--text-2xl);font-weight:600;letter-spacing:-.025em">Saldo disponível</span></div>
+  <div class="trow"><span class="s">xl · 26px · 600</span><span style="font-size:var(--text-xl);font-weight:600;letter-spacing:-.025em">Painel de agosto</span></div>
+  <div class="trow"><span class="s">lg · 20px · 600</span><span style="font-size:var(--text-lg);font-weight:600;letter-spacing:-.02em">Cartões e faturas</span></div>
+  <div class="trow"><span class="s">base · 14px · 400</span><span>Lançamento recorrente confirmado em 5 de agosto</span></div>
+  <div class="trow"><span class="s">sm · 13px · 400</span><span style="font-size:var(--text-sm)">Fatura fecha dia 20, vence dia 5</span></div>
+  <div class="trow"><span class="s">2xs · 9px · 700 · caixa alta</span><span class="mlabel">Previsto fim do mês</span></div>
+  <div class="trow"><span class="s">mono · 13px · 500</span><span style="font-family:var(--font-mono);font-size:var(--text-sm)">1.284,90&nbsp;&nbsp;&nbsp;12,05&nbsp;&nbsp;&nbsp;940,00</span></div>
+  <p class="note" style="margin-top:1.1rem">
+    A mono não é enfeite: no extrato ela garante que a coluna de valores forme uma borda vertical reta.
+    Fora de tabela, o dinheiro usa Geist Sans com <code>tabular-nums</code> — mesmo alinhamento, menos ruído técnico.
+  </p>
+</section>
+
+<!-- ═════════════ ASSINATURA ═════════════ -->
+<section class="sec">
+  <h2>Dinheiro — o elemento de assinatura</h2>
+  <p class="lede">
+    Números são o conteúdo deste app, então recebem tratamento próprio. Símbolo e centavos rebaixados em tamanho e peso;
+    o inteiro carrega a leitura.
+  </p>
+  <div class="cols">
+    <div class="block">
+      <div class="bh"><h4>Hierarquia</h4></div>
+      <div style="margin-bottom:1.2rem">
+        <span class="mlabel" style="display:block;margin-bottom:.35rem">Disponível</span>
+        <span class="valor hero"><span class="sym">R$</span>4.280<span class="cts">,15</span></span>
+      </div>
+      <div style="display:flex;gap:2rem">
+        <div><span class="mlabel" style="display:block;margin-bottom:.25rem">Entrada</span><span class="valor kpi pos">+<span class="sym">R$</span>5.400<span class="cts">,00</span></span></div>
+        <div><span class="mlabel" style="display:block;margin-bottom:.25rem">Saída</span><span class="valor kpi neg">−<span class="sym">R$</span>1.119<span class="cts">,60</span></span></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="bh"><h4>Por que o sinal é sempre explícito</h4></div>
+      <p style="margin:0 0 .9rem;font-size:var(--text-sm);color:var(--muted-foreground)">
+        Cor sozinha não pode carregar a informação. Trocar verde/vermelho por frio/quente já ajuda muito,
+        mas o teste real é: o valor continua legível <em>sem cor nenhuma</em>?
+      </p>
+      <div style="display:flex;gap:2rem;padding-top:.9rem;border-top:1px solid var(--border)">
+        <div>
+          <span class="mlabel" style="display:block;margin-bottom:.3rem">Sem cor</span>
+          <div class="valor tab" style="font-size:var(--text-base)">+ 5.400,00</div>
+          <div class="valor tab" style="font-size:var(--text-base)">− 1.119,60</div>
+        </div>
+        <div>
+          <span class="mlabel" style="display:block;margin-bottom:.3rem">Com cor</span>
+          <div class="valor tab pos" style="font-size:var(--text-base)">+ 5.400,00</div>
+          <div class="valor tab neg" style="font-size:var(--text-base)">− 1.119,60</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ COMPONENTES ═════════════ -->
+<section class="sec">
+  <h2>Componentes</h2>
+  <p class="lede">Os blocos que se repetem nas 15 rotas.</p>
+  <div class="cols">
+    <div class="block">
+      <div class="bh"><h4>Ações e campos</h4></div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.1rem">
+        <button class="btn btn-primary">Novo lançamento</button>
+        <button class="btn btn-ghost">Cancelar</button>
+        <button class="btn btn-danger">Arquivar conta</button>
+      </div>
+      <input class="field" placeholder="Descrição do lançamento" style="margin-bottom:.5rem">
+      <input class="field" value="182,90" style="font-family:var(--font-mono)">
+      <p class="note" style="margin-top:.9rem;font-size:var(--text-2xs);border-left-width:2px">
+        Ação destrutiva não usa a cor de ação. Hoje "Arquivar" é um botão azul primário, que sinaliza exatamente o oposto do que faz.
+      </p>
+    </div>
+    <div class="block">
+      <div class="bh"><h4>Estado e navegação</h4></div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.1rem">
+        <span class="chip">Alimentação</span>
+        <span class="chip">3 a confirmar</span>
+        <span class="chip chip-neg">Estourado</span>
+      </div>
+      <span class="eyebrow" style="display:block;margin-bottom:.5rem">Sidebar</span>
+      <div class="nav" style="background:var(--muted);padding:.4rem;border-radius:var(--radius-sm)">
+        <a href="#" aria-current="page"><i></i>Painel</a>
+        <a href="#"><i></i>Lançamentos</a>
+        <a href="#"><i></i>Orçamento</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="block" style="margin-top:1.5rem">
+    <div class="bh"><h4>Orçamento por categoria</h4><span class="mlabel">Agosto</span></div>
+    <div style="display:flex;flex-direction:column;gap:.9rem">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);margin-bottom:.35rem">
+          <span>Alimentação</span><span class="valor tab">1.240,00 / 1.500,00</span></div>
+        <div class="meter"><span style="width:83%"></span></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);margin-bottom:.35rem">
+          <span>Transporte <span class="chip chip-neg" style="margin-left:.3rem">Estourado</span></span>
+          <span class="valor tab neg">680,00 / 500,00</span></div>
+        <div class="meter over"><span style="width:100%"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ DENSIDADE ═════════════ -->
+<section class="sec">
+  <h2>Densidade — uma identidade, dois modos</h2>
+  <p class="lede">
+    Mesmos tokens, mesmos componentes, zero duplicação. Mudam três variáveis (<code>--row-y</code>, <code>--block-p</code>,
+    tamanho da base) e a tabela colapsa em lista.
+  </p>
+  <div class="cols">
+    <div class="vp">
+      <div class="vh">desktop — extrato como tabela</div>
+      <div class="vb">
+        <div class="led">
+          <div class="lh"><span class="mlabel">Descrição</span><span class="mlabel">Categoria</span><span class="mlabel">Valor</span></div>
+          <div class="lr"><span>Salário</span><span class="c"><span class="chip">Renda</span></span><span class="a valor tab pos">+ 5.400,00</span></div>
+          <div class="lr"><span>Mercado</span><span class="c"><span class="chip">Alimentação</span></span><span class="a valor tab neg">− 182,90</span></div>
+          <div class="lr"><span>Netflix</span><span class="c"><span class="chip">Assinaturas</span></span><span class="a valor tab neg">− 55,90</span></div>
+          <div class="lr"><span>Fatura Nubank</span><span class="c"><span class="chip">Cartão</span></span><span class="a valor tab neg">− 880,80</span></div>
+          <div class="lt"><span>Saldo do mês</span><span></span><span class="a valor tab pos">+ 4.280,40</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="vp mobile">
+      <div class="vh">celular — mesma tabela, virada lista</div>
+      <div class="vb">
+        <div class="led">
+          <div class="lh"><span class="mlabel">Descrição</span><span class="mlabel">Categoria</span><span class="mlabel">Valor</span></div>
+          <div class="lr"><span>Salário</span><span class="c"></span><span class="a valor tab pos">+ 5.400,00</span></div>
+          <div class="lr"><span>Mercado</span><span class="c"></span><span class="a valor tab neg">− 182,90</span></div>
+          <div class="lr"><span>Netflix</span><span class="c"></span><span class="a valor tab neg">− 55,90</span></div>
+          <div class="lr"><span>Fatura Nubank</span><span class="c"></span><span class="a valor tab neg">− 880,80</span></div>
+          <div class="lt"><span>Saldo do mês</span><span class="a valor tab pos">+ 4.280,40</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:1rem">
+    A régua dupla antes do total é convenção contábil, não enfeite — diz "o que vem abaixo é de outra ordem".
+  </p>
+</section>
+
+<!-- ═════════════ SHELL ═════════════ -->
+<section class="sec">
+  <h2>Shell de navegação</h2>
+  <p class="lede">Sidebar com rótulos no desktop, <code>BottomNav</code> intacta no celular. O hub "Mais" não tem link no PC — os 10 destinos cabem.</p>
+  <div class="cols">
+    <div class="vp">
+      <div class="vh">desktop — sidebar fixa</div>
+      <div class="vb" style="padding:0">
+        <div style="display:flex;min-height:210px">
+          <div style="width:158px;flex-shrink:0;background:var(--muted);border-right:1px solid var(--border);padding:.7rem .5rem">
+            <div style="display:flex;align-items:center;gap:.45rem;padding:0 .35rem .7rem;border-bottom:1px solid var(--border);margin-bottom:.6rem">
+              <span style="width:9px;height:9px;border-radius:2px;background:var(--primary)"></span>
+              <span style="font-size:var(--text-xs);font-weight:600">Pessoal</span>
+              <span style="margin-left:auto;font-size:var(--text-2xs);color:var(--muted-foreground)">▾</span>
+            </div>
+            <div class="eyebrow" style="padding:0 .35rem;margin-bottom:.35rem">Principal</div>
+            <div class="nav" style="margin-bottom:.7rem">
+              <a href="#" aria-current="page"><i></i>Painel</a><a href="#"><i></i>Lançamentos</a><a href="#"><i></i>Contas</a>
+            </div>
+            <div class="eyebrow" style="padding:0 .35rem;margin-bottom:.35rem">Planejamento</div>
+            <div class="nav"><a href="#"><i></i>Orçamento</a><a href="#"><i></i>Caixinhas</a><a href="#"><i></i>Recorrências</a></div>
+          </div>
+          <div style="flex:1;padding:.9rem">
+            <div style="display:flex;align-items:baseline;margin-bottom:.9rem">
+              <span style="font-size:var(--text-lg);font-weight:600;letter-spacing:-.02em">Painel</span>
+              <button class="btn btn-primary" style="margin-left:auto;font-size:var(--text-2xs);padding:.3rem .65rem">+ Lançamento</button>
+            </div>
+            <div class="kpis">
+              <div><span class="mlabel">Disponível</span><span class="valor kpi"><span class="sym">R$</span>4.280<span class="cts">,15</span></span></div>
+              <div><span class="mlabel">Consolidado</span><span class="valor kpi"><span class="sym">R$</span>6.150<span class="cts">,00</span></span></div>
+              <div><span class="mlabel">Previsto</span><span class="valor kpi pos"><span class="sym">R$</span>5.020<span class="cts">,40</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="vp mobile">
+      <div class="vh">celular — BottomNav preservada</div>
+      <div class="vb" style="padding:0;display:flex;flex-direction:column;min-height:210px">
+        <div style="padding:.8rem .9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.45rem">
+          <span style="width:9px;height:9px;border-radius:2px;background:var(--primary)"></span>
+          <span style="font-size:var(--text-sm);font-weight:600">Pessoal</span>
+          <span style="margin-left:auto;font-size:var(--text-xs);color:var(--muted-foreground)">Agosto</span>
+        </div>
+        <div style="flex:1;padding:.9rem">
+          <span class="mlabel" style="display:block;margin-bottom:.35rem">Disponível</span>
+          <span class="valor hero" style="font-size:var(--text-xl)"><span class="sym">R$</span>4.280<span class="cts">,15</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-around;align-items:center;padding:.55rem;border-top:1px solid var(--border);background:var(--card)">
+          <span style="font-size:var(--text-2xs);color:var(--primary);font-weight:600">Início</span>
+          <span style="font-size:var(--text-2xs);color:var(--muted-foreground)">Lançam.</span>
+          <span style="width:26px;height:26px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);display:flex;align-items:center;justify-content:center;font-size:14px">+</span>
+          <span style="font-size:var(--text-2xs);color:var(--muted-foreground)">Contas</span>
+          <span style="font-size:var(--text-2xs);color:var(--muted-foreground)">Mais</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ COMPOSIÇÃO ═════════════ -->
+<section class="sec">
+  <h2>Composição do Painel</h2>
+  <p class="lede">A grade aprovada. Seções agrupam por pergunta, não por formato. Repare que os cards não estão dentro de outro card.</p>
+
+  <div style="border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;background:var(--background)">
+    <div style="display:flex;align-items:baseline;margin-bottom:1.25rem">
+      <span style="font-size:var(--text-lg);font-weight:600;letter-spacing:-.02em">Painel</span>
+      <span class="chip" style="margin-left:.7rem">3 a confirmar</span>
+      <button class="btn btn-primary" style="margin-left:auto;font-size:var(--text-xs);padding:.32rem .7rem">+ Lançamento</button>
+    </div>
+
+    <div class="kpis" style="margin-bottom:var(--stack)">
+      <div><span class="mlabel">Disponível</span><span class="valor hero"><span class="sym">R$</span>4.280<span class="cts">,15</span></span></div>
+      <div><span class="mlabel">Consolidado</span><span class="valor kpi"><span class="sym">R$</span>6.150<span class="cts">,00</span></span></div>
+      <div><span class="mlabel">Previsto fim do mês</span><span class="valor kpi pos"><span class="sym">R$</span>5.020<span class="cts">,40</span></span></div>
+    </div>
+
+    <div class="rule"><span class="eyebrow">Fluxo</span><i></i></div>
+    <div style="display:grid;gap:.75rem;grid-template-columns:2fr 1fr;margin-bottom:var(--stack)" class="g2">
+      <div class="block"><div class="bh"><h4>Projeção</h4><span class="mlabel">12 meses</span></div>
+        <div style="height:84px;border-radius:var(--radius-sm);background:linear-gradient(180deg,color-mix(in srgb,var(--chart-2) 30%,transparent),transparent)"></div></div>
+      <div class="block"><div class="bh"><h4>Entradas e saídas</h4></div>
+        <div style="display:flex;gap:.6rem;align-items:flex-end;height:84px">
+          <div style="flex:1;height:80%;background:var(--positive);border-radius:var(--radius-sm)"></div>
+          <div style="flex:1;height:44%;background:var(--negative);border-radius:var(--radius-sm)"></div></div></div>
+    </div>
+
+    <div class="rule"><span class="eyebrow">Para onde vai o dinheiro</span><i></i></div>
+    <div style="display:grid;gap:.75rem;grid-template-columns:1fr 1fr 1fr;margin-bottom:var(--stack)" class="g3">
+      <div class="block"><div class="bh"><h4>Por categoria</h4></div>
+        <div style="width:76px;height:76px;border-radius:50%;margin:.2rem auto;background:conic-gradient(var(--chart-1) 0 34%,var(--chart-2) 34% 57%,var(--chart-3) 57% 74%,var(--chart-4) 74% 88%,var(--chart-6) 88% 100%);-webkit-mask:radial-gradient(circle,transparent 55%,#000 56%);mask:radial-gradient(circle,transparent 55%,#000 56%)"></div></div>
+      <div class="block"><div class="bh"><h4>Orçado × gasto</h4></div>
+        <div style="display:flex;flex-direction:column;gap:.6rem;margin-top:.5rem">
+          <div class="meter"><span style="width:83%"></span></div>
+          <div class="meter over"><span style="width:100%"></span></div>
+          <div class="meter"><span style="width:41%"></span></div></div></div>
+      <div class="block"><div class="bh"><h4>Ao longo do tempo</h4></div>
+        <div style="height:76px;border-radius:var(--radius-sm);background:linear-gradient(180deg,color-mix(in srgb,var(--chart-3) 34%,transparent),transparent)"></div></div>
+    </div>
+
+    <div class="rule"><span class="eyebrow">A vencer</span><i></i></div>
+    <div style="display:grid;gap:.75rem;grid-template-columns:1fr 1fr" class="g2">
+      <div class="block"><div class="bh"><h4>Lançamentos futuros</h4></div>
+        <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);padding:.28rem 0"><span>Aluguel · 10/09</span><span class="valor tab neg">− 1.800,00</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);padding:.28rem 0"><span>Freela · 15/09</span><span class="valor tab pos">+ 1.200,00</span></div></div>
+      <div class="block"><div class="bh"><h4>Faturas</h4></div>
+        <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);padding:.28rem 0"><span>Nubank · vence 05/09</span><span class="valor tab neg">− 880,80</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);padding:.28rem 0"><span>Itaú · vence 12/09</span><span class="valor tab neg">− 342,10</span></div></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:1rem">
+    No celular <code>.g2</code> e <code>.g3</code> viram uma coluna e os títulos de seção passam a funcionar como âncoras de rolagem.
+    A ordem dos cards é a mesma nos dois tamanhos.
+  </p>
+</section>
+
+</div>
+
+<script>
+function toggleTheme(){
+  var r=document.documentElement, dark=r.getAttribute('data-theme')==='dark';
+  r.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('tbtn').textContent=dark?'Ver no escuro':'Ver no claro';
+  paint();
+}
+function readVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function toRgb(c){var m=c.replace('#','');if(m.length===3)m=m[0]+m[0]+m[1]+m[1]+m[2]+m[2];
+  return [parseInt(m.slice(0,2),16),parseInt(m.slice(2,4),16),parseInt(m.slice(4,6),16)]}
+function lum(c){return toRgb(c).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)})
+  .reduce(function(a,v,i){return a+v*[0.2126,0.7152,0.0722][i]},0)}
+function contrast(a,b){var la=lum(a),lb=lum(b),hi=Math.max(la,lb),lo=Math.min(la,lb);return (hi+0.05)/(lo+0.05)}
+function paint(){
+  document.querySelectorAll('[data-hex]').forEach(function(el){el.textContent=readVar(el.getAttribute('data-hex')).toUpperCase()});
+  document.querySelectorAll('[data-ratio]').forEach(function(el){
+    var p=el.getAttribute('data-ratio').split('|'), r=contrast(readVar(p[0]),readVar(p[1]));
+    el.textContent=r.toFixed(2)+':1 '+(r>=4.5?'AA':'FALHA');
+    el.classList.toggle('ok',r>=4.5); el.classList.toggle('bad',r<4.5);
+  });
+}
+paint();
+</script>
+</body>
+</html>
