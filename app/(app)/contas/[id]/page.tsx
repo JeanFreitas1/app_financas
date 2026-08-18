@@ -4,7 +4,8 @@ import { getAccountsWithBalance } from "@/lib/data/accounts";
 import { getCardInvoices } from "@/lib/data/cardInvoices";
 import { matureCardInvoices } from "@/lib/cardInvoice/generate";
 import { InvoicePayButton } from "@/components/InvoicePayButton";
-import { formatCents } from "@/lib/money";
+import { Valor } from "@/components/Valor";
+import { SectionRule } from "@/components/SectionRule";
 
 const STATUS_LABEL: Record<"OPEN" | "CLOSED" | "PAID", string> = {
   OPEN: "Aberta",
@@ -31,31 +32,70 @@ export default async function CartaoDetalhePage({ params }: { params: Promise<{ 
     .filter((a) => a.type !== "CREDIT_CARD" && !a.archived)
     .map((a) => ({ id: a.id, name: a.name }));
 
+  const emAberto = invoices
+    .filter((inv) => inv.status !== "PAID")
+    .reduce((soma, inv) => soma + inv.totalCents, 0);
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-foreground">{account.name}</h1>
+    <div className="flex flex-col gap-[var(--stack)] p-4 lg:p-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">{account.name}</h1>
+
+      <div className="grid gap-4 sm:grid-cols-3 sm:gap-0">
+        <div>
+          <span className="mlabel mb-1.5 block">Fatura atual</span>
+          <Valor cents={-(account.currentInvoiceCents ?? 0)} variante="hero" tom="auto" />
+        </div>
+        <div className="sm:border-l sm:border-border sm:pl-[1.15rem]">
+          <span className="mlabel mb-1.5 block">Fecha em</span>
+          <span className="text-lg font-semibold">{account.daysToClosing != null ? `${account.daysToClosing}d` : "—"}</span>
+        </div>
+        <div className="sm:border-l sm:border-border sm:pl-[1.15rem]">
+          <span className="mlabel mb-1.5 block">Vence em</span>
+          <span className="text-lg font-semibold">{account.daysToDue != null ? `${account.daysToDue}d` : "—"}</span>
+        </div>
+      </div>
 
       {invoices.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma fatura ainda. Lance uma compra no cartão.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {invoices.map((inv) => (
-            <li key={inv.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-base font-semibold text-foreground">{inv.month}</div>
-                  <div className="text-xs text-muted-foreground">
-                    Fecha {FMT.format(inv.closingDate)} · Vence {FMT.format(inv.dueDate)} · {STATUS_LABEL[inv.status]}
-                  </div>
-                </div>
-                <div className="text-lg font-bold tabular-nums text-foreground">{formatCents(inv.totalCents)}</div>
-              </div>
-              {inv.status !== "PAID" && inv.totalCents > 0 && (
-                <InvoicePayButton invoiceId={inv.id} totalCents={inv.totalCents} assetAccounts={assetAccounts} />
-              )}
-            </li>
-          ))}
-        </ul>
+        <section>
+          <SectionRule>Faturas</SectionRule>
+          <table className="w-full border-collapse">
+            <thead className="max-md:hidden">
+              <tr className="border-b border-border">
+                <th scope="col" className="mlabel pb-1.5 text-left">Mês</th>
+                <th scope="col" className="mlabel pb-1.5 text-left">Fecha · vence · status</th>
+                <th scope="col" className="mlabel pb-1.5 text-right">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((inv) => (
+                <tr key={inv.id} className="border-b border-border align-baseline">
+                  <td className="py-[var(--row-y)] pr-3 text-sm font-medium text-foreground">{inv.month}</td>
+                  <td className="py-[var(--row-y)] pr-3 text-xs text-muted-foreground">
+                    <div>
+                      Fecha {FMT.format(inv.closingDate)} · Vence {FMT.format(inv.dueDate)}
+                      <span className="chip ml-1.5">{STATUS_LABEL[inv.status]}</span>
+                    </div>
+                    {inv.status !== "PAID" && inv.totalCents > 0 && (
+                      <InvoicePayButton invoiceId={inv.id} totalCents={inv.totalCents} assetAccounts={assetAccounts} />
+                    )}
+                  </td>
+                  <td className="py-[var(--row-y)] text-right">
+                    <Valor cents={-inv.totalCents} variante="tab" sinal="sempre" tom="auto" />
+                  </td>
+                </tr>
+              ))}
+              {/* régua dupla: o que vem abaixo é de outra ordem */}
+              <tr className="border-t-2 border-border-strong">
+                <td colSpan={2} className="pt-2.5 text-sm font-semibold text-foreground">Total em aberto</td>
+                <td className="pt-2.5 text-right">
+                  <Valor cents={-emAberto} variante="tab" sinal="sempre" tom="auto" className="font-semibold" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
       )}
     </div>
   );
