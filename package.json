@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "e2e": "playwright test",
+    "e2e:visual": "cross-env E2E_VISUAL=1 playwright test --project=visual",
     "test": "cross-env TESTCONTAINERS_RYUK_DISABLED=true vitest run",
     "test:watch": "cross-env TESTCONTAINERS_RYUK_DISABLED=true vitest"
   },
@@ -30,6 +32,7 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "4.3.3",
     "@testcontainers/postgresql": "12.0.3",
     "@testing-library/dom": "10.4.0",

@@ -28,6 +28,7 @@ export default defineConfig({
     },
   },
   test: {
+    exclude: ["**/node_modules/**", "e2e/**"],
     globalSetup: ["./test/global-setup.ts"],
     setupFiles: ["./test/setup.ts"],
     hookTimeout: 120_000,   // startup do container no Windows

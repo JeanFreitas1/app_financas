@@ -33,6 +33,12 @@ Decisões da Fase 1 que empurram trabalho explícito pra frente — registradas 
 5. Configure o Google OAuth (abaixo) e preencha `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET`
 6. `npm run dev` → http://localhost:3000
 7. Testes: `npm test` (precisa de Docker rodando)
+8. E2E (Playwright): `npm run e2e` — sobe o `next dev` sozinho, cria um usuário de teste
+   (`e2e@financas.local`) com sessão injetada direto no banco (sem passar pelo Google) e percorre
+   as etapas 03–13 do `GUIA-DE-TESTES.html`. Relatório e traces ficam em `%TEMP%/app-financas-e2e`
+   (fora do projeto de propósito: gravar ali dentro dispara o watcher do Next e recompila em loop).
+   Primeira vez: `npx playwright install chromium`.
+   `npm run e2e:visual` semeia dados e fotografa todas as telas (2 temas × 2 tamanhos) em `%TEMP%/app-financas-e2e/shots`.
 
 ## Google OAuth (dev)
 

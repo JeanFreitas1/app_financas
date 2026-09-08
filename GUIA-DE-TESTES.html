@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de Testes do Finanças</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ————————————————————————————————————————————————————————————————
+   Tokens: os mesmos do app (docs/design/referencia-visual.html, bloco :root,
+   e app/globals.css, bloco .dark). O guia veste a roupa do app de propósito.
+———————————————————————————————————————————————————————————————— */
+:root{
+  --background:#FBFAF6; --card:#FFFFFF; --muted:#F2EFE7;
+  --border:#E5E2D8; --border-strong:#BDB7A6;
+  --foreground:#12161F; --muted-foreground:#5C6473;
+  --primary:#856120; --primary-hover:#6B4C16; --primary-foreground:#FFFFFF; --ring:#B8862B;
+  --positive:#0E7C5A; --negative:#C0442E;
+  --scrim:rgb(18 22 31 / .45);
+  --shadow-overlay:0 14px 38px -10px rgb(18 22 31 / .22), 0 0 0 1px rgb(18 22 31 / .06);
+  --radius-sm:6px; --radius-md:9px; --radius-lg:14px;
+  --font-sans:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,Consolas,monospace;
+  --text-2xs:.5625rem; --text-xs:.6875rem; --text-sm:.8125rem; --text-base:.875rem;
+  --text-md:1rem; --text-lg:1.25rem; --text-xl:1.625rem; --text-2xl:2.25rem;
+  color-scheme:light;
+}
+/* Escuro em três caminhos: a classe .dark (toggle deste arquivo), o tema escolhido no
+   visualizador de artefatos (data-theme) ou o sistema quando nada foi escolhido.
+   Um "Claro" explícito (.light ou data-theme="light") vence os dois. */
+.dark, :root[data-theme="dark"]:not(.light){
+  --background:#0A0E17; --card:#111726; --muted:#161D2E;
+  --border:#1E2739; --border-strong:#33415C;
+  --foreground:#ECF0F7; --muted-foreground:#8695AE;
+  --primary:#D9AF57; --primary-hover:#E5C077; --primary-foreground:#0A0E17; --ring:#D9AF57;
+  --positive:#4FE0AC; --negative:#FF7A66;
+  --scrim:rgb(0 0 0 / .6);
+  --shadow-overlay:0 14px 38px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .07);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]):not(.light){
+    --background:#0A0E17; --card:#111726; --muted:#161D2E;
+    --border:#1E2739; --border-strong:#33415C;
+    --foreground:#ECF0F7; --muted-foreground:#8695AE;
+    --primary:#D9AF57; --primary-hover:#E5C077; --primary-foreground:#0A0E17; --ring:#D9AF57;
+    --positive:#4FE0AC; --negative:#FF7A66;
+    --scrim:rgb(0 0 0 / .6);
+    --shadow-overlay:0 14px 38px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .07);
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--background); color:var(--foreground);
+  font-family:var(--font-sans); font-size:var(--text-base); line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--primary)}
+code,kbd{font-family:var(--font-mono); font-size:.9em; background:var(--muted); border-radius:4px; padding:.1em .35em}
+kbd{border:1px solid var(--border-strong); padding:.05em .4em}
+:focus-visible{outline:2px solid var(--ring); outline-offset:2px; border-radius:var(--radius-sm)}
+button{font:inherit; color:inherit; cursor:pointer}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
+
+/* rótulo pequeno em caixa alta, igual ao .mlabel do app */
+.mlabel{font-size:var(--text-2xs); font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground)}
+
+/* botões */
+.btn{display:inline-flex; align-items:center; gap:.4rem; border-radius:var(--radius-sm); border:1px solid transparent;
+  padding:.45rem .8rem; font-size:var(--text-sm); font-weight:600; line-height:1.2; white-space:nowrap;
+  transition:background-color .15s, border-color .15s, color .15s}
+.btn.primary{background:var(--primary); color:var(--primary-foreground)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.ghost{background:transparent; border-color:var(--border); color:var(--foreground)}
+.btn.ghost:hover{background:var(--muted)}
+.btn.danger{background:transparent; border-color:transparent; color:var(--negative)}
+.btn.danger:hover{background:color-mix(in srgb, var(--negative) 10%, transparent)}
+.btn.sm{padding:.3rem .6rem; font-size:var(--text-xs)}
+.btn[disabled]{opacity:.5; cursor:default}
+
+/* chips */
+.chip{display:inline-block; border-radius:999px; padding:.1rem .5rem; font-size:var(--text-2xs); font-weight:600;
+  letter-spacing:.04em; text-transform:uppercase; color:var(--muted-foreground); background:var(--muted); border:1px solid var(--border)}
+.chip.desktop{color:var(--foreground)}
+.chip.opcional{border-style:dashed}
+
+/* ————————————————————————————————————————————————————————————————
+   Topo fixo
+———————————————————————————————————————————————————————————————— */
+.topo{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--border)}
+.topo .in{max-width:1180px; margin:0 auto; padding:.7rem 1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.marca{display:flex; align-items:baseline; gap:.6rem; margin-right:auto}
+.marca .n{font-weight:700; font-size:var(--text-md); color:var(--primary); letter-spacing:-.01em}
+.marca .s{font-size:var(--text-xs); color:var(--muted-foreground)}
+.tema{display:inline-flex; border:1px solid var(--border); border-radius:999px; padding:2px; background:var(--card)}
+.tema button{border:0; background:transparent; border-radius:999px; padding:.25rem .65rem; font-size:var(--text-xs); font-weight:600; color:var(--muted-foreground)}
+.tema button[aria-pressed="true"]{background:var(--foreground); color:var(--background)}
+.acoes{display:flex; gap:.5rem; align-items:center}
+.sync{font-size:var(--text-xs); color:var(--muted-foreground); font-variant-numeric:tabular-nums; margin-right:.25rem}
+
+/* ————————————————————————————————————————————————————————————————
+   Cabeçalho + faixa de indicadores (como o Painel do app)
+———————————————————————————————————————————————————————————————— */
+.cabeca{max-width:1180px; margin:0 auto; padding:2rem 1rem 0}
+.cabeca h1{font-size:var(--text-xl); font-weight:700; letter-spacing:-.02em; margin:0 0 .35rem}
+.cabeca p.lead{margin:0; max-width:62ch; color:var(--muted-foreground)}
+.faixa{display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:1rem; margin-top:1.5rem;
+  padding:1rem 0; border-top:1px solid var(--border);
+  border-bottom:3px double var(--border-strong)} /* régua dupla: a assinatura do app */
+.ind .mlabel{display:block; margin-bottom:.15rem}
+.ind .v{font-family:var(--font-mono); font-weight:600; font-variant-numeric:tabular-nums; font-size:var(--text-lg); letter-spacing:-.01em}
+.ind.hero .v{font-size:var(--text-2xl); line-height:1}
+.ind .v .de{font-size:var(--text-sm); color:var(--muted-foreground); font-weight:500; margin-left:.3rem}
+.ind.ok .v{color:var(--positive)} .ind.fail .v{color:var(--negative)}
+.ind .sub{font-size:var(--text-xs); color:var(--muted-foreground)}
+@media (max-width:720px){ .faixa{grid-template-columns:1fr 1fr} .ind.hero{grid-column:1 / -1} }
+
+/* ————————————————————————————————————————————————————————————————
+   Corpo: trilho de etapas + conteúdo
+———————————————————————————————————————————————————————————————— */
+.corpo{max-width:1180px; margin:0 auto; padding:1.5rem 1rem 6rem; display:grid; grid-template-columns:250px minmax(0,1fr); gap:2.5rem; align-items:start}
+.trilho{position:sticky; top:4.2rem; max-height:calc(100dvh - 5rem); overflow:auto; padding-right:.25rem}
+.trilho .mlabel{display:block; padding:.25rem .5rem .4rem}
+.trilho a{display:grid; grid-template-columns:auto 1fr auto; gap:.5rem; align-items:center; text-decoration:none; color:var(--foreground);
+  padding:.4rem .5rem; border-radius:var(--radius-sm); font-size:var(--text-sm)}
+.trilho a:hover{background:var(--muted)}
+.trilho a.ativo{color:var(--primary); font-weight:600}
+.trilho a .num{font-family:var(--font-mono); font-size:var(--text-xs); color:var(--muted-foreground); width:1.6rem}
+.trilho a.ativo .num{color:var(--primary)}
+.trilho a .cnt{font-family:var(--font-mono); font-size:var(--text-2xs); color:var(--muted-foreground); font-variant-numeric:tabular-nums}
+.trilho .meter{grid-column:2 / -1; height:2px; background:var(--border); border-radius:1px; overflow:hidden; margin-top:-.1rem}
+.trilho .meter i{display:block; height:100%; width:0; background:var(--primary); transition:width .3s}
+.trilho .meter i.fail{background:var(--negative)}
+.filtro{display:flex; align-items:center; gap:.5rem; padding:.75rem .5rem; margin-top:.5rem; border-top:1px solid var(--border); font-size:var(--text-sm); color:var(--muted-foreground)}
+.filtro input{accent-color:var(--primary)}
+@media (max-width:900px){
+  .corpo{grid-template-columns:1fr; gap:1rem}
+  .trilho{position:static; max-height:none; display:flex; gap:.25rem; overflow-x:auto; padding-bottom:.5rem; border-bottom:1px solid var(--border)}
+  .trilho .mlabel, .trilho .filtro{display:none}
+  .trilho a{grid-template-columns:auto auto; white-space:nowrap; border:1px solid var(--border); border-radius:999px; padding:.25rem .6rem}
+  .trilho a .cnt, .trilho .meter{display:none}
+}
+
+/* etapa */
+.etapa{margin-bottom:3rem; scroll-margin-top:5rem}
+.etapa header{display:flex; align-items:baseline; gap:.75rem; padding-bottom:.5rem; border-bottom:1px solid var(--border); margin-bottom:.75rem}
+.etapa header .num{font-family:var(--font-mono); font-size:var(--text-md); color:var(--primary); font-weight:600}
+.etapa header h2{margin:0; font-size:var(--text-lg); font-weight:700; letter-spacing:-.015em}
+.etapa header .cnt{margin-left:auto; font-family:var(--font-mono); font-size:var(--text-xs); color:var(--muted-foreground); font-variant-numeric:tabular-nums}
+.etapa .intro{margin:0 0 1rem; color:var(--muted-foreground); max-width:70ch}
+.etapa .intro strong{color:var(--foreground); font-weight:600}
+.etapa .tags{display:flex; gap:.35rem; flex-wrap:wrap; margin-bottom:1rem}
+
+/* passo */
+.passo{display:grid; grid-template-columns:3.4rem minmax(0,1fr) auto; gap:.25rem 1rem; padding:.85rem 0; border-bottom:1px solid var(--border); align-items:start}
+.passo:last-of-type{border-bottom:0}
+.passo .id{font-family:var(--font-mono); font-size:var(--text-xs); color:var(--muted-foreground); padding-top:.2rem; font-variant-numeric:tabular-nums}
+.passo.ok .id{color:var(--positive)} .passo.fail .id{color:var(--negative)} .passo.skip .id{text-decoration:line-through}
+.passo .txt p{margin:0 0 .3rem}
+.passo .txt p:last-child{margin-bottom:0}
+.passo .txt .lab{display:inline-block; width:3rem; font-size:var(--text-2xs); font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground); vertical-align:baseline}
+.passo .txt .veja .lab{color:var(--primary)}
+.passo .txt .chips{margin-top:.35rem; display:flex; gap:.3rem; flex-wrap:wrap}
+.passo .ctl{display:flex; gap:.35rem; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+.passo .ctl .btn{border-color:var(--border); background:var(--card)}
+.passo .ctl .btn.ok[aria-pressed="true"]{background:var(--positive); border-color:var(--positive); color:#fff}
+.passo .ctl .btn.fail[aria-pressed="true"]{background:var(--negative); border-color:var(--negative); color:#fff}
+.passo .ctl .btn.skip{border-color:transparent; background:transparent; color:var(--muted-foreground); font-weight:500}
+.passo .ctl .btn.skip[aria-pressed="true"]{text-decoration:underline; color:var(--foreground)}
+.passo .ctl .btn.obs{border-color:transparent; background:transparent; color:var(--muted-foreground); font-weight:500}
+.passo .ctl .btn.obs.tem{color:var(--primary)}
+.passo .obsbox{grid-column:2 / -1; display:none}
+.passo .obsbox.aberta{display:block}
+.passo textarea{width:100%; min-height:3.2rem; resize:vertical; font:inherit; font-size:var(--text-sm); color:var(--foreground);
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:.5rem .6rem}
+.passo textarea:focus{border-color:var(--ring); outline:none}
+.passo.ok, .passo.skip{opacity:.72}
+.passo.ok:hover, .passo.skip:hover, .passo.ok:focus-within, .passo.skip:focus-within{opacity:1}
+.passo.escondido{display:none}
+@media (max-width:720px){
+  .passo{grid-template-columns:2.8rem minmax(0,1fr)}
+  .passo .ctl{grid-column:2 / -1; justify-content:flex-start}
+}
+
+/* bloco de notas (o que não é bug) */
+.bloco{background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:1rem 1.15rem}
+.bloco ul{margin:.25rem 0 0; padding-left:1.1rem}
+.bloco li{margin:.35rem 0}
+.bloco li strong{font-weight:600}
+
+/* diálogos */
+dialog{border:0; border-radius:var(--radius-lg); background:var(--card); color:var(--foreground); box-shadow:var(--shadow-overlay);
+  padding:1.25rem; max-width:min(720px, calc(100vw - 2rem)); width:100%}
+dialog::backdrop{background:var(--scrim)}
+dialog h3{margin:0 0 .5rem; font-size:var(--text-md)}
+dialog p{margin:0 0 1rem; color:var(--muted-foreground)}
+dialog textarea{width:100%; height:min(50vh, 420px); font-family:var(--font-mono); font-size:var(--text-xs); line-height:1.5;
+  background:var(--muted); color:var(--foreground); border:1px solid var(--border); border-radius:var(--radius-sm); padding:.75rem; resize:vertical}
+dialog .rodape{display:flex; gap:.5rem; justify-content:flex-end; margin-top:.9rem; align-items:center}
+dialog .rodape .aviso{margin:0 auto 0 0; font-size:var(--text-xs); color:var(--positive)}
+
+.vazio{padding:2rem 0; color:var(--muted-foreground); text-align:center; display:none}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="in">
+    <div class="marca"><span class="n">Finanças</span><span class="s">guia de testes · smoke manual completo</span></div>
+    <!-- @tema-inicio -->
+    <div class="tema" role="group" aria-label="Tema do guia">
+      <button type="button" data-tema="light">Claro</button>
+      <button type="button" data-tema="dark">Escuro</button>
+      <button type="button" data-tema="system">Sistema</button>
+    </div>
+    <!-- @tema-fim -->
+    <div class="acoes">
+      <span class="sync" id="sync" hidden></span>
+      <button type="button" class="btn primary" id="btnRelatorio">Copiar relatório</button>
+      <button type="button" class="btn danger sm" id="btnLimpar">Limpar tudo</button>
+    </div>
+  </div>
+</header>
+
+<section class="cabeca">
+  <h1>Teste o app do começo ao fim</h1>
+  <p class="lead">Siga as etapas na ordem. Cada passo diz o que fazer e o que você deve ver. Marque <strong>Passou</strong> ou <strong>Falhou</strong>; em caso de falha, escreva o que viu. Tudo fica salvo neste navegador. No fim, <strong>Copiar relatório</strong> gera o texto para colar no chat.</p>
+  <div class="faixa" aria-live="polite">
+    <div class="ind hero"><span class="mlabel">Restam</span><span class="v" id="kRestam">0<span class="de">de 0</span></span><span class="sub" id="kSub">nenhum passo marcado ainda</span></div>
+    <div class="ind ok"><span class="mlabel">Passou</span><span class="v" id="kOk">0</span></div>
+    <div class="ind fail"><span class="mlabel">Falhou</span><span class="v" id="kFail">0</span></div>
+    <div class="ind"><span class="mlabel">Pulados</span><span class="v" id="kSkip">0</span></div>
+  </div>
+</section>
+
+<div class="corpo">
+  <nav class="trilho" id="trilho" aria-label="Etapas"></nav>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlgRelatorio">
+  <h3>Relatório</h3>
+  <p>Só falhas, pulados e observações. Cole este texto no chat.</p>
+  <textarea id="txtRelatorio" readonly spellcheck="false"></textarea>
+  <div class="rodape">
+    <span class="aviso" id="avisoCopiado" hidden>Copiado.</span>
+    <button type="button" class="btn ghost" id="btnFecharRel">Fechar</button>
+    <button type="button" class="btn primary" id="btnCopiar">Copiar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgLimpar">
+  <h3>Limpar tudo?</h3>
+  <p>Apaga todas as marcações e observações deste navegador. Não tem volta.</p>
+  <div class="rodape">
+    <button type="button" class="btn ghost" id="btnCancelLimpar">Cancelar</button>
+    <button type="button" class="btn danger" id="btnConfirmLimpar">Limpar tudo</button>
+  </div>
+</dialog>
+
+<script>
+/* ————————————————————————————————————————————————————————————————
+   Conteúdo. f = o que fazer; v = o que você deve ver.
+   tags: desktop | celular | temas | opcional
+———————————————————————————————————————————————————————————————— */
+const ETAPAS = [
+{ id:"01", titulo:"Preparação", intro:"Tudo roda em <strong>produção local</strong>, porque o service worker do PWA não existe no modo dev. Deixe o console do navegador aberto o tempo todo: qualquer erro em vermelho vira observação.", passos:[
+  { f:"No terminal, rode <code>docker compose ps</code>.", v:"O serviço <code>financas_pg</code> aparece como <em>Up (healthy)</em>." },
+  { f:"Rode <code>npm run build && npm start</code> e abra <code>http://localhost:3000</code>.", v:"O build termina sem erro e a página carrega. Se preferir, deixe também um terminal com <code>npm run dev</code> para outra porta, mas o teste de PWA/offline só vale em produção." },
+  { f:"Abra o DevTools (<kbd>F12</kbd>) na aba Console e deixe visível durante todo o teste.", v:"Nenhum erro vermelho ao navegar. Se aparecer, copie o texto para a observação do passo em que estava." },
+  { f:"Prepare dois tamanhos de janela: larga (1280px ou mais) e estreita (menos de 1024px, ou o modo dispositivo do DevTools com um celular).", v:"Os passos marcados com <span class='chip desktop'>desktop</span> ou <span class='chip'>celular</span> devem ser repetidos no tamanho indicado. Os marcados com <span class='chip'>2 temas</span>, no claro e no escuro." },
+  { f:"Tenha a conta Google cadastrada como usuário de teste no console do Google Cloud (a mesma usada no smoke da Fase 0).", v:"Sem essa conta o login não fecha. Uma segunda conta Google é opcional e só serve para o convite (etapa 04)." },
+]},
+{ id:"02", titulo:"Login e primeiro acesso", intro:"O login usa o Google. O Auth.js foi atualizado em agosto e mexeu nos cookies de estado do OAuth: <strong>o login precisa fechar de ponta a ponta</strong>. No primeiro acesso o app cria sozinho o espaço <strong>Pessoal</strong> com 10 categorias.", passos:[
+  { f:"Em uma janela anônima, abra <code>http://localhost:3000/dashboard</code> direto.", v:"Redireciona para <code>/login</code>." },
+  { f:"Observe a tela de login.", v:"Moldura centrada com a marca <strong>Finanças</strong> em latão, o texto “Suas finanças por espaços isolados.” e o botão <strong>Entrar com Google</strong>. Nada em azul.", tags:["temas"] },
+  { f:"Clique em <strong>Entrar com Google</strong> e complete o OAuth.", v:"Cai em <code>/dashboard</code> autenticado, sem erro de <em>state</em>, <em>nonce</em> ou <em>PKCE</em>." },
+  { f:"Confira o seletor de espaço (topo da sidebar no desktop; header no celular).", v:"O espaço ativo é <strong>Pessoal</strong>. Em Categorias há as 10 padrão: Alimentação, Transporte, Moradia, Contas, Saúde, Lazer, Compras, Educação, Salário, Outras receitas." },
+  { f:"Vá em Perfil, clique <strong>Sair</strong> e entre de novo.", v:"Volta ao Painel; em Categorias não há nenhuma duplicada." },
+  { f:"Só se você não tiver nenhum espaço (não é o caso normal): abra <code>/onboarding</code>.", v:"Tela “Crie seu espaço” com o campo “Nome do espaço” e o botão “Criar espaço”, na mesma moldura do login. Com um espaço já existente, o app deve te tirar dessa tela.", tags:["opcional"] },
+]},
+{ id:"03", titulo:"Layout e navegação", intro:"O app tem duas cascas: <strong>sidebar</strong> no desktop e <strong>barra inferior</strong> no celular. As duas leem a mesma lista de 9 destinos. Confira as duas.", passos:[
+  { f:"Janela larga. Olhe a coluna da esquerda.", v:"Sidebar com o seletor de espaço no topo, depois <em>Principal</em> (Painel, Lançamentos, Contas), <em>Planejamento</em> (Orçamento, Caixinhas, Recorrências, Categorias) e um rodapé com Espaços e Perfil. Não existe “Mais” na sidebar, nem barra inferior, nem header de celular.", tags:["desktop"] },
+  { f:"Navegue pelos 9 destinos pela sidebar.", v:"O item da rota atual fica em latão e a marcação acompanha a navegação.", tags:["desktop"] },
+  { f:"Alargue a janela ao máximo (1920px se puder).", v:"O conteúdo fica centralizado com no máximo 1280px de largura. Não estica até a borda.", tags:["desktop"] },
+  { f:"Clique <strong>+ Novo lançamento</strong> no cabeçalho. Feche. Pressione a tecla <kbd>N</kbd>. Feche. Clique dentro de um campo de texto (por exemplo o filtro “De” em Lançamentos) e pressione <kbd>N</kbd>.", v:"O botão abre o quick-add; a tecla também abre; digitar N dentro de um campo não abre nada.", tags:["desktop"] },
+  { f:"Janela estreita.", v:"A sidebar some. Aparece um header com o seletor de espaço e uma barra inferior com 5 slots: Início, Lançamentos, um botão <strong>+</strong> central em latão, Contas e Mais. O destino ativo fica marcado.", tags:["celular"] },
+  { f:"Toque em <strong>Mais</strong>.", v:"Abre o hub <code>/mais</code> com 6 entradas: Orçamento, Caixinhas, Recorrências, Categorias, Espaços e Perfil. Todas navegam.", tags:["celular"] },
+  { f:"Toque no <strong>+</strong> central.", v:"O quick-add sobe como uma folha a partir da base, com um puxador no topo.", tags:["celular"] },
+]},
+{ id:"04", titulo:"Espaços", intro:"Espaços são isolados por construção. Você vai criar um espaço chamado <strong>QA</strong> e fazer o resto do guia dentro dele. Isso evita mexer nos seus dados do Pessoal e, de quebra, testa o isolamento.", passos:[
+  { f:"Vá em <strong>Espaços</strong> (<code>/mais/espacos</code>).", v:"“Seus espaços” lista Pessoal com um quadradinho colorido e a marca <em>ativo</em>. Abaixo, Membros, Convidar e “Convites pendentes” com “Nenhum convite pendente.”." },
+  { f:"Em “Novo espaço”, digite <strong>QA</strong> e clique <strong>Criar</strong>.", v:"QA entra na lista." },
+  { f:"Troque para QA pelo seletor de espaço.", v:"A página recarrega. O Painel mostra R$ 0,00 em tudo; Contas diz “Nenhuma conta ainda. Crie a primeira!”; Categorias tem só as 10 padrão. Nada do Pessoal aparece." },
+  { f:"Abra o seletor e clique <strong>Gerenciar espaços</strong>.", v:"Vai para a tela Espaços." },
+  { f:"Volte para Pessoal e olhe Painel, Contas e Lançamentos. Depois retorne a QA.", v:"Os dados do Pessoal estão intactos e nada do QA vazou para lá." },
+  { f:"Só se tiver uma segunda conta Google: em QA, digite o e-mail dela em “Convidar” e envie. Copie o caminho que aparece em “Convites pendentes” e abra <code>http://localhost:3000</code> + esse caminho em outro navegador logado com a segunda conta.", v:"O convite aparece como “e-mail → /invite/&lt;token&gt;”. No outro navegador, a tela “Você foi convidado para um espaço compartilhado.” com <strong>Aceitar convite</strong>. Ao aceitar, QA aparece para a segunda conta e ela entra em Membros. Se não tiver segunda conta, pule.", tags:["opcional"] },
+]},
+{ id:"05", titulo:"Contas", intro:"Contas de ativo (corrente, poupança, dinheiro) formam o <strong>Consolidado</strong>. Cartão de crédito é outra coisa e fica para a etapa 09. Você vai criar duas contas e arquivar uma.", passos:[
+  { f:"Vá em <strong>Contas</strong>.", v:"Título “Contas”, botão <strong>+ Nova conta</strong> e o texto “Nenhuma conta ainda. Crie a primeira!”." },
+  { f:"Clique <strong>+ Nova conta</strong>.", v:"Folha “Nova conta” com Nome (dica “Ex: Nubank, Caixa...”), Tipo (Conta corrente, Poupança, Dinheiro, Cartão de crédito) e Saldo inicial." },
+  { f:"Deixe o nome vazio e clique <strong>Criar conta</strong>.", v:"Erro no campo ou na faixa do topo. Nada é criado e a folha continua aberta." },
+  { f:"No Saldo inicial, digite <code>1500,00</code>.", v:"O valor aparece formatado como 1.500,00." },
+  { f:"Crie <strong>Corrente QA</strong>, tipo Conta corrente, saldo inicial R$ 1.500,00.", v:"O botão mostra “Salvando...”, a folha fecha e a conta aparece em <em>Ativos</em> com R$ 1.500,00. No Painel, Consolidado = R$ 1.500,00." },
+  { f:"Crie <strong>Carteira QA</strong>, tipo Dinheiro, saldo inicial R$ 200,00.", v:"Consolidado = R$ 1.700,00." },
+  { f:"Clique <strong>Editar</strong> em Carteira QA, renomeie para <strong>Carteira</strong> e clique <strong>Salvar alterações</strong>.", v:"A folha “Editar conta” só tem o Nome (sem tipo nem saldo). O novo nome aparece na lista." },
+  { f:"Arquive a conta Carteira.", v:"Abre um diálogo do próprio app, “Arquivar conta”, com o texto “Ela ficará oculta da lista principal.” (não é a caixa nativa do navegador). Ao confirmar, a conta sai da lista principal." },
+  { f:"Expanda <strong>Arquivadas (1)</strong>.", v:"Carteira aparece com o chip “Arquivada” e sem ações. O Consolidado continua R$ 1.700,00: arquivar não tira do saldo." },
+  { f:"Compare os dois tamanhos.", v:"A partir de ~768px, <em>Ativos</em> e <em>Cartões</em> ficam lado a lado; abaixo disso, empilhados.", tags:["desktop","celular"] },
+]},
+{ id:"06", titulo:"Categorias", intro:"Árvore de categorias em <strong>Despesas</strong> e <strong>Receitas</strong>. Subcategoria é marcada por um fio de indentação. Você vai criar, editar, promover a raiz, arquivar e excluir.", passos:[
+  { f:"Vá em <strong>Categorias</strong>.", v:"Seções “Despesas” e “Receitas” com as 10 padrão. Cada linha tem ícone (emoji), bolinha de cor, nome e as ações <em>editar / arquivar / excluir</em>." },
+  { f:"Clique <strong>+ Nova categoria</strong>.", v:"Formulário inline com Tipo (Despesa/Receita), Nome, “Categoria pai (opcional)” com a opção “— raiz —”, “Ícone (emoji, opcional)”, Cor, e os botões Criar e Cancelar." },
+  { f:"Alterne o Tipo entre Despesa e Receita.", v:"A lista de pais recarrega só com categorias do tipo escolhido e a seleção de pai volta para “— raiz —”." },
+  { f:"Tente criar sem nome.", v:"Erro em destaque no topo do formulário." },
+  { f:"Crie <strong>Supermercado</strong>: Despesa, pai Alimentação, ícone 🛒, uma cor à sua escolha.", v:"Aparece sob Alimentação, marcada pelo fio de indentação (não uma caixa dentro de outra), com o ícone e a cor escolhidos." },
+  { f:"Crie <strong>Freela</strong>: Receita, raiz.", v:"Aparece em Receitas." },
+  { f:"Clique <em>editar</em> em Supermercado. Troque o pai para “— raiz —” e salve. Depois edite de novo e devolva para Alimentação.", v:"A folha “Editar categoria” tem Nome e Categoria pai, e a própria Supermercado não aparece como opção de pai. Ela vira raiz e depois volta a ser filha." },
+  { f:"Clique <em>arquivar</em> em Freela.", v:"Diálogo “Arquivar esta categoria? Ela ficará oculta da lista.”. Ao confirmar, ela some da árvore e dos chips de categoria do quick-add." },
+  { f:"Crie uma categoria <strong>Temp</strong> e clique <em>excluir</em>.", v:"Diálogo “Excluir Temp” avisando que é permanente e que lançamentos perdem o vínculo. Ao confirmar, ela é removida." },
+  { f:"Janela estreita.", v:"As ações de cada linha cabem na largura sem estourar nem espremer o nome da categoria.", tags:["celular"] },
+]},
+{ id:"07", titulo:"Quick-add e Lançamentos", intro:"O quick-add é o fluxo principal do app: valor no numpad, tipo, categoria, conta, data. Você vai criar lançamentos de hoje e um futuro, e depois exercitar os filtros do extrato. <strong>Escolha uma data futura ainda dentro do mês atual</strong>; a etapa 10 depende disso.", passos:[
+  { f:"Abra o quick-add (<kbd>N</kbd>, “+ Novo lançamento” ou o <strong>+</strong> da barra).", v:"Folha com puxador, numpad, botões Despesa/Receita, chips de Categoria com “+ nova”, chips de Conta e o campo Data já em hoje." },
+  { f:"Digite <kbd>5</kbd> <kbd>0</kbd> <kbd>0</kbd> no numpad e depois toque em apagar.", v:"Mostra R$ 5,00 e, depois de apagar, R$ 0,50." },
+  { f:"Clique <strong>Receita</strong>, depois volte para <strong>Despesa</strong>.", v:"Os chips de categoria trocam para as de receita (Salário, Outras receitas) e a seleção zera. Ao voltar, o mesmo para despesas." },
+  { f:"Com valor 0, clique <strong>Salvar</strong>.", v:"“Informe um valor maior que zero.” e a folha continua aberta." },
+  { f:"Valor R$ 15,00, categoria Supermercado, nenhuma conta selecionada. Salvar.", v:"“Selecione uma conta.”" },
+  { f:"Valor R$ 15,00, Despesa, Supermercado, Corrente QA, hoje. Salvar.", v:"Botão “Salvando…”, a folha fecha. Em Lançamentos o item aparece agrupado no dia de hoje. No Painel, Consolidado = R$ 1.685,00." },
+  { f:"Reabra o quick-add.", v:"Supermercado e Corrente QA já vêm selecionados (o app lembra a última escolha por espaço)." },
+  { f:"Clique <strong>+ nova</strong> nos chips de categoria e crie <strong>Padaria</strong>.", v:"Aparece um campo inline “Nome da nova categoria” (não a caixa nativa do navegador). Ao criar, o chip Padaria surge já selecionado. Feche o quick-add sem salvar." },
+  { f:"Receita R$ 500,00, Salário, Corrente QA, hoje. Salvar.", v:"Consolidado = R$ 2.185,00." },
+  { f:"Despesa R$ 80,00, Lazer, Corrente QA, e uma data futura ainda neste mês (se estiver no fim do mês, use amanhã).", v:"Ao escolher a data aparece “Agendado — entra como pendente.”. Salva, mas o Consolidado não muda." },
+  { f:"Vá em <strong>Lançamentos</strong>.", v:"Filtros Status (Todos / Pendentes / Confirmados, padrão Confirmados), Conta (“Todas as contas”), Categoria (“Todas as categorias”), De e Até. A lista vem agrupada por dia, mais recente primeiro." },
+  { f:"Mude Status para <strong>Pendentes</strong>, depois <strong>Todos</strong>.", v:"Em Pendentes só o lançamento futuro, com o chip “Pendente”. Em Todos, tudo. A URL reflete o filtro." },
+  { f:"Filtre por Conta, depois por Categoria, depois combine com De/Até. Por fim clique <strong>Limpar</strong>.", v:"A URL ganha <code>accountId</code>, <code>categoryId</code>, <code>from</code>/<code>to</code> e a lista reflete a interseção. Limpar volta a URL sem parâmetros e a lista completa." },
+  { f:"Edite a URL para <code>/lancamentos?status=BOGUS</code>.", v:"Não quebra: cai em Confirmados." },
+  { f:"Compare os dois tamanhos.", v:"A partir de ~768px o extrato é uma tabela com Descrição / Categoria / Valor, valores em fonte mono alinhados à direita. Abaixo disso, o cabeçalho e a coluna Categoria somem e sobram duas colunas.", tags:["desktop","celular"] },
+  { f:"Olhe os valores do extrato nos dois temas.", v:"Despesas com o sinal − explícito e cor quente; receitas em cor fria. Os centavos são menores mas continuam legíveis. Uma linha sem categoria mostra “Sem descrição” com bolinha neutra.", tags:["temas"] },
+  { f:"Abra o quick-add e feche pelo fundo escuro; abra de novo e feche pelo botão fechar.", v:"Fecha nos dois casos." },
+]},
+{ id:"08", titulo:"Recorrências e projeção", intro:"Três tipos: <strong>Automática</strong> entra sozinha ao vencer; <strong>Fixa, confirmo</strong> e <strong>Estimativa</strong> param no banner “A confirmar”. Ocorrências nascem só de hoje em diante. Para ver uma vencer sem esperar, você vai criar regras com o dia de hoje.", passos:[
+  { f:"Vá em <strong>Recorrências</strong>.", v:"Formulário no topo e “Nenhuma recorrência ainda.”." },
+  { f:"Crie <strong>Aluguel</strong>: Despesa, “Fixa, confirmo”, R$ 1.200,00, Corrente QA, Moradia, Mensal, dia 10, início hoje.", v:"Linha com a regra “Mensal (dia 10)” e o tipo “Fixa, confirmo”." },
+  { f:"Crie <strong>Salário</strong>: Receita, Automática, R$ 3.000,00, Corrente QA, Salário, Mensal, dia 5.", v:"Aparece na lista." },
+  { f:"Crie <strong>Luz</strong>: Despesa, Estimativa, R$ 200,00, Corrente QA, Contas, Mensal, dia 15.", v:"Aparece na lista." },
+  { f:"Compare os dois tamanhos.", v:"A partir de ~768px a lista vira tabela com Nome / Regra / Valor / Ação.", tags:["desktop","celular"] },
+  { f:"Vá ao <strong>Painel</strong>.", v:"“Previsto fim do mês” considera as recorrências. “Projeção · 12 meses” desenha a área mês a mês. Em <em>A vencer</em>, “Lançamentos futuros” lista as próximas ocorrências dos 30 dias." },
+  { f:"Em Lançamentos, Status <strong>Pendentes</strong>.", v:"As ocorrências futuras geradas aparecem com o chip “Pendente”." },
+  { f:"Crie <strong>Internet</strong>: Despesa, Estimativa, R$ 50,00, Corrente QA, Contas, Mensal, com o dia de <em>hoje</em>. Crie <strong>Bônus</strong>: Receita, Automática, R$ 100,00, Corrente QA, Outras receitas, Mensal, também com o dia de hoje.", v:"Internet vence hoje e aparece no banner “A confirmar (1)” no Painel e em Lançamentos. Bônus entra confirmado sozinho: Consolidado sobe R$ 100,00 e ele não aparece no banner." },
+  { f:"No banner, ajuste o valor de Internet para 55,00 e clique <strong>Confirmar</strong>.", v:"Some do banner, vira confirmado no extrato com R$ 55,00 e o Consolidado cai R$ 55,00." },
+  { f:"Em Recorrências, <em>excluir</em> Internet e Bônus.", v:"Diálogo “Excluir esta recorrência? As ocorrências futuras pendentes somem; o histórico é mantido.”. As pendentes futuras somem; os lançamentos já confirmados ficam." },
+]},
+{ id:"09", titulo:"Cartão de crédito", intro:"Cartão fica fora do Consolidado. Compras caem na fatura do mês pela data de fechamento; parcelas caem em meses consecutivos. O <strong>Disponível</strong> desconta a fatura devida. Para o teste cair na fatura do mês atual, escolha um fechamento poucos dias à frente de hoje.", passos:[
+  { f:"Contas → <strong>+ Nova conta</strong> → Tipo <strong>Cartão de crédito</strong>. Nome <strong>Cartão QA</strong>, limite R$ 5.000,00, fechamento = dia de hoje + 3 (se passar de 28, use 28), vencimento = fechamento + 7 (dando a volta no mês se precisar). Criar.", v:"Ao escolher Cartão de crédito aparecem “Limite do cartão”, “Dia de fechamento” e “Dia de vencimento”. O cartão entra na seção <em>Cartões</em>, não em Ativos. O Consolidado não muda." },
+  { f:"Olhe o card do cartão em Contas.", v:"Mostra “Fatura atual”, “Limite usado”, “Fecha em Nd” e “Vence em Nd” (nunca negativos) e o link <strong>Faturas →</strong>." },
+  { f:"Quick-add: Despesa R$ 120,00, Compras, conta <strong>Cartão QA</strong>, hoje.", v:"Ao escolher o cartão aparece o seletor “Parcelas” (À vista, 2×, 3×…). Ele não aparece para contas de ativo. Salve “À vista”." },
+  { f:"Clique <strong>Faturas →</strong> no card do cartão.", v:"Indicadores “Fatura atual”, “Fecha em” e “Vence em” no topo. Tabela “Faturas” com Mês / Fecha · vence · status / Valor, uma fatura <em>Aberta</em> do mês atual com R$ 120,00, e uma régua dupla antes de “Total em aberto”." },
+  { f:"Quick-add: Despesa R$ 300,00, Compras, Cartão QA, Parcelas <strong>3×</strong>.", v:"Na página do cartão surgem 3 parcelas de R$ 100,00 em faturas de meses consecutivos; a soma é R$ 300,00. No extrato as 3 aparecem como confirmadas." },
+  { f:"Vá ao Painel.", v:"Em <em>A vencer</em>, “Faturas” lista a fatura do cartão. O Disponível desconta o valor devido da fatura atual (as parcelas dos meses seguintes não descontam). “Limite usado” no card do cartão reflete R$ 420,00." },
+  { f:"Na página do cartão, clique <strong>Pagar fatura</strong> sem escolher conta; depois escolha Corrente QA e confirme.", v:"Sem conta: “Selecione a conta de origem.”. Com conta: diálogo “Pagar R$ 220,00 desta fatura?” com o botão <strong>Pagar</strong>. A fatura vira <em>Paga</em>, Corrente QA cai R$ 220,00, o Disponível sobe de volta e no extrato aparece o par de transferência (saída na corrente, entrada no cartão)." },
+  { f:"Clique <strong>Editar</strong> no cartão.", v:"A folha permite alterar limite, dia de fechamento e dia de vencimento." },
+]},
+{ id:"10", titulo:"Orçamento", intro:"Orçamento é por categoria de despesa. <strong>Realizado</strong> conta o que já foi confirmado no mês; <strong>projetado</strong> soma também o pendente. Você vai usar Compras (que já tem R$ 420,00 no cartão) e Lazer (que tem R$ 80,00 pendentes).", passos:[
+  { f:"Vá em <strong>Orçamento</strong>.", v:"Lista só as categorias de despesa (Salário e Outras receitas não aparecem), cada uma com um campo R$ e um botão <strong>Salvar</strong>." },
+  { f:"Em Compras, digite 500,00 e Salvar.", v:"Aparece um medidor em latão em torno de 84%, sem chip." },
+  { f:"Mude Compras para 400,00 e Salvar.", v:"O medidor fica vermelho-quente e surge o chip <strong>Estourado</strong>." },
+  { f:"Em Lazer, digite 50,00 e Salvar.", v:"Realizado continua R$ 0,00, mas o projetado inclui os R$ 80,00 pendentes: chip neutro <strong>Projeção acima</strong>, sem amarelo." },
+  { f:"Painel → “Orçado × gasto”.", v:"As mesmas barras e chips de Compras e Lazer." },
+  { f:"Painel → “Categoria no tempo”: troque a categoria no seletor.", v:"O gráfico mostra o gasto mês a mês da categoria escolhida." },
+  { f:"Em Orçamento, apague o valor de Lazer (0 ou vazio) e Salvar.", v:"O orçamento é removido e a linha volta sem medidor." },
+]},
+{ id:"11", titulo:"Caixinhas", intro:"Caixinha é reserva virtual: não muda o Consolidado nem a projeção, mas <strong>desconta do Disponível</strong>. A contribuição mensal entra sozinha, inclusive no mês de criação, até bater a meta.", passos:[
+  { f:"Vá em <strong>Caixinhas</strong>.", v:"Botão <strong>+ Nova caixinha</strong> e o convite “Crie sua primeira caixinha para reservar dinheiro para custos como IPVA e seguro.”." },
+  { f:"Crie <strong>IPVA</strong>: meta 1.200,00, contribuição mensal 100,00.", v:"Card com medidor e saldo R$ 100,00: a contribuição deste mês entrou sozinha. No Painel, o Disponível cai R$ 100,00 (sublabel “após faturas e caixinhas”) e o Consolidado não muda." },
+  { f:"<strong>Contribuir</strong> R$ 50,00.", v:"Saldo R$ 150,00; o Disponível cai mais R$ 50,00." },
+  { f:"<strong>Resgatar</strong> R$ 999,00.", v:"Bloqueado com “Saldo insuficiente na caixinha”." },
+  { f:"<strong>Resgatar</strong> R$ 30,00.", v:"Saldo R$ 120,00; o Disponível sobe R$ 30,00." },
+  { f:"Clique no card de IPVA.", v:"“Extrato de IPVA” com os rótulos Automática (com o mês de competência, ex.: set/2026), Aporte e Resgate. Aporte e resgate nas cores fria e quente. Há um botão “Fechar extrato”." },
+  { f:"<em>editar</em> IPVA e mude a contribuição mensal para 0.", v:"A caixinha ganha o estado <em>pausada</em>." },
+  { f:"Crie <strong>Viagem</strong>: meta 100,00, mensal 100,00, “Já tenho guardado” 100,00.", v:"Nasce completa (100%); nenhuma contribuição extra passa da meta." },
+  { f:"<em>excluir</em> Viagem.", v:"Diálogo “Excluir a caixinha Viagem” com confirmação. Ao confirmar, o Disponível volta." },
+  { f:"Painel.", v:"Consolidado e “Projeção · 12 meses” não mudaram com nada disso." },
+]},
+{ id:"12", titulo:"Painel completo", intro:"Agora que há dados de tudo, confira o Painel como um todo: faixa de indicadores e três seções nomeadas, com grade no desktop e uma coluna no celular.", passos:[
+  { f:"Olhe o topo do Painel.", v:"Banner “A confirmar” só se houver pendência. Faixa de 3 indicadores: <strong>Disponível</strong> em destaque (“após faturas e caixinhas”), Consolidado e Previsto fim do mês." },
+  { f:"Seção <strong>Fluxo</strong>.", v:"“Projeção · 12 meses” (gráfico de área) e “Entradas e saídas” (Entrada, Saída, Saldo do mês). No desktop, 2 colunas.", tags:["desktop","celular"] },
+  { f:"Seção <strong>Para onde vai o dinheiro</strong>.", v:"“Gastos por categoria” (donut com ranking), “Orçado × gasto” e “Categoria no tempo”. No desktop, 3 colunas.", tags:["desktop","celular"] },
+  { f:"Seção <strong>A vencer</strong>.", v:"“Lançamentos futuros” e “Faturas”. No desktop, 2 colunas. No celular tudo em uma coluna, na mesma ordem.", tags:["desktop","celular"] },
+  { f:"Clique em uma fatia ou linha do donut.", v:"Abre Lançamentos filtrado pela categoria com Status Todos. “Sem categoria” não navega." },
+  { f:"Passe o mouse sobre os três gráficos, nos dois temas.", v:"Tooltips legíveis; fatias vizinhas distinguíveis; eixos e legendas visíveis no escuro.", tags:["temas"] },
+]},
+{ id:"13", titulo:"Perfil, tema e sessão", intro:"Perfil é um bloco único. O tema é preferência do dispositivo (cookie), com três estados, e <strong>Sair</strong> também limpa o cache do PWA.", passos:[
+  { f:"Vá em <strong>Perfil</strong>.", v:"Foto, nome e e-mail do Google; seção “Tema” com Claro / Escuro / Sistema; seção “Sessão” com <strong>Sair</strong> em tratamento destrutivo (não é o botão primário). No rodapé, “App Finanças v0.1.0”." },
+  { f:"Escolha <strong>Escuro</strong> e recarregue a página.", v:"O app inteiro escurece na hora. Ao recarregar, não pisca claro antes de ficar escuro. No celular, a barra de status acompanha.", tags:["celular"] },
+  { f:"Escolha <strong>Claro</strong> e recarregue.", v:"Idem, sem piscar." },
+  { f:"Escolha <strong>Sistema</strong> e troque o tema do Windows (Configurações → Personalização → Cores).", v:"O app acompanha o sistema. Comportamento conhecido: logo depois de trocar <em>para</em> Sistema pode ser preciso recarregar uma vez para ele começar a seguir o SO." },
+  { f:"Clique <strong>Sair</strong>.", v:"“Saindo…” e volta para <code>/login</code>. Abrir <code>/dashboard</code> redireciona para o login. Entre de novo para continuar." },
+]},
+{ id:"14", titulo:"PWA e offline", intro:"Só em produção (<code>npm start</code>). O app é instalável, guarda as telas visitadas e mostra um banner neutro quando fica sem rede. Sair apaga o cache.", passos:[
+  { f:"No Chrome, procure o ícone de instalar na barra de endereço e instale.", v:"Abre como app com janela própria e ícone próprio (não um screenshot da página)." },
+  { f:"No app instalado, visite Painel, Lançamentos e Contas.", v:"Tudo normal." },
+  { f:"DevTools → Network → <strong>Offline</strong> (ou modo avião) e recarregue as três telas.", v:"As telas aparecem com o banner “Sem conexão — dados podem estar desatualizados”, em tom neutro (não amarelo).", tags:["temas"] },
+  { f:"Ainda offline, abra uma tela que você <em>não</em> visitou nesta sessão, por exemplo Orçamento.", v:"Cai em <code>/~offline</code>: “Você está sem conexão” e “Esta tela ainda não tem cópia salva neste dispositivo.”, com o botão <strong>Tentar de novo</strong>, na mesma moldura do login." },
+  { f:"Ainda offline, abra o quick-add e tente salvar um lançamento.", v:"“Sem conexão. Tente novamente.” dentro da folha, que continua aberta." },
+  { f:"Volte online e clique <strong>Tentar de novo</strong>.", v:"A tela carrega." },
+  { f:"Clique <strong>Sair</strong>, fique offline e abra <code>/dashboard</code>.", v:"Não aparece nenhuma tela financeira vinda do cache. Sair limpou tudo." },
+  { f:"iPhone: no Safari, Compartilhar → Adicionar à Tela de Início, e abra pelo ícone.", v:"Ícone correto na tela inicial; a barra inferior tem respiro acima do indicador de início; a barra de status segue o tema.", tags:["opcional","celular"] },
+  { f:"Android: instale pelo Chrome.", v:"Instala e abre em janela própria.", tags:["opcional","celular"] },
+]},
+{ id:"15", titulo:"Checagem visual do redesign", intro:"Uma passada só de olho, <strong>nos dois temas e nos dois tamanhos</strong>, pelas telas que você já usou. A referência do sistema visual está em <code>docs/design/referencia-visual.html</code>.", passos:[
+  { v:"O texto é Geist, não Arial. Compare com a referência lado a lado.", tags:["temas"] },
+  { v:"Nenhum azul, verde ou vermelho da paleta antiga sobrou: ação é latão, entrada é fria, saída é quente.", tags:["temas"] },
+  { v:"Todo valor negativo tem o sinal − explícito. Um screenshot em escala de cinza continua legível.", tags:["temas"] },
+  { v:"No escuro, negativos e centavos são legíveis no extrato, nas faturas e nos cards.", tags:["temas"] },
+  { v:"Orçamento: medidor em latão; estourado em vermelho-quente com o chip “Estourado”; “Projeção acima” neutro. Nenhum amarelo.", tags:["temas"] },
+  { v:"Caixinhas: cards com medidor; no extrato interno, aporte e resgate nos eixos frio e quente.", tags:["temas"] },
+  { v:"Categorias: subcategoria marcada por fio de indentação, não por caixa dentro de caixa." },
+  { v:"Espaços: cada espaço com o quadradinho da cor do tipo, igual ao do seletor." },
+  { v:"Login, Onboarding, Convite e Offline compartilham a mesma moldura centrada com a marca em latão.", tags:["temas"] },
+  { v:"No desktop não há espaço morto abaixo do conteúdo (a barra inferior não existe lá). No celular a barra inferior continua com 5 slots e o + central em latão.", tags:["desktop","celular"] },
+]},
+];
+
+const NAO_E_BUG = [
+  "<strong>Caixinha que volta do zero ou da pausa</strong> materializa de uma vez os meses parados, capados pela meta. É decisão de produto, igual a “app fechado N meses lança N meses”.",
+  "<strong>Bolinha da categoria no extrato</strong> usa a cor que você escolheu; a fatia do donut usa a rampa do sistema. As duas podem diferir para a mesma categoria.",
+  "<strong>Recorrência criada hoje</strong> só gera ocorrências de hoje em diante. Meses passados não aparecem.",
+  "<strong>Parcelas de meses futuros</strong> não descontam do Disponível. Só a fatura devida desconta.",
+  "<strong>Não existe transferência entre contas</strong> na interface. A única transferência é a gerada pelo pagamento de fatura.",
+  "<strong>O extrato não tem editar/excluir por linha.</strong> Ficou fora do MVP.",
+  "<strong>Convite é só link.</strong> Não há envio de e-mail; o caminho <code>/invite/&lt;token&gt;</code> é copiado à mão.",
+  "<strong>Tecla N dentro de um campo</strong> não abre o quick-add, de propósito.",
+  "<strong>Trocar para “Sistema”</strong> pode exigir um reload para o app começar a seguir o tema do SO.",
+  "<strong>Lançamentos perto da meia-noite</strong> são agrupados pelo dia de São Paulo, não pelo relógio do navegador.",
+  "<strong>“Sem categoria” no donut</strong> não navega, porque o extrato não tem esse filtro.",
+];
+
+/* ————————————————————————————————————————————————————————————————
+   Estado
+———————————————————————————————————————————————————————————————— */
+const KEY = "financas-guia-testes-v1";
+const KEY_TEMA = "financas-guia-tema";
+let estado = {};
+let atualizadoEm = "";
+try { estado = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; atualizadoEm = localStorage.getItem(KEY+"-em") || ""; } catch { estado = {}; }
+/* marcar=false: só espelha no navegador (usado ao adotar um estado vindo da sincronização) */
+function salvar(marcar = true){
+  if (marcar) atualizadoEm = new Date().toISOString();
+  try { localStorage.setItem(KEY, JSON.stringify(estado)); localStorage.setItem(KEY+"-em", atualizadoEm); } catch {}
+  if (marcar) agendarPush();
+}
+function temMarcacao(){ return Object.values(estado).some(x => x && (x.s || (x.obs && x.obs.trim()))); }
+function st(id){ return estado[id] || (estado[id] = { s:null, obs:"" }); }
+
+const TODOS = [];
+ETAPAS.forEach(e => e.passos.forEach((p, i) => { p.id = `${e.id}.${i+1}`; p.etapa = e; TODOS.push(p); }));
+
+const TAG_LABEL = { desktop:"desktop", celular:"celular", temas:"2 temas", opcional:"opcional" };
+function chips(tags){ return (tags||[]).map(t => `<span class="chip ${t}">${TAG_LABEL[t]}</span>`).join(""); }
+
+/* ————————————————————————————————————————————————————————————————
+   Render
+———————————————————————————————————————————————————————————————— */
+const main = document.getElementById("main");
+const trilho = document.getElementById("trilho");
+
+function render(){
+  let html = "";
+  for (const e of ETAPAS){
+    html += `<section class="etapa" id="e${e.id}" data-etapa="${e.id}">
+      <header><span class="num">${e.id}</span><h2>${e.titulo}</h2><span class="cnt" data-cnt="${e.id}"></span></header>
+      <p class="intro">${e.intro}</p>`;
+    for (const p of e.passos){
+      const s = st(p.id);
+      html += `<article class="passo" id="p${p.id.replace(".","-")}" data-id="${p.id}">
+        <span class="id">${p.id}</span>
+        <div class="txt">
+          ${p.f ? `<p class="faca"><span class="lab">Faça</span>${p.f}</p>` : ""}
+          ${p.v ? `<p class="veja"><span class="lab">Veja</span>${p.v}</p>` : ""}
+          ${p.tags && p.tags.length ? `<div class="chips">${chips(p.tags)}</div>` : ""}
+        </div>
+        <div class="ctl" role="group" aria-label="Resultado do passo ${p.id}">
+          <button type="button" class="btn sm ok" data-set="ok" aria-pressed="${s.s==="ok"}">Passou</button>
+          <button type="button" class="btn sm fail" data-set="fail" aria-pressed="${s.s==="fail"}">Falhou</button>
+          <button type="button" class="btn sm skip" data-set="skip" aria-pressed="${s.s==="skip"}">Pular</button>
+          <button type="button" class="btn sm obs ${s.obs ? "tem" : ""}" data-obs aria-expanded="false">obs</button>
+        </div>
+        <div class="obsbox ${s.obs ? "aberta" : ""}">
+          <label class="mlabel" for="obs-${p.id}">Observação</label>
+          <textarea id="obs-${p.id}" placeholder="O que você viu, mensagem de erro, passo que divergiu…">${escapeHtml(s.obs)}</textarea>
+        </div>
+      </article>`;
+    }
+    html += `</section>`;
+  }
+  html += `<section class="etapa" id="e16"><header><span class="num">16</span><h2>O que não é bug</h2></header>
+    <p class="intro">Comportamentos decididos de propósito. Se você ver um destes, não precisa reportar.</p>
+    <div class="bloco"><ul>${NAO_E_BUG.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <p class="vazio" id="vazio">Tudo marcado. Nada pendente nas etapas.</p>
+  </section>`;
+  main.innerHTML = html;
+
+  trilho.innerHTML = `<span class="mlabel">Etapas</span>` +
+    ETAPAS.map(e => `<a href="#e${e.id}" data-nav="${e.id}"><span class="num">${e.id}</span><span>${e.titulo}</span><span class="cnt" data-navcnt="${e.id}"></span><span class="meter"><i data-meter="${e.id}"></i></span></a>`).join("") +
+    `<a href="#e16" data-nav="16"><span class="num">16</span><span>O que não é bug</span></a>` +
+    `<label class="filtro"><input type="checkbox" id="soPendentes"> Mostrar só pendentes</label>`;
+
+  document.getElementById("soPendentes").checked = localStorage.getItem(KEY+"-filtro") === "1";
+  atualizarTudo();
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function atualizarPasso(id){
+  const p = document.querySelector(`.passo[data-id="${id}"]`);
+  if (!p) return;
+  const s = st(id);
+  p.classList.toggle("ok", s.s==="ok");
+  p.classList.toggle("fail", s.s==="fail");
+  p.classList.toggle("skip", s.s==="skip");
+  p.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set===s.s)));
+  p.querySelector("[data-obs]").classList.toggle("tem", !!s.obs);
+  const so = document.getElementById("soPendentes")?.checked;
+  p.classList.toggle("escondido", !!so && s.s !== null && s.s !== "fail");
+}
+
+function atualizarTudo(){
+  let ok=0, fail=0, skip=0;
+  for (const e of ETAPAS){
+    let eo=0, ef=0, es=0;
+    for (const p of e.passos){
+      const s = st(p.id).s;
+      if (s==="ok") eo++; else if (s==="fail") ef++; else if (s==="skip") es++;
+      atualizarPasso(p.id);
+    }
+    ok+=eo; fail+=ef; skip+=es;
+    const n = e.passos.length, feitos = eo+ef+es;
+    const txt = `${feitos}/${n}`;
+    document.querySelector(`[data-cnt="${e.id}"]`).textContent = txt;
+    document.querySelector(`[data-navcnt="${e.id}"]`).textContent = txt;
+    const m = document.querySelector(`[data-meter="${e.id}"]`);
+    m.style.width = Math.round(100*feitos/n) + "%";
+    m.classList.toggle("fail", ef>0);
+  }
+  const total = TODOS.length, restam = total-ok-fail-skip;
+  document.getElementById("kRestam").innerHTML = `${restam}<span class="de">de ${total}</span>`;
+  document.getElementById("kOk").textContent = ok;
+  document.getElementById("kFail").textContent = fail;
+  document.getElementById("kSkip").textContent = skip;
+  const sub = document.getElementById("kSub");
+  if (ok+fail+skip===0) sub.textContent = "nenhum passo marcado ainda";
+  else if (restam===0) sub.textContent = fail ? `terminado, com ${fail} falha${fail>1?"s":""}` : "terminado, sem falhas";
+  else sub.textContent = `${Math.round(100*(ok+fail+skip)/total)}% percorrido`;
+  document.getElementById("vazio").style.display = (document.getElementById("soPendentes")?.checked && restam===0 && fail===0) ? "block" : "none";
+}
+
+/* ————————————————————————————————————————————————————————————————
+   Eventos
+———————————————————————————————————————————————————————————————— */
+main.addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const art = b.closest(".passo"); if (!art) return;
+  const id = art.dataset.id, s = st(id);
+  if (b.dataset.set){
+    s.s = (s.s === b.dataset.set) ? null : b.dataset.set;
+    if (s.s === "fail"){ art.querySelector(".obsbox").classList.add("aberta"); setTimeout(() => art.querySelector("textarea").focus(), 0); }
+    salvar(); atualizarTudo();
+  } else if (b.hasAttribute("data-obs")){
+    const box = art.querySelector(".obsbox");
+    const aberta = box.classList.toggle("aberta");
+    b.setAttribute("aria-expanded", String(aberta));
+    if (aberta) art.querySelector("textarea").focus();
+  }
+});
+main.addEventListener("input", ev => {
+  const t = ev.target; if (t.tagName !== "TEXTAREA") return;
+  const art = t.closest(".passo"); const s = st(art.dataset.id);
+  s.obs = t.value; salvar(); atualizarPasso(art.dataset.id);
+});
+
+trilho.addEventListener("change", ev => {
+  if (ev.target.id === "soPendentes"){ localStorage.setItem(KEY+"-filtro", ev.target.checked ? "1" : "0"); atualizarTudo(); }
+});
+
+/* etapa ativa no trilho conforme a rolagem */
+const io = ("IntersectionObserver" in window) ? new IntersectionObserver(entries => {
+  for (const en of entries){ if (en.isIntersecting){
+    trilho.querySelectorAll("a").forEach(a => a.classList.toggle("ativo", a.dataset.nav === en.target.dataset.etapa || (en.target.id==="e16" && a.dataset.nav==="16")));
+  }}
+}, { rootMargin:"-45% 0px -50% 0px" }) : null;
+
+/* ————————————————————————————————————————————————————————————————
+   Relatório
+———————————————————————————————————————————————————————————————— */
+function textoPlano(html){ const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g," ").trim(); }
+function gerarRelatorio(){
+  let ok=0, fail=0, skip=0;
+  TODOS.forEach(p => { const s = st(p.id).s; if (s==="ok") ok++; else if (s==="fail") fail++; else if (s==="skip") skip++; });
+  const total = TODOS.length, restam = total-ok-fail-skip;
+  const agora = new Date();
+  const data = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+  const L = [];
+  L.push(`Relatório do guia de testes — App Finanças — ${data}`);
+  L.push(`Passou ${ok} · Falhou ${fail} · Pulados ${skip} · Restam ${restam} (de ${total})`);
+  L.push("");
+  const falhas = TODOS.filter(p => st(p.id).s==="fail");
+  L.push(`FALHAS (${falhas.length})`);
+  if (!falhas.length) L.push("  nenhuma");
+  for (const p of falhas){
+    L.push(`[${p.id}] ${p.etapa.titulo}`);
+    if (p.f) L.push(`  fiz: ${textoPlano(p.f)}`);
+    if (p.v) L.push(`  esperado: ${textoPlano(p.v)}`);
+    L.push(`  vi: ${st(p.id).obs.trim() || "(sem observação)"}`);
+    L.push("");
+  }
+  const obsOk = TODOS.filter(p => st(p.id).s!=="fail" && st(p.id).obs.trim());
+  if (obsOk.length){
+    L.push(`OBSERVAÇÕES EM PASSOS QUE NÃO FALHARAM (${obsOk.length})`);
+    for (const p of obsOk){ L.push(`[${p.id}] ${p.etapa.titulo} · ${st(p.id).s==="ok"?"passou":st(p.id).s==="skip"?"pulado":"não marcado"}`); L.push(`  ${st(p.id).obs.trim()}`); }
+    L.push("");
+  }
+  const pulados = TODOS.filter(p => st(p.id).s==="skip");
+  if (pulados.length){ L.push(`PULADOS (${pulados.length})`); L.push("  " + pulados.map(p => p.id).join(", ")); L.push(""); }
+  if (restam){ L.push(`NÃO MARCADOS (${restam})`); L.push("  " + TODOS.filter(p => st(p.id).s===null).map(p => p.id).join(", ")); }
+  return L.join("\n").trimEnd() + "\n";
+}
+
+const dlgRel = document.getElementById("dlgRelatorio");
+const txtRel = document.getElementById("txtRelatorio");
+const aviso = document.getElementById("avisoCopiado");
+document.getElementById("btnRelatorio").addEventListener("click", async () => {
+  txtRel.value = gerarRelatorio(); aviso.hidden = true;
+  abrir(dlgRel); txtRel.focus(); txtRel.select();
+});
+document.getElementById("btnFecharRel").addEventListener("click", () => fechar(dlgRel));
+document.getElementById("btnCopiar").addEventListener("click", async () => {
+  let feito = false;
+  try { await navigator.clipboard.writeText(txtRel.value); feito = true; } catch {}
+  if (!feito){ try { txtRel.focus(); txtRel.select(); feito = document.execCommand("copy"); } catch {} }
+  aviso.textContent = feito ? "Copiado." : "Não deu para copiar automaticamente: o texto está selecionado, use Ctrl+C.";
+  aviso.hidden = false;
+});
+
+/* limpar */
+const dlgLimpar = document.getElementById("dlgLimpar");
+document.getElementById("btnLimpar").addEventListener("click", () => abrir(dlgLimpar));
+document.getElementById("btnCancelLimpar").addEventListener("click", () => fechar(dlgLimpar));
+document.getElementById("btnConfirmLimpar").addEventListener("click", () => {
+  estado = {}; salvar(); fechar(dlgLimpar); render(); observar();
+});
+
+function observar(){ if (io) document.querySelectorAll(".etapa").forEach(s => io.observe(s)); }
+function abrir(d){ if (d.showModal) d.showModal(); else d.setAttribute("open",""); }
+function fechar(d){ if (d.close) d.close(); else d.removeAttribute("open"); }
+render(); observar();
+
+/* @tema-inicio
+   Tema: mesmo modelo do app (claro / escuro / sistema). Só no arquivo local: no
+   artefato hospedado quem manda é o tema do visualizador, e este bloco é removido. */
+function temaSalvo(){ try { return localStorage.getItem(KEY_TEMA) || "system"; } catch { return "system"; } }
+function aplicarTema(){
+  const t = temaSalvo();
+  document.documentElement.classList.toggle("dark", t === "dark");
+  document.documentElement.classList.toggle("light", t === "light");
+  document.querySelectorAll("[data-tema]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tema === t)));
+}
+document.querySelectorAll("[data-tema]").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem(KEY_TEMA, b.dataset.tema); } catch {} aplicarTema(); }));
+aplicarTema();
+/* @tema-fim */
+
+/* ————————————————————————————————————————————————————————————————
+   Sincronização opcional (só quando hospedado como artefato, via claude.use("db")).
+   Fora do visualizador não existe window.claude e o guia fica só no navegador.
+   Um único documento guia/estado: { v, passos, atualizadoEm }. O mais recente vence.
+———————————————————————————————————————————————————————————————— */
+const syncEl = document.getElementById("sync");
+let docRef = null, pushTimer = null;
+function statusSync(t){ if (!syncEl) return; syncEl.hidden = !t; syncEl.textContent = t || ""; }
+function hora(iso){ try { return new Date(iso).toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" }); } catch { return ""; } }
+function agendarPush(){ if (!docRef) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 600); }
+async function push(){
+  if (!docRef) return;
+  statusSync("sincronizando…");
+  try { await docRef.set({ v:1, passos: estado, atualizadoEm }); statusSync("sincronizado " + hora(atualizadoEm)); }
+  catch { statusSync("salvo só neste navegador"); }
+}
+function adotarRemoto(remoto){
+  /* snapshots vêm congelados: clonar antes de editar */
+  estado = remoto.passos && typeof remoto.passos === "object" ? JSON.parse(JSON.stringify(remoto.passos)) : {};
+  atualizadoEm = typeof remoto.atualizadoEm === "string" ? remoto.atualizadoEm : "";
+  salvar(false); render(); observar();
+}
+if (window.claude && typeof window.claude.use === "function"){
+  statusSync("conectando…");
+  window.claude.use("db").then(db => {
+    if (!db){ statusSync(""); return; }
+    docRef = db.doc("guia/estado");
+    docRef.onSnapshot(snap => {
+      if (snap.metadata && snap.metadata.hasPendingWrites) return; /* eco da própria escrita */
+      if (!snap.exists){ if (temMarcacao()) push(); else statusSync("sincronizado"); return; }
+      const remoto = snap.data() || {};
+      const em = typeof remoto.atualizadoEm === "string" ? remoto.atualizadoEm : "";
+      if (em === atualizadoEm){ statusSync("sincronizado " + hora(em)); return; }
+      if (em > atualizadoEm){ adotarRemoto(remoto); statusSync("sincronizado " + hora(em)); }
+      else push();
+    }, () => { docRef = null; statusSync("salvo só neste navegador"); });
+  }).catch(() => statusSync(""));
+}
+</script>
+</body>
+</html>
