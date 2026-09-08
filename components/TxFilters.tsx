@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import type { AccountWithBalance } from "@/lib/data/accounts";
 import type { CategoryNode } from "@/lib/domain/categoryTree";
@@ -31,17 +32,26 @@ export function TxFilters({ accounts, expenseCategories, incomeCategories, curre
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // `searchParams` (e window.location) só refletem a URL depois que a navegação termina:
+  // trocar dois filtros em sequência perdia o primeiro. O ref guarda o que já foi pedido.
+  const pendente = useRef<URLSearchParams | null>(null);
+  useEffect(() => {
+    pendente.current = null; // a URL alcançou o pedido
+  }, [searchParams]);
+
   function update(key: string, value: string) {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams((pendente.current ?? searchParams).toString());
     if (value) {
       params.set(key, value);
     } else {
       params.delete(key);
     }
+    pendente.current = params;
     router.push(pathname + "?" + params.toString());
   }
 
   function clear() {
+    pendente.current = new URLSearchParams();
     router.push(pathname);
   }
 

@@ -196,8 +196,9 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
 
       {/* Type */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">Tipo</label>
+        <label htmlFor="cat-type" className="mb-1 block text-xs font-medium text-muted-foreground">Tipo</label>
         <select
+          id="cat-type"
           value={type}
           onChange={(e) => {
             setType(e.target.value as TxType);
@@ -212,8 +213,9 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
 
       {/* Name */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">Nome</label>
+        <label htmlFor="cat-name" className="mb-1 block text-xs font-medium text-muted-foreground">Nome</label>
         <input
+          id="cat-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -228,10 +230,11 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
 
       {/* Parent */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+        <label htmlFor="cat-parent" className="mb-1 block text-xs font-medium text-muted-foreground">
           Categoria pai (opcional)
         </label>
         <select
+          id="cat-parent"
           value={parentId}
           onChange={(e) => setParentId(e.target.value)}
           className="field"
@@ -249,10 +252,11 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
       {/* Icon + Color */}
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="cat-icon" className="mb-1 block text-xs font-medium text-muted-foreground">
             Ícone (emoji, opcional)
           </label>
           <input
+            id="cat-icon"
             type="text"
             value={icon}
             onChange={(e) => setIcon(e.target.value)}
@@ -262,8 +266,9 @@ function CreateForm({ expenseTree, incomeTree, onDone }: CreateFormProps) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Cor</label>
+          <label htmlFor="cat-color" className="mb-1 block text-xs font-medium text-muted-foreground">Cor</label>
           <input
+            id="cat-color"
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
@@ -382,8 +387,9 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-foreground">Nome</label>
+            <label htmlFor="cat-edit-name" className="mb-1 block text-sm font-medium text-foreground">Nome</label>
             <input
+              id="cat-edit-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -393,10 +399,11 @@ function EditSheet({ editState, sameTypeTree, onDone }: EditSheetProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-foreground">
+            <label htmlFor="cat-edit-parent" className="mb-1 block text-sm font-medium text-foreground">
               Categoria pai (opcional)
             </label>
             <select
+              id="cat-edit-parent"
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
               className="field"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Numpad } from "@/components/Numpad";
@@ -64,9 +64,15 @@ export function QuickAddSheet({
   const selectedAccount = accounts.find((a) => a.id === accountId);
   const isCard = selectedAccount?.type === "CREDIT_CARD" && type === "EXPENSE";
 
+  // `accounts` é um array novo a cada render do servidor: se entrasse nas deps, um
+  // router.refresh() com a folha aberta (ex.: "+ nova" categoria) zeraria valor e seleção.
+  const accountsRef = useRef(accounts);
+  accountsRef.current = accounts;
+
   // Prefill defaults on open
   useEffect(() => {
     if (!open) return;
+    const accounts = accountsRef.current;
     setDigits("0");
     setType("EXPENSE");
     setDate(todaySP());
@@ -86,7 +92,7 @@ export function QuickAddSheet({
     } else {
       setCategoryId("");
     }
-  }, [open, workspaceId, accounts]);
+  }, [open, workspaceId]);
 
   const mutation = useMutation<
     ActionResult<{ id: string } | { count: number }>,

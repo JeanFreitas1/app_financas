@@ -2,7 +2,7 @@ import "server-only";
 import type { PrismaClient, InvoiceStatus, AccountType } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
 import { todayInSP } from "../validation/_shared";
-import { invoiceMonthForPurchase, summarizeCard } from "../domain/cardInvoice";
+import { invoiceMonthForPurchase, summarizeCard, closingDateFor, dueDateFor } from "../domain/cardInvoice";
 
 export type CardInvoiceRow = {
   id: string;
@@ -57,14 +57,18 @@ export async function cardDerivedWith(
       invs.map((r) => ({ month: r.month, status: r.status, totalCents: r.totalCents })),
       currentMonth,
     );
+    // Sem fatura no ciclo (cartão recém-criado) as datas vêm da configuração do cartão:
+    // o card mostra "Fecha em Nd · Vence em Nd" desde o primeiro dia, nunca negativos.
     const currentInv = invs.find((r) => r.month === currentMonth);
+    const closingDate = currentInv?.closingDate ?? closingDateFor(currentMonth, card.closingDay);
+    const dueDate = currentInv?.dueDate ?? dueDateFor(currentMonth, card.closingDay, card.dueDay);
     map.set(card.id, {
       accountId: card.id,
       currentInvoiceCents,
       invoiceDueCents: dueCents,
       creditUsedCents: usedCents,
-      daysToClosing: currentInv ? Math.max(0, Math.ceil((currentInv.closingDate.getTime() - today.getTime()) / DAY_MS)) : null,
-      daysToDue: currentInv ? Math.ceil((currentInv.dueDate.getTime() - today.getTime()) / DAY_MS) : null,
+      daysToClosing: Math.max(0, Math.ceil((closingDate.getTime() - today.getTime()) / DAY_MS)),
+      daysToDue: Math.max(0, Math.ceil((dueDate.getTime() - today.getTime()) / DAY_MS)),
     });
   }
   return map;
