@@ -3,7 +3,7 @@ import { seedTwoWorkspaces, WS_A } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
 import { ensureInvoiceForPurchaseWith, matureCardInvoices } from "../../lib/cardInvoice/generate";
 import { noonSP } from "../../lib/domain/recurrence";
-import { todayInSP } from "../../lib/validation/_shared";
+import { todayInSP } from "../../lib/date";
 
 beforeEach(async () => {
   await seedTwoWorkspaces();

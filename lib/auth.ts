@@ -25,7 +25,7 @@ export async function bootstrapPersonalWorkspace(userId: string): Promise<void> 
     return; // outra request já criou (e semeará) — não semear aqui
   }
   try {
-    await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
+    await withWorkspace(ws.id, (db) => seedDefaultCategories(db));
   } catch (e) {
     // Falha ruidosa: erro claro no fluxo do 1º login em vez de 500 opaco.
     // O count-guard acima NÃO re-seeda em logins seguintes (decisão da Fase 6).

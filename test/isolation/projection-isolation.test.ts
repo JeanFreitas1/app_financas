@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { seedTwoWorkspaces, WS_A, WS_B } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
-import { todayInSP } from "../../lib/validation/_shared";
+import { todayInSP } from "../../lib/date";
 import { getProjection, getBalanceWithForecast, getCashflow } from "../../lib/data/projection";
 
 beforeEach(async () => {

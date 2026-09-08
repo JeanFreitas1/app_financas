@@ -6,7 +6,7 @@ import { invoiceDueCentsWith } from "./cardInvoices";
 import { reservedCentsWith } from "./sinkingFunds";
 import { signedAmountCents } from "../domain/balance";
 import { monthlyProjection, nextMonthKeys, monthKeyOf, type MonthlyPoint } from "../domain/projection";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 
 export type UpcomingItem = {
   id: string;

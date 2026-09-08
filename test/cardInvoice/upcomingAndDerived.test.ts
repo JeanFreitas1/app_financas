@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { seedTwoWorkspaces } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
 import { getUpcomingInvoices, cardDerivedWith } from "../../lib/data/cardInvoices";
-import { todayInSP } from "../../lib/validation/_shared";
+import { todayInSP } from "../../lib/date";
 
 let WS_A = "";
 

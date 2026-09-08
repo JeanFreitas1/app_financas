@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRecurringRule, deleteRecurringRule } from "@/lib/actions/recurring";
+import { todayInSP } from "@/lib/date";
 import { callAction } from "@/lib/client/callAction";
 import { reaisToCents } from "@/lib/money";
 import { Valor } from "@/components/Valor";
@@ -35,10 +36,6 @@ function kindOf(r: RuleRow): Kind {
   return r.isEstimate ? "ESTIMATIVA" : "FIXA_CONFIRMO";
 }
 
-function todaySP(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-}
-
 export function RecurringManager({ rules, accounts, categories }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -53,7 +50,7 @@ export function RecurringManager({ rules, accounts, categories }: Props) {
   const [categoryId, setCategoryId] = useState("");
   const [frequency, setFrequency] = useState<Freq>("MONTHLY");
   const [dayOfMonth, setDayOfMonth] = useState("10");
-  const [startDate, setStartDate] = useState(todaySP());
+  const [startDate, setStartDate] = useState(todayInSP());
 
   const cats = categories.filter((c) => c.type === type);
 

@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Numpad } from "@/components/Numpad";
 import { useQuickAdd } from "@/components/QuickAddContext";
 import { createTransaction } from "@/lib/actions/transactions";
+import { todayInSP } from "@/lib/date";
 import { createCategory } from "@/lib/actions/categories";
 import { callAction } from "@/lib/client/callAction";
 import { loadDefaults, saveDefaults } from "@/lib/quickadd-defaults";
@@ -35,10 +36,6 @@ interface QuickAddSheetProps {
   incomeCategories: CategoryOption[];
 }
 
-function todaySP(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-}
-
 export function QuickAddSheet({
   workspaceId,
   accounts,
@@ -53,7 +50,7 @@ export function QuickAddSheet({
   const [type, setType] = useState<TxType>("EXPENSE");
   const [categoryId, setCategoryId] = useState<string>("");
   const [accountId, setAccountId] = useState<string>("");
-  const [date, setDate] = useState(todaySP());
+  const [date, setDate] = useState(todayInSP());
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [installments, setInstallments] = useState(1);
   const [newCatOpen, setNewCatOpen] = useState(false);
@@ -75,7 +72,7 @@ export function QuickAddSheet({
     const accounts = accountsRef.current;
     setDigits("0");
     setType("EXPENSE");
-    setDate(todaySP());
+    setDate(todayInSP());
     setErrorMsg(null);
     setInstallments(1);
     setNewCatOpen(false);
@@ -314,7 +311,7 @@ export function QuickAddSheet({
               className="field w-auto"
             />
           </div>
-          {date > todaySP() && (
+          {date > todayInSP() && (
             <p className="mt-1 text-xs text-muted-foreground">Agendado — entra como pendente.</p>
           )}
 

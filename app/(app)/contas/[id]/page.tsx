@@ -6,14 +6,13 @@ import { matureCardInvoices } from "@/lib/cardInvoice/generate";
 import { InvoicePayButton } from "@/components/InvoicePayButton";
 import { Valor } from "@/components/Valor";
 import { SectionRule } from "@/components/SectionRule";
+import { formatData } from "@/lib/date";
 
 const STATUS_LABEL: Record<"OPEN" | "CLOSED" | "PAID", string> = {
   OPEN: "Aberta",
   CLOSED: "Fechada",
   PAID: "Paga",
 };
-
-const FMT = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
 
 export default async function CartaoDetalhePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -74,7 +73,7 @@ export default async function CartaoDetalhePage({ params }: { params: Promise<{ 
                   <td className="py-[var(--row-y)] pr-3 text-sm font-medium text-foreground">{inv.month}</td>
                   <td className="py-[var(--row-y)] pr-3 text-xs text-muted-foreground">
                     <div>
-                      Fecha {FMT.format(inv.closingDate)} · Vence {FMT.format(inv.dueDate)}
+                      Fecha {formatData(inv.closingDate)} · Vence {formatData(inv.dueDate)}
                       <span className="chip ml-1.5">{STATUS_LABEL[inv.status]}</span>
                     </div>
                     {inv.status !== "PAID" && inv.totalCents > 0 && (

@@ -1,20 +1,15 @@
 import type { PrismaClient } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP, monthKeySP } from "../date";
 import { planAutoContributions } from "../domain/sinkingFund";
 import { sinkingFundsWithBalanceWith } from "../data/sinkingFunds";
-
-/** "YYYY-MM" da data no fuso SP (createdAt é timestamp real, não meio-dia SP — precisa do Intl). */
-function monthKeySP(d: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d).slice(0, 7);
-}
 
 /**
  * NÚCLEO: materializa as contribuições AUTO pendentes de todas as caixinhas do espaço.
  * Idempotente: @@unique([fundId, monthKey]) + createMany({ skipDuplicates }) —
  * dois loads concorrentes não duplicam mês. Recebe `db` JÁ escopado; não abre transação.
  */
-export async function ensureSinkingFundContributionsWith(db: ScopedPrismaClient, workspaceId: string): Promise<void> {
+async function ensureSinkingFundContributionsWith(db: ScopedPrismaClient, workspaceId: string): Promise<void> {
   const funds = await sinkingFundsWithBalanceWith(db, workspaceId);
   if (funds.length === 0) return;
   // Último monthKey AUTO por caixinha (MAX lexicográfico funciona p/ "YYYY-MM").

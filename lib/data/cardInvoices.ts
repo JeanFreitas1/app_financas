@@ -1,7 +1,7 @@
 import "server-only";
 import type { PrismaClient, InvoiceStatus, AccountType } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 import { invoiceMonthForPurchase, summarizeCard, closingDateFor, dueDateFor } from "../domain/cardInvoice";
 
 export type CardInvoiceRow = {
@@ -16,7 +16,7 @@ export type CardInvoiceRow = {
 };
 
 /** NÚCLEO: todas as faturas do espaço com o total de DESPESAS somado por fatura. $queryRaw → workspaceId explícito. */
-export async function cardInvoiceRowsWith(db: ScopedPrismaClient, workspaceId: string): Promise<CardInvoiceRow[]> {
+async function cardInvoiceRowsWith(db: ScopedPrismaClient, workspaceId: string): Promise<CardInvoiceRow[]> {
   const rows = (await (db as unknown as PrismaClient).$queryRaw`
     SELECT ci.id, ci."accountId", a.name AS "cardName", ci.month,
            ci."closingDate", ci."dueDate", ci.status,

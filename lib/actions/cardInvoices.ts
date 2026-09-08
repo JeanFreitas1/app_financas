@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { defineAction } from "./defineAction";
 import { payCardInvoiceSchema } from "../validation/cardInvoices";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 
 export const payCardInvoice = defineAction(payCardInvoiceSchema, async (db, ctx, input) => {
   const invoice = await db.cardInvoice.findUnique({ where: { id: input.invoiceId } });

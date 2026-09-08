@@ -7,8 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ————————————————————————————————————————————————————————————————
-   Tokens: os mesmos do app (docs/design/referencia-visual.html, bloco :root,
-   e app/globals.css, bloco .dark). O guia veste a roupa do app de propósito.
+   Tokens do guia (paleta própria; os do app vivem em app/globals.css e as decisões
+   em docs/design/extrato.md).
 ———————————————————————————————————————————————————————————————— */
 :root{
   --background:#FBFAF6; --card:#FFFFFF; --muted:#F2EFE7;
@@ -277,7 +277,7 @@ const ETAPAS = [
 ]},
 { id:"02", titulo:"Login e primeiro acesso", intro:"O login usa o Google. O Auth.js foi atualizado em agosto e mexeu nos cookies de estado do OAuth: <strong>o login precisa fechar de ponta a ponta</strong>. No primeiro acesso o app cria sozinho o espaço <strong>Pessoal</strong> com 10 categorias.", passos:[
   { f:"Em uma janela anônima, abra <code>http://localhost:3000/dashboard</code> direto.", v:"Redireciona para <code>/login</code>." },
-  { f:"Observe a tela de login.", v:"Moldura centrada com a marca <strong>Finanças</strong> em latão, o texto “Suas finanças por espaços isolados.” e o botão <strong>Entrar com Google</strong>. Nada em azul.", tags:["temas"] },
+  { f:"Observe a tela de login.", v:"Moldura centrada com a marca <strong>Finanças</strong> em cobalto, o texto “Suas finanças por espaços isolados.” e o botão <strong>Entrar com Google</strong>.", tags:["temas"] },
   { f:"Clique em <strong>Entrar com Google</strong> e complete o OAuth.", v:"Cai em <code>/dashboard</code> autenticado, sem erro de <em>state</em>, <em>nonce</em> ou <em>PKCE</em>." },
   { f:"Confira o seletor de espaço (topo da sidebar no desktop; header no celular).", v:"O espaço ativo é <strong>Pessoal</strong>. Em Categorias há as 10 padrão: Alimentação, Transporte, Moradia, Contas, Saúde, Lazer, Compras, Educação, Salário, Outras receitas." },
   { f:"Vá em Perfil, clique <strong>Sair</strong> e entre de novo.", v:"Volta ao Painel; em Categorias não há nenhuma duplicada." },
@@ -285,10 +285,10 @@ const ETAPAS = [
 ]},
 { id:"03", titulo:"Layout e navegação", intro:"O app tem duas cascas: <strong>sidebar</strong> no desktop e <strong>barra inferior</strong> no celular. As duas leem a mesma lista de 9 destinos. Confira as duas.", passos:[
   { f:"Janela larga. Olhe a coluna da esquerda.", v:"Sidebar com o seletor de espaço no topo, depois <em>Principal</em> (Painel, Lançamentos, Contas), <em>Planejamento</em> (Orçamento, Caixinhas, Recorrências, Categorias) e um rodapé com Espaços e Perfil. Não existe “Mais” na sidebar, nem barra inferior, nem header de celular.", tags:["desktop"] },
-  { f:"Navegue pelos 9 destinos pela sidebar.", v:"O item da rota atual fica em latão e a marcação acompanha a navegação.", tags:["desktop"] },
+  { f:"Navegue pelos 9 destinos pela sidebar.", v:"O item da rota atual fica em cobalto e a marcação acompanha a navegação.", tags:["desktop"] },
   { f:"Alargue a janela ao máximo (1920px se puder).", v:"O conteúdo fica centralizado com no máximo 1280px de largura. Não estica até a borda.", tags:["desktop"] },
   { f:"Clique <strong>+ Novo lançamento</strong> no cabeçalho. Feche. Pressione a tecla <kbd>N</kbd>. Feche. Clique dentro de um campo de texto (por exemplo o filtro “De” em Lançamentos) e pressione <kbd>N</kbd>.", v:"O botão abre o quick-add; a tecla também abre; digitar N dentro de um campo não abre nada.", tags:["desktop"] },
-  { f:"Janela estreita.", v:"A sidebar some. Aparece um header com o seletor de espaço e uma barra inferior com 5 slots: Início, Lançamentos, um botão <strong>+</strong> central em latão, Contas e Mais. O destino ativo fica marcado.", tags:["celular"] },
+  { f:"Janela estreita.", v:"A sidebar some. Aparece um header com o seletor de espaço e uma barra inferior com 5 slots: Início, Lançamentos, um botão <strong>+</strong> central em cobalto, Contas e Mais. O destino ativo fica marcado.", tags:["celular"] },
   { f:"Toque em <strong>Mais</strong>.", v:"Abre o hub <code>/mais</code> com 6 entradas: Orçamento, Caixinhas, Recorrências, Categorias, Espaços e Perfil. Todas navegam.", tags:["celular"] },
   { f:"Toque no <strong>+</strong> central.", v:"O quick-add sobe como uma folha a partir da base, com um puxador no topo.", tags:["celular"] },
 ]},
@@ -367,7 +367,7 @@ const ETAPAS = [
 ]},
 { id:"10", titulo:"Orçamento", intro:"Orçamento é por categoria de despesa. <strong>Realizado</strong> conta o que já foi confirmado no mês; <strong>projetado</strong> soma também o pendente. Você vai usar Compras (que já tem R$ 420,00 no cartão) e Lazer (que tem R$ 80,00 pendentes).", passos:[
   { f:"Vá em <strong>Orçamento</strong>.", v:"Lista só as categorias de despesa (Salário e Outras receitas não aparecem), cada uma com um campo R$ e um botão <strong>Salvar</strong>." },
-  { f:"Em Compras, digite 500,00 e Salvar.", v:"Aparece um medidor em latão em torno de 84%, sem chip." },
+  { f:"Em Compras, digite 500,00 e Salvar.", v:"Aparece um medidor em cobalto em torno de 84%, sem chip." },
   { f:"Mude Compras para 400,00 e Salvar.", v:"O medidor fica vermelho-quente e surge o chip <strong>Estourado</strong>." },
   { f:"Em Lazer, digite 50,00 e Salvar.", v:"Realizado continua R$ 0,00, mas o projetado inclui os R$ 80,00 pendentes: chip neutro <strong>Projeção acima</strong>, sem amarelo." },
   { f:"Painel → “Orçado × gasto”.", v:"As mesmas barras e chips de Compras e Lazer." },
@@ -412,17 +412,17 @@ const ETAPAS = [
   { f:"iPhone: no Safari, Compartilhar → Adicionar à Tela de Início, e abra pelo ícone.", v:"Ícone correto na tela inicial; a barra inferior tem respiro acima do indicador de início; a barra de status segue o tema.", tags:["opcional","celular"] },
   { f:"Android: instale pelo Chrome.", v:"Instala e abre em janela própria.", tags:["opcional","celular"] },
 ]},
-{ id:"15", titulo:"Checagem visual do redesign", intro:"Uma passada só de olho, <strong>nos dois temas e nos dois tamanhos</strong>, pelas telas que você já usou. A referência do sistema visual está em <code>docs/design/referencia-visual.html</code>.", passos:[
-  { v:"O texto é Geist, não Arial. Compare com a referência lado a lado.", tags:["temas"] },
-  { v:"Nenhum azul, verde ou vermelho da paleta antiga sobrou: ação é latão, entrada é fria, saída é quente.", tags:["temas"] },
+{ id:"15", titulo:"Checagem visual do redesign", intro:"Uma passada só de olho, <strong>nos dois temas e nos dois tamanhos</strong>, pelas telas que você já usou. A referência do sistema visual está em <code>docs/design/extrato.md</code> (tokens em <code>app/globals.css</code>).", passos:[
+  { v:"O texto é IBM Plex Sans, não Arial; os números são tabulares (alinham em coluna).", tags:["temas"] },
+  { v:"Nada de latão/bege da paleta antiga sobrou: papel frio, tinta marinho, ação em cobalto, entrada verde, saída vermelha.", tags:["temas"] },
   { v:"Todo valor negativo tem o sinal − explícito. Um screenshot em escala de cinza continua legível.", tags:["temas"] },
   { v:"No escuro, negativos e centavos são legíveis no extrato, nas faturas e nos cards.", tags:["temas"] },
-  { v:"Orçamento: medidor em latão; estourado em vermelho-quente com o chip “Estourado”; “Projeção acima” neutro. Nenhum amarelo.", tags:["temas"] },
+  { v:"Orçamento: medidor em cobalto; estourado em vermelho-quente com o chip “Estourado”; “Projeção acima” neutro. Nenhum amarelo.", tags:["temas"] },
   { v:"Caixinhas: cards com medidor; no extrato interno, aporte e resgate nos eixos frio e quente.", tags:["temas"] },
   { v:"Categorias: subcategoria marcada por fio de indentação, não por caixa dentro de caixa." },
   { v:"Espaços: cada espaço com o quadradinho da cor do tipo, igual ao do seletor." },
-  { v:"Login, Onboarding, Convite e Offline compartilham a mesma moldura centrada com a marca em latão.", tags:["temas"] },
-  { v:"No desktop não há espaço morto abaixo do conteúdo (a barra inferior não existe lá). No celular a barra inferior continua com 5 slots e o + central em latão.", tags:["desktop","celular"] },
+  { v:"Login, Onboarding, Convite e Offline compartilham a mesma moldura centrada com a marca em cobalto.", tags:["temas"] },
+  { v:"No desktop não há espaço morto abaixo do conteúdo (a barra inferior não existe lá). No celular a barra inferior continua com 5 slots e o + central em cobalto.", tags:["desktop","celular"] },
 ]},
 ];
 

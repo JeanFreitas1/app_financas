@@ -14,6 +14,7 @@ import {
   withdrawSinkingFund,
 } from "@/lib/actions/sinkingFunds";
 import { callAction } from "@/lib/client/callAction";
+import { isoDaySP, formatData, formatDiaMesNum } from "@/lib/date";
 import { Valor } from "@/components/Valor";
 
 interface Props {
@@ -33,19 +34,6 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 function monthKeyLabel(mk: string): string {
   const [y, m] = mk.split("-").map(Number);
   return `${MESES[m - 1]}/${y}`;
-}
-
-function dayMonthSP(d: Date): string {
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" }).format(new Date(d));
-}
-
-function fullDateSP(d: Date): string {
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(d));
-}
-
-/** Date -> "YYYY-MM-DD" no fuso SP (preencher <input type="date"> na edição). */
-function isoDaySP(d: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(d));
 }
 
 export function SinkingFundManager({ funds, entriesByFund }: Props) {
@@ -120,7 +108,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                   <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                     <span className="tabular font-mono">{formatCents(f.currentCents)} / {formatCents(f.targetCents)}</span>
                     <span className="tabular font-mono">
-                      {formatCents(f.monthlyContributionCents)}/mês{f.dueDate ? ` · até ${fullDateSP(f.dueDate)}` : ""}
+                      {formatCents(f.monthlyContributionCents)}/mês{f.dueDate ? ` · até ${formatData(f.dueDate)}` : ""}
                     </span>
                   </div>
                 </button>
@@ -210,7 +198,7 @@ export function SinkingFundManager({ funds, entriesByFund }: Props) {
                 {(entriesByFund[extratoFund.id] ?? []).map((e) => (
                   <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
                     <span className="w-16 shrink-0 text-xs text-muted-foreground">
-                      {e.kind === "AUTO" && e.monthKey ? monthKeyLabel(e.monthKey) : dayMonthSP(e.createdAt)}
+                      {e.kind === "AUTO" && e.monthKey ? monthKeyLabel(e.monthKey) : formatDiaMesNum(e.createdAt)}
                     </span>
                     <span className="flex-1">{KIND_LABEL[e.kind]}</span>
                     <Valor

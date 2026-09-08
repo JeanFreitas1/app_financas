@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { cents } from "./_shared";
+import { cents, ymd } from "./_shared";
 
-const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida");
 const kind = z.enum(["AUTOMATICA", "FIXA_CONFIRMO", "ESTIMATIVA"]);
 const frequency = z.enum(["WEEKLY", "MONTHLY", "YEARLY"]);
 const txType = z.enum(["EXPENSE", "INCOME"]);

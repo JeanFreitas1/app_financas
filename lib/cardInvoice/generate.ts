@@ -1,6 +1,6 @@
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
 import { noonSP } from "../domain/recurrence";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 import { invoiceMonthForPurchase, closingDateFor, dueDateFor } from "../domain/cardInvoice";
 
 function todaySPNoon(): Date {
@@ -35,7 +35,7 @@ export async function ensureInvoiceForPurchaseWith(
 }
 
 /** NÚCLEO: fecha faturas OPEN cujo fechamento já passou. Nunca toca PAID. */
-export async function matureInvoicesWith(db: ScopedPrismaClient, _workspaceId: string): Promise<void> {
+async function matureInvoicesWith(db: ScopedPrismaClient): Promise<void> {
   await db.cardInvoice.updateMany({
     where: { status: "OPEN", closingDate: { lte: todaySPNoon() } },
     data: { status: "CLOSED" },
@@ -44,5 +44,5 @@ export async function matureInvoicesWith(db: ScopedPrismaClient, _workspaceId: s
 
 /** WRAPPER RSC: abre o próprio withWorkspace (write fora de defineAction; precedente = generateDueOccurrences). */
 export async function matureCardInvoices(workspaceId: string): Promise<void> {
-  await withWorkspace(workspaceId, (db) => matureInvoicesWith(db, workspaceId));
+  await withWorkspace(workspaceId, (db) => matureInvoicesWith(db));
 }

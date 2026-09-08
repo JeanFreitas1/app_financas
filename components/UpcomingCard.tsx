@@ -1,8 +1,7 @@
 import { Valor } from "@/components/Valor";
+import { formatDiaMes } from "@/lib/date";
 
 interface Item { id: string; date: Date; description: string | null; accountName: string; type: "EXPENSE" | "INCOME" | "TRANSFER"; amountCents: number }
-
-const DAY = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
 
 export function UpcomingCard({ items }: { items: Item[] }) {
   return (
@@ -14,7 +13,7 @@ export function UpcomingCard({ items }: { items: Item[] }) {
         <ul className="divide-y divide-border">
           {items.map((it) => (
             <li key={it.id} className="flex items-center justify-between gap-2 py-[var(--row-y)] text-sm">
-              <span className="truncate text-muted-foreground">{DAY.format(it.date)} · {it.description ?? "Lançamento"}</span>
+              <span className="truncate text-muted-foreground">{formatDiaMes(it.date)} · {it.description ?? "Lançamento"}</span>
               <Valor
                 cents={it.type === "INCOME" ? it.amountCents : -it.amountCents}
                 variante="tab"

@@ -10,7 +10,7 @@ export async function createWorkspaceCore(userId: string, name: string, kind: "P
     await tx.membership.create({ data: { workspaceId: created.id, userId, role: "OWNER" } });
     return created;
   });
-  await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
+  await withWorkspace(ws.id, (db) => seedDefaultCategories(db));
   return ws;
 }
 

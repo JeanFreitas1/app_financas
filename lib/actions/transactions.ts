@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { defineAction } from "./defineAction";
 import type { ScopedPrismaClient } from "../tenant";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 import { addMonths } from "../domain/recurrence";
 import { splitInstallments } from "../domain/installment";
 import { ensureInvoiceForPurchaseWith } from "../cardInvoice/generate";

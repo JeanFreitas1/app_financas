@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { seedTwoWorkspaces, WS_A } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
 import { generateDueOccurrences, generateDueOccurrencesWith } from "../../lib/recurrence/generate";
-import { todayInSP } from "../../lib/validation/_shared";
+import { todayInSP } from "../../lib/date";
 
 beforeEach(async () => {
   await seedTwoWorkspaces();

@@ -7,11 +7,11 @@ import { Valor } from "./Valor";
 
 interface Row { categoryId: string | null; name: string; color: string | null; totalCents: number }
 
-export const RAMPA_GRAFICO = [
+const RAMPA_GRAFICO = [
   "var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)",
 ] as const;
 /** O último tom é reservado para "Sem categoria" — nunca entra no rodízio. */
-export const COR_SEM_CATEGORIA = "var(--chart-6)";
+const COR_SEM_CATEGORIA = "var(--chart-6)";
 
 function corDaFatia(categoryId: string | null, i: number): string {
   return categoryId ? RAMPA_GRAFICO[i % RAMPA_GRAFICO.length] : COR_SEM_CATEGORIA;

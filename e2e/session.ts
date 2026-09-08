@@ -21,7 +21,7 @@ export async function resetE2EUser(): Promise<{ userId: string; workspaceId: str
   const user = await prisma.user.create({ data: { email: E2E_EMAIL, name: E2E_NOME, emailVerified: new Date() } });
   const ws = await prisma.workspace.create({ data: { name: "Pessoal", kind: "PERSONAL" } });
   await prisma.membership.create({ data: { workspaceId: ws.id, userId: user.id, role: "OWNER" } });
-  await withWorkspace(ws.id, (db) => seedDefaultCategories(db, ws.id));
+  await withWorkspace(ws.id, (db) => seedDefaultCategories(db));
   return { userId: user.id, workspaceId: ws.id };
 }
 

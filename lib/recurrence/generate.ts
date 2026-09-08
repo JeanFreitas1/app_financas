@@ -1,7 +1,7 @@
 import type { TxStatus } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
 import { occurrenceDates, addMonths, noonSP } from "../domain/recurrence";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 
 function todaySPNoon(): Date {
   const [y, m, d] = todayInSP().split("-").map(Number);

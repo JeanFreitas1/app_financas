@@ -13,6 +13,6 @@ const DEFAULTS = [
   { name: "Outras receitas", type: "INCOME", icon: "➕", color: "#84cc16" },
 ] as const;
 
-export async function seedDefaultCategories(db: ScopedPrismaClient, _workspaceId: string): Promise<void> {
+export async function seedDefaultCategories(db: ScopedPrismaClient): Promise<void> {
   await db.category.createMany({ data: DEFAULTS.map((d) => ({ ...d })) }); // workspaceId injetado pela extension
 }

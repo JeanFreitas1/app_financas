@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { seedTwoWorkspaces, WS_A, WS_B } from "../helpers/seed";
 import { withWorkspace } from "../../lib/tenant";
 import { noonSP, addMonths } from "../../lib/domain/recurrence";
-import { todayInSP } from "../../lib/validation/_shared";
+import { todayInSP } from "../../lib/date";
 import { getBudgetOverview, getCategoryMonthlySpend } from "../../lib/data/budgets";
 
 beforeEach(async () => {

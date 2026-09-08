@@ -1,7 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { withWorkspace, type ScopedPrismaClient } from "../tenant";
-import { todayInSP } from "../validation/_shared";
+import { todayInSP } from "../date";
 import { noonSP, addMonths } from "../domain/recurrence";
 
 export type BudgetRow = {
@@ -20,7 +20,7 @@ export type BudgetRow = {
  * O filtro de mês/tipo fica no ON do LEFT JOIN (no WHERE droparia categorias sem tx no mês).
  * $queryRaw → workspaceId explícito.
  */
-export async function budgetOverviewWith(db: ScopedPrismaClient, workspaceId: string, month: string): Promise<BudgetRow[]> {
+async function budgetOverviewWith(db: ScopedPrismaClient, workspaceId: string, month: string): Promise<BudgetRow[]> {
   const rows = (await (db as unknown as PrismaClient).$queryRaw`
     SELECT c.id AS "categoryId", c.name AS "name", c.icon AS "icon", c.color AS "color",
            COALESCE(c."monthlyBudgetCents", 0)::int AS "orcadoCents",

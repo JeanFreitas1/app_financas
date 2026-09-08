@@ -1,6 +1,7 @@
 import type { TransferDirection, TxType } from "@prisma/client";
 import type { listTransactions } from "@/lib/data/transactions";
 import { Valor } from "@/components/Valor";
+import { dateAtNoonSP, formatDiaSemana } from "@/lib/date";
 
 type TxRow = Awaited<ReturnType<typeof listTransactions>>[number];
 
@@ -8,16 +9,8 @@ interface TxListProps {
   groups: Array<{ day: string; items: TxRow[] }>;
 }
 
-const DAY_FMT = new Intl.DateTimeFormat("pt-BR", {
-  timeZone: "America/Sao_Paulo",
-  day: "2-digit",
-  month: "short",
-  weekday: "short",
-});
-
 function formatDay(day: string): string {
-  const d = new Date(day + "T12:00:00-03:00");
-  return DAY_FMT.format(d);
+  return formatDiaSemana(dateAtNoonSP(day));
 }
 
 function amountSign(type: TxType, transferDirection: TransferDirection | null): 1 | -1 {
