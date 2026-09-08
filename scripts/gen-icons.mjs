@@ -1,7 +1,7 @@
 // scripts/gen-icons.mjs
 // Generates minimal valid PNG placeholder icons for the PWA manifest.
 // Uses only built-in Node.js modules (zlib, crypto, fs).
-// Color: #0f172a (R=15, G=23, B=42)
+// Color: #0B2A4A (marinho do trilho — R=11, G=42, B=74)
 
 import { createWriteStream, mkdirSync, readFileSync } from "fs";
 import { deflateSync } from "zlib";
@@ -78,10 +78,10 @@ function generatePNG(width, height, r, g, b) {
   ]);
 }
 
-// #0f172a => R=15, G=23, B=42
-const R = 0x0f;
-const G = 0x17;
-const B = 0x2a;
+// #0B2A4A => R=11, G=42, B=74
+const R = 0x0b;
+const G = 0x2a;
+const B = 0x4a;
 
 const outDirUrl = new URL("../public/icons/", import.meta.url);
 const outDir = outDirUrl.pathname.replace(/^\/([A-Za-z]:)/, "$1");

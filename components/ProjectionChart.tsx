@@ -1,6 +1,7 @@
 "use client";
 
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatAxisReais, formatCents } from "@/lib/money";
 
 interface Point { month: string; balanceCents: number }
 
@@ -18,11 +19,11 @@ export function ProjectionChart({ points }: { points: Point[] }) {
         <span className="mlabel">12 meses</span>
       </div>
       <ResponsiveContainer width="100%" height="80%">
-        <AreaChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
           <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} interval={1} stroke="var(--border)" />
-          <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} width={48} stroke="var(--border)" />
+          <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} width={58} stroke="var(--border)" tickFormatter={formatAxisReais} />
           <Tooltip
-            formatter={(v) => `R$ ${Number(v).toFixed(2)}`}
+            formatter={(v) => [formatCents(Math.round(Number(v) * 100)), "Saldo"]}
             contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", color: "var(--foreground)" }}
             itemStyle={{ color: "var(--foreground)" }}
           />

@@ -20,6 +20,17 @@ export function reaisToCents(input: string): number {
   return Math.round(value * 100);
 }
 
+/** Reais → rótulo curto de eixo: 17000 → "17 mil", -8500 → "−8,5 mil", 430 → "430". */
+export function formatAxisReais(reais: number): string {
+  const abs = Math.abs(reais);
+  const sinal = reais < 0 ? "−" : "";
+  if (abs >= 1000) {
+    const mil = abs / 1000;
+    return `${sinal}${mil.toLocaleString("pt-BR", { maximumFractionDigits: mil >= 10 ? 0 : 1 })} mil`;
+  }
+  return `${sinal}${Math.round(abs)}`;
+}
+
 /** Centavos → reais sem símbolo, p/ preencher inputs editáveis. 21500 → "215,00". */
 export function centsToReais(cents: number): string {
   return (cents / 100).toFixed(2).replace(".", ",");

@@ -79,12 +79,12 @@ export function BottomNav() {
         key={item.href}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={`flex flex-col items-center justify-center gap-0.5 py-2 text-2xs font-medium transition-colors ${
+        className={`flex flex-1 min-w-0 flex-col items-center justify-center gap-1 py-2 text-2xs font-medium transition-colors ${
           active ? "text-primary" : "text-muted-foreground hover:text-foreground"
         }`}
       >
         {Icon && <Icon />}
-        <span>{item.label}</span>
+        <span className="max-w-full truncate">{item.label}</span>
       </Link>
     );
   };
@@ -106,7 +106,7 @@ export function BottomNav() {
           type="button"
           onClick={openQuickAdd}
           aria-label="Adicionar lançamento"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-overlay transition-transform hover:bg-primary-hover active:scale-95"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_6px_16px_-4px_var(--primary)] transition-transform hover:bg-primary-hover active:scale-95"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
             <line x1="12" y1="5" x2="12" y2="19" />

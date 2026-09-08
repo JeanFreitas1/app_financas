@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { QuickAddButton } from "@/components/QuickAddButton";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { WorkspaceSwitcher, type SpaceOption } from "@/components/WorkspaceSwitcher";
+import { Marca } from "@/components/Marca";
 
 /**
  * A grade do app. Apresentacional de propósito: o layout servidor busca os dados
@@ -30,11 +31,14 @@ export function AppShell({
         <Sidebar spaces={spaces} activeId={activeId} />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex select-none items-center gap-2 border-b border-border p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
-            <WorkspaceSwitcher spaces={spaces} activeId={activeId} />
+          <header className="flex select-none items-center justify-between gap-3 bg-rail px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-rail-foreground lg:hidden">
+            <Marca tom="rail" />
+            <div className="w-44">
+              <WorkspaceSwitcher spaces={spaces} activeId={activeId} />
+            </div>
           </header>
 
-          <div className="hidden items-center justify-end border-b border-border px-6 py-2.5 lg:flex">
+          <div className="hidden items-center justify-end border-b border-border bg-card px-6 py-2.5 lg:flex">
             <QuickAddButton />
           </div>
 

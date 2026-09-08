@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { SerwistProvider } from "@serwist/next/react";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// IBM Plex: a face de extrato bancário — números tabulares firmes, tom sóbrio.
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-app-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-app-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: "#FBFAF6", // o script inline/toggle atualizam pro tema efetivo antes do paint
+  themeColor: "#F3F5F8", // o script inline/toggle atualizam pro tema efetivo antes do paint
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -35,7 +38,7 @@ export const viewport: Viewport = {
 // o theme-color. Cookie light/dark explícito: classe já veio do server, só ajusta o meta.
 const themeInitScript = `(function(){try{
 var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);
-function setMeta(d){var el=document.querySelector('meta[name="theme-color"]');if(!el){el=document.createElement("meta");el.setAttribute("name","theme-color");document.head.appendChild(el);}el.setAttribute("content",d?"#0A0E17":"#FBFAF6");}
+function setMeta(d){var el=document.querySelector('meta[name="theme-color"]');if(!el){el=document.createElement("meta");el.setAttribute("name","theme-color");document.head.appendChild(el);}el.setAttribute("content",d?"#0B1220":"#F3F5F8");}
 if(m){setMeta(m[1]==="dark");return;}
 var mq=window.matchMedia("(prefers-color-scheme: dark)");
 var apply=function(){if(document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/))return;document.documentElement.classList.toggle("dark",mq.matches);setMeta(mq.matches);};
@@ -56,7 +59,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${plexSans.variable} ${plexMono.variable} antialiased`}
       >
         <SerwistProvider swUrl="/sw.js" disable={process.env.NODE_ENV === "development"}>
           {children}

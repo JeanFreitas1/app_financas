@@ -10,7 +10,7 @@ const OPTIONS: { value: Theme; label: string }[] = [
   { value: "system", label: "Sistema" },
 ];
 
-const THEME_COLOR = { light: "#FBFAF6", dark: "#0A0E17" };
+const THEME_COLOR = { light: "#F3F5F8", dark: "#0B1220" };
 
 function readTheme(): Theme {
   const m = document.cookie.match(/(?:^|; )theme=(light|dark|system)/);

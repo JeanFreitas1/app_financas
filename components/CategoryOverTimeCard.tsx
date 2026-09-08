@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import type { CategoryMonthPoint } from "@/lib/data/budgets";
+import { formatAxisReais, formatCents } from "@/lib/money";
 
 export function CategoryOverTimeCard({ points }: { points: CategoryMonthPoint[] }) {
   const categories = useMemo(() => {
@@ -42,9 +43,9 @@ export function CategoryOverTimeCard({ points }: { points: CategoryMonthPoint[] 
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data}>
             <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} stroke="var(--border)" />
-            <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} stroke="var(--border)" />
+            <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} stroke="var(--border)" width={52} tickFormatter={formatAxisReais} />
             <Tooltip
-              formatter={(value) => `R$ ${Number(value).toFixed(2)}`}
+              formatter={(value) => [formatCents(Math.round(Number(value) * 100)), "Gasto"]}
               contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", color: "var(--foreground)" }}
               itemStyle={{ color: "var(--foreground)" }}
             />
