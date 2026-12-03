@@ -75,3 +75,8 @@ Regras que valem o projeto inteiro:
   oferece o tipo "Transferência".
 - Renomear/sair de espaço, transferir posse, revogar convite e remover membro existem como actions, sem tela.
 - Convite é link-only (copiado à mão); não há envio de e-mail.
+
+## Licença
+
+Software proprietário, © 2026 Jean Freitas. Todos os direitos reservados. O uso, a cópia, a modificação e a
+distribuição dependem de contrato de licença com o titular. Veja [LICENSE](LICENSE).
